@@ -168,12 +168,12 @@ export const AdminFeedbackSection: React.FC<AdminFeedbackSectionProps> = ({
         </div>
 
         {/* Counter Pills */}
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 px-4 py-2 bg-slate-50 dark:bg-[#101321] border border-slate-200 dark:border-[#23273e] rounded-xl">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 bg-slate-50 dark:bg-[#101321] border border-slate-200 dark:border-[#23273e] rounded-xl">
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Total:</span>
             <span className="text-sm font-bold text-slate-900 dark:text-white">{totalCount}</span>
           </div>
-          <div className="flex items-center gap-2 px-4 py-2 bg-purple-50 dark:bg-purple-950/50 border border-purple-200 dark:border-purple-800/40 rounded-xl">
+          <div className="flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 bg-purple-50 dark:bg-purple-950/50 border border-purple-200 dark:border-purple-800/40 rounded-xl">
             <span className="text-xs font-semibold text-purple-700 dark:text-purple-300">Unread:</span>
             <span className="text-sm font-bold text-purple-700 dark:text-purple-300">{unreadCount}</span>
           </div>
@@ -191,10 +191,10 @@ export const AdminFeedbackSection: React.FC<AdminFeedbackSectionProps> = ({
       {/* Filter and Search Bar */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-3 mb-4">
         {/* Status Filter Tabs */}
-        <div className="flex items-center gap-1.5 p-1 bg-slate-100 dark:bg-[#101321] rounded-xl w-full sm:w-auto border border-slate-200 dark:border-[#23273e]">
+        <div className="flex items-center gap-1.5 p-1 bg-slate-100 dark:bg-[#101321] rounded-xl w-full sm:w-auto border border-slate-200 dark:border-[#23273e] overflow-x-auto no-scrollbar">
           <button
             onClick={() => setFilterStatus('all')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+            className={`flex-1 sm:flex-initial text-center whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
               filterStatus === 'all'
                 ? 'bg-white dark:bg-[#1e2238] text-slate-900 dark:text-white shadow-xs border border-slate-200 dark:border-[#2b304c]'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -204,7 +204,7 @@ export const AdminFeedbackSection: React.FC<AdminFeedbackSectionProps> = ({
           </button>
           <button
             onClick={() => setFilterStatus('unread')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+            className={`flex-1 sm:flex-initial text-center whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
               filterStatus === 'unread'
                 ? 'bg-[#6c5ce7] text-white shadow-xs'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -214,7 +214,7 @@ export const AdminFeedbackSection: React.FC<AdminFeedbackSectionProps> = ({
           </button>
           <button
             onClick={() => setFilterStatus('read')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+            className={`flex-1 sm:flex-initial text-center whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
               filterStatus === 'read'
                 ? 'bg-white dark:bg-[#1e2238] text-slate-900 dark:text-white shadow-xs border border-slate-200 dark:border-[#2b304c]'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -253,90 +253,142 @@ export const AdminFeedbackSection: React.FC<AdminFeedbackSectionProps> = ({
           </p>
         </div>
       ) : (
-        <div className="admin-table overflow-hidden">
-          <div className="admin-table-head grid grid-cols-12 gap-2">
-            <div className="col-span-3">User</div>
-            <div className="col-span-5">Message</div>
-            <div className="col-span-2">Date</div>
-            <div className="col-span-1">Status</div>
-            <div className="col-span-1 text-right">Action</div>
-          </div>
+        <>
+          {/* Mobile / Small Tablet Card List */}
+          <div className="md:hidden space-y-2.5">
+            {filteredFeedback.map((item) => {
+              const userName = getProfileName(item.user_id, item.user_email);
+              const isUnread = item.status === 'unread';
 
-          {filteredFeedback.map((item) => {
-            const userName = getProfileName(item.user_id, item.user_email);
-            const isUnread = item.status === 'unread';
-
-            return (
-              <div
-                key={item.id}
-                onClick={() => handleOpenFeedback(item)}
-                className={`admin-table-row grid grid-cols-12 gap-2 items-center cursor-pointer transition-colors ${
-                  isUnread ? 'bg-purple-50/40 dark:bg-purple-950/20 font-medium hover:bg-purple-50/70 dark:hover:bg-purple-950/40' : 'hover:bg-slate-50 dark:hover:bg-[#181c2e]'
-                }`}
-                title="Click to view full feedback message"
-              >
-                {/* User Column */}
-                <div className="col-span-3 flex flex-col min-w-0 pr-2">
-                  <span className="font-bold text-slate-900 dark:text-slate-100 truncate text-xs sm:text-sm">
-                    {userName}
-                  </span>
-                  <span className="text-[11px] text-slate-400 dark:text-slate-400 truncate">
-                    {item.user_email}
-                  </span>
-                </div>
-
-                {/* Message Column */}
-                <div className="col-span-5 min-w-0 pr-3">
-                  <p className="text-xs text-slate-700 dark:text-slate-300 line-clamp-2 leading-relaxed">
+              return (
+                <div
+                  key={item.id}
+                  onClick={() => handleOpenFeedback(item)}
+                  className={`p-3.5 rounded-xl border transition-colors cursor-pointer ${
+                    isUnread
+                      ? 'bg-purple-50/50 dark:bg-purple-950/25 border-purple-200 dark:border-purple-800/50'
+                      : 'bg-slate-50/40 dark:bg-[#101321] border-slate-200 dark:border-[#23273e]'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2 mb-1.5">
+                    <div className="min-w-0 flex-1">
+                      <div className="font-bold text-xs sm:text-sm text-slate-900 dark:text-slate-100 truncate">
+                        {userName}
+                      </div>
+                      <div className="text-[11px] text-slate-400 truncate">
+                        {item.user_email}
+                      </div>
+                    </div>
+                    {isUnread ? (
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-purple-100 dark:bg-purple-950/70 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800/40 shrink-0">
+                        Unread
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 dark:bg-[#1a1e30] text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-[#23273e] shrink-0">
+                        Read
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs text-slate-700 dark:text-slate-300 line-clamp-2 leading-relaxed mb-2">
                     {item.message}
                   </p>
-                </div>
-
-                {/* Date Column */}
-                <div className="col-span-2 text-xs text-slate-400 dark:text-slate-400 whitespace-nowrap">
-                  {formatDate(item.created_at)}
-                </div>
-
-                {/* Status Badge */}
-                <div className="col-span-1">
-                  {isUnread ? (
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-purple-100 dark:bg-purple-950/70 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800/40">
-                      Unread
+                  <div className="flex items-center justify-between text-[11px] text-slate-400 pt-2 border-t border-slate-200/70 dark:border-[#23273e]">
+                    <span>{formatDate(item.created_at)}</span>
+                    <span className="inline-flex items-center gap-1 font-bold text-[#6c5ce7] dark:text-purple-300">
+                      <Eye className="w-3.5 h-3.5" /> View
                     </span>
-                  ) : (
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 dark:bg-[#1a1e30] text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-[#23273e]">
-                      Read
-                    </span>
-                  )}
+                  </div>
                 </div>
+              );
+            })}
+          </div>
 
-                {/* Action Column */}
-                <div className="col-span-1 text-right">
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleOpenFeedback(item);
-                    }}
-                    className="p-1.5 rounded-lg hover:bg-slate-200/60 dark:hover:bg-[#282e4b] text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white transition-colors inline-flex"
-                    title="View Details"
-                  >
-                    <Eye className="w-4 h-4" />
-                  </button>
+          {/* Desktop Table */}
+          <div className="hidden md:block admin-table overflow-x-auto">
+            <div className="admin-table-head grid grid-cols-12 gap-2">
+              <div className="col-span-3">User</div>
+              <div className="col-span-5">Message</div>
+              <div className="col-span-2">Date</div>
+              <div className="col-span-1">Status</div>
+              <div className="col-span-1 text-right">Action</div>
+            </div>
+
+            {filteredFeedback.map((item) => {
+              const userName = getProfileName(item.user_id, item.user_email);
+              const isUnread = item.status === 'unread';
+
+              return (
+                <div
+                  key={item.id}
+                  onClick={() => handleOpenFeedback(item)}
+                  className={`admin-table-row grid grid-cols-12 gap-2 items-center cursor-pointer transition-colors ${
+                    isUnread ? 'bg-purple-50/40 dark:bg-purple-950/20 font-medium hover:bg-purple-50/70 dark:hover:bg-purple-950/40' : 'hover:bg-slate-50 dark:hover:bg-[#181c2e]'
+                  }`}
+                  title="Click to view full feedback message"
+                >
+                  {/* User Column */}
+                  <div className="col-span-3 flex flex-col min-w-0 pr-2">
+                    <span className="font-bold text-slate-900 dark:text-slate-100 truncate text-xs sm:text-sm">
+                      {userName}
+                    </span>
+                    <span className="text-[11px] text-slate-400 dark:text-slate-400 truncate">
+                      {item.user_email}
+                    </span>
+                  </div>
+
+                  {/* Message Column */}
+                  <div className="col-span-5 min-w-0 pr-3">
+                    <p className="text-xs text-slate-700 dark:text-slate-300 line-clamp-2 leading-relaxed">
+                      {item.message}
+                    </p>
+                  </div>
+
+                  {/* Date Column */}
+                  <div className="col-span-2 text-xs text-slate-400 dark:text-slate-400 whitespace-nowrap">
+                    {formatDate(item.created_at)}
+                  </div>
+
+                  {/* Status Badge */}
+                  <div className="col-span-1">
+                    {isUnread ? (
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-purple-100 dark:bg-purple-950/70 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800/40">
+                        Unread
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 dark:bg-[#1a1e30] text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-[#23273e]">
+                        Read
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Action Column */}
+                  <div className="col-span-1 text-right">
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleOpenFeedback(item);
+                      }}
+                      className="p-1.5 rounded-lg hover:bg-slate-200/60 dark:hover:bg-[#282e4b] text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white transition-colors inline-flex"
+                      title="View Details"
+                    >
+                      <Eye className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        </>
       )}
 
       {/* Full Feedback Detail Modal */}
       {selectedFeedback && (
         <div 
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-fade-in"
           id="modal-view-feedback-overlay"
         >
           <div 
-            className="bg-white dark:bg-[#141726] rounded-2xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-200 dark:border-[#23273e] relative text-[#1a1c2e] dark:text-white animate-scale-up"
+            className="bg-white dark:bg-[#141726] rounded-2xl max-w-lg w-full max-h-[92dvh] overflow-y-auto p-5 sm:p-7 shadow-2xl border border-slate-200 dark:border-[#23273e] relative text-[#1a1c2e] dark:text-white animate-scale-up"
             id="modal-view-feedback-content"
           >
             {/* Close Button */}
@@ -402,7 +454,7 @@ export const AdminFeedbackSection: React.FC<AdminFeedbackSectionProps> = ({
             </div>
 
             {/* Footer Buttons */}
-            <div className="flex items-center justify-between gap-3 pt-4 border-t border-slate-200 dark:border-[#23273e]">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200 dark:border-[#23273e]">
               {onOpenUserProfile && selectedFeedback.user_id ? (
                 <button
                   type="button"

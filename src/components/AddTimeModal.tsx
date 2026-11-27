@@ -62,30 +62,30 @@ export const AddTimeModal: React.FC<AddTimeModalProps> = ({
 
   return (
     <div 
-      className="fixed inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-xs z-50 overflow-y-auto p-4 sm:p-6 flex items-center justify-center animate-in fade-in duration-150 cursor-default"
+      className="fixed inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-xs z-50 overflow-y-auto p-3 sm:p-6 flex items-center justify-center animate-in fade-in duration-150 cursor-default"
       id="add-time-modal-backdrop"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <div 
-        className="bg-white dark:bg-[#141726] border-2 border-emerald-100 dark:border-[#23273e] text-slate-900 dark:text-white rounded-2xl p-6 sm:p-8 max-w-2xl w-full my-auto shadow-2xl relative animate-in zoom-in-95 duration-200 flex flex-col gap-5"
+        className="bg-white dark:bg-[#141726] border-2 border-emerald-100 dark:border-[#23273e] text-slate-900 dark:text-white rounded-2xl p-4 sm:p-8 max-w-2xl w-full my-auto shadow-2xl relative animate-in zoom-in-95 duration-200 flex flex-col gap-4 sm:gap-5"
         id="add-time-modal-container"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close Button */}
         <button 
           onClick={onClose}
-          className="absolute top-4 right-4 sm:top-5 sm:right-5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-[#181c30] transition-colors cursor-pointer z-10"
+          className="absolute top-3.5 right-3.5 sm:top-5 sm:right-5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-[#181c30] transition-colors cursor-pointer z-10"
           title="Close dialog"
         >
           <X className="w-5 h-5" />
         </button>
 
         {/* Header with Emerald Badge */}
-        <div className="flex items-center gap-4 pt-1 pr-8">
-          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-2xl font-black shadow-xs shrink-0">
-            <Plus className="w-7 h-7" />
+        <div className="flex items-center gap-3 sm:gap-4 pt-1 pr-8">
+          <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-2xl font-black shadow-xs shrink-0">
+            <Plus className="w-6 h-6 sm:w-7 sm:h-7" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap mb-1">
@@ -135,7 +135,7 @@ export const AddTimeModal: React.FC<AddTimeModalProps> = ({
                     const val = parseInt(e.target.value, 10);
                     setExtraDays(isNaN(val) ? 0 : Math.max(0, val));
                   }}
-                  className="w-16 sm:w-20 text-center text-3xl sm:text-4xl font-black text-emerald-950 dark:text-white focus:outline-none bg-transparent [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                  className="w-14 sm:w-20 text-center text-2xl sm:text-4xl font-black text-emerald-950 dark:text-white focus:outline-none bg-transparent [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                   placeholder="0"
                   autoFocus
                 />
@@ -183,7 +183,7 @@ export const AddTimeModal: React.FC<AddTimeModalProps> = ({
                     const val = parseInt(e.target.value, 10);
                     setExtraHours(isNaN(val) ? 0 : Math.max(0, Math.min(48, val)));
                   }}
-                  className="w-16 sm:w-20 text-center text-3xl sm:text-4xl font-black text-cyan-950 dark:text-white focus:outline-none bg-transparent [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                  className="w-14 sm:w-20 text-center text-2xl sm:text-4xl font-black text-cyan-950 dark:text-white focus:outline-none bg-transparent [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                   placeholder="0"
                 />
                 <span className="text-sm font-bold text-cyan-700 dark:text-cyan-300 shrink-0">hours</span>
@@ -204,13 +204,13 @@ export const AddTimeModal: React.FC<AddTimeModalProps> = ({
 
         {/* Colorful Quick Presets */}
         <div className="flex flex-col gap-2">
-          <div className="text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-400 flex items-center justify-between">
+          <div className="text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-400 flex flex-wrap items-center justify-between gap-1">
             <span className="flex items-center gap-1.5 text-slate-800 dark:text-slate-200 font-extrabold">
               <Flame className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> Quick Presets:
             </span>
             <span className="text-emerald-700 dark:text-emerald-400 font-bold">Tap to auto-fill</span>
           </div>
-          <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+          <div className="grid grid-cols-2 min-[380px]:grid-cols-3 sm:grid-cols-6 gap-2">
             {presets.map((btn) => {
               const isSelected = validDays === btn.d && validHours === btn.h;
               return (

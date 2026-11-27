@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Routes, Route, useNavigate, useParams, useLocation, Navigate, Link } from 'react-router-dom';
 import { 
   PageType, 
@@ -186,6 +186,20 @@ export type IntendedAction =
 export default function App() {
   const navigate = useNavigate();
   const location = useLocation();
+  const lastNonAiRouteRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    const p = location.pathname;
+    if (p !== '/' && !p.startsWith('/ai-teacher') && !p.startsWith('/login') && !p.startsWith('/signup')) {
+      const fullRoute = `${p}${location.search}`;
+      lastNonAiRouteRef.current = fullRoute;
+      try {
+        sessionStorage.setItem('pragatii_last_route', fullRoute);
+      } catch {
+        // ignore storage errors
+      }
+    }
+  }, [location.pathname, location.search]);
 
   // Navigation derived from current URL path
   const getCurrentPage = (): PageType => {
@@ -2183,24 +2197,24 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f4f5f8] dark:bg-[#0b0d17] text-[#1a1c2e] dark:text-[#f1f5f9] transition-colors duration-200 font-sans antialiased w-full">
+    <div className="min-h-[100dvh] overflow-x-clip bg-[#f4f5f8] dark:bg-[#0b0d17] text-[#1a1c2e] dark:text-[#f1f5f9] transition-colors duration-200 font-sans antialiased w-full">
       {/* Route-level window scroll restoration */}
       <ScrollToTop />
       
       {currentUser && currentUser.is_banned && !currentUser.is_admin && (
-        <div className="fixed inset-0 z-[100] bg-[#111322] flex items-center justify-center p-6 text-white font-sans antialiased">
-          <div className="bg-[#1a1c2e] border border-red-500/30 rounded-3xl p-8 max-w-lg w-full text-center shadow-2xl relative overflow-hidden">
+        <div className="fixed inset-0 z-[100] bg-[#111322] flex items-center justify-center p-3 sm:p-6 text-white font-sans antialiased overflow-y-auto">
+          <div className="bg-[#1a1c2e] border border-red-500/30 rounded-3xl p-5 sm:p-8 max-w-lg w-full text-center shadow-2xl relative overflow-hidden">
             <div className="absolute -top-12 -right-12 w-32 h-32 bg-red-500/10 rounded-full blur-2xl" />
-            <div className="w-20 h-20 bg-red-500/20 text-red-500 rounded-3xl flex items-center justify-center mx-auto mb-6 ring-4 ring-red-500/10">
-              <AlertCircle className="w-10 h-10" />
+            <div className="w-16 h-16 sm:w-20 sm:h-20 bg-red-500/20 text-red-500 rounded-3xl flex items-center justify-center mx-auto mb-5 sm:mb-6 ring-4 ring-red-500/10">
+              <AlertCircle className="w-8 h-8 sm:w-10 sm:h-10" />
             </div>
-            <h1 className="text-2xl font-black mb-2 text-white">Account Suspended</h1>
-            <p className="text-slate-300 text-sm mb-6 leading-relaxed">
+            <h1 className="text-xl sm:text-2xl font-black mb-2 text-white">Account Suspended</h1>
+            <p className="text-slate-300 text-xs sm:text-sm mb-6 leading-relaxed">
               Your account (<span className="text-[#37f0ff] font-semibold">{currentUser.full_name}</span>) has been banned and suspended by the system administrator. You cannot access Pragatii resources, roadmaps, or leaderboards until your account is unbanned.
             </p>
             <div className="bg-white/5 border border-white/10 rounded-2xl p-4 mb-6 text-xs text-slate-400 space-y-1">
               <div>Contact DIU Admin / Support:</div>
-              <div className="text-white font-bold">{ADMIN_EMAIL}</div>
+              <div className="text-white font-bold break-all">{ADMIN_EMAIL}</div>
             </div>
             <button
               onClick={handleSignOut}
@@ -2214,9 +2228,9 @@ export default function App() {
       
       {/* Toast Notification Banner */}
       {toastMessage && (
-        <div className="fixed bottom-8 right-4 sm:right-6 z-50 bg-[#1a1c2e] text-white px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 border border-white/15 animate-fade-in text-sm font-medium">
-          <div className="w-2.5 h-2.5 rounded-full bg-[#00b894] animate-ping" />
-          <span>{toastMessage}</span>
+        <div className="fixed bottom-20 md:bottom-8 left-4 right-4 sm:left-auto sm:right-6 max-w-md z-50 bg-[#1a1c2e] text-white px-4 sm:px-5 py-3 sm:py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 border border-white/15 animate-fade-in text-xs sm:text-sm font-medium">
+          <div className="w-2.5 h-2.5 rounded-full bg-[#00b894] animate-ping shrink-0" />
+          <span className="min-w-0 break-words">{toastMessage}</span>
         </div>
       )}
 
@@ -2445,21 +2459,21 @@ export default function App() {
               </div>
 
               {currentUser.email && (
-                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#e2e8f0] text-xs font-semibold text-[#64748b] shadow-xs self-start sm:self-auto">
-                  <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                  <span className="truncate max-w-[200px] sm:max-w-none">{currentUser.email}</span>
+                <div className="inline-flex items-center gap-2 px-3 sm:px-3.5 py-1.5 rounded-full bg-white border border-[#e2e8f0] text-xs font-semibold text-[#64748b] shadow-xs self-start sm:self-auto max-w-full">
+                  <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                  <span className="truncate max-w-[210px] sm:max-w-xs">{currentUser.email}</span>
                 </div>
               )}
             </div>
 
             {/* 2.5D Step / Journey Indicator Bar */}
-            <div className="setup-journey-card-3d mb-8 p-4 sm:p-5 rounded-2xl bg-white border border-[#e4e5ee] shadow-sm">
-              <div className="flex items-center justify-between gap-2 mb-3">
+            <div className="setup-journey-card-3d mb-6 sm:mb-8 p-3.5 sm:p-5 rounded-2xl bg-white border border-[#e4e5ee] shadow-sm">
+              <div className="flex items-center justify-between gap-2 flex-wrap mb-3">
                 <div className="flex items-center gap-2">
                   <span className="text-[11px] font-black uppercase tracking-wider text-[#6c5ce7] bg-[#f1eefe] px-2.5 py-0.5 rounded-md border border-[#6c5ce7]/20">
                     Step {activeStepNum} of 3
                   </span>
-                  <span className="text-xs font-bold text-[#1a1c2e] hidden xs:inline">
+                  <span className="text-xs font-bold text-[#1a1c2e] hidden min-[420px]:inline">
                     {activeStepNum === 1 ? 'Personal Info & Avatar' : activeStepNum === 2 ? 'Academic Credentials' : 'Peer Social Channels'}
                   </span>
                 </div>
@@ -2469,7 +2483,7 @@ export default function App() {
               </div>
 
               {/* Progress Connection Line */}
-              <div className="relative w-full h-2 rounded-full bg-[#e2e8f0] overflow-hidden mb-5">
+              <div className="relative w-full h-2 rounded-full bg-[#e2e8f0] overflow-hidden mb-4 sm:mb-5">
                 <div 
                   className="h-full bg-gradient-to-r from-[#6c5ce7] via-[#8477f3] to-[#00b894] rounded-full transition-all duration-500 ease-out shadow-xs"
                   style={{ width: `${progressPercent}%` }}
@@ -2477,7 +2491,7 @@ export default function App() {
               </div>
 
               {/* 3D Step Pills Grid */}
-              <div className="grid grid-cols-3 gap-2 sm:gap-4">
+              <div className="grid grid-cols-1 min-[420px]:grid-cols-3 gap-2 sm:gap-4">
                 {/* Step 1 */}
                 <div className={`step-badge-3d ${step1Done ? 'step-done' : activeStepNum === 1 ? 'step-active' : 'step-upcoming'}`}>
                   <div className="step-circle-3d">
@@ -2807,19 +2821,19 @@ export default function App() {
                       <span>Changes are saved securely and synced live to your Supabase cloud profile.</span>
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-center gap-4 w-full sm:w-auto">
+                    <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 w-full sm:w-auto">
                       {currentUser.profile_completed && (
                         <button
                           type="button"
                           onClick={() => navigate(`/profile/${currentUser.id}`)}
-                          className="btn-setup-discard-3d min-w-[140px] sm:min-w-[160px] px-6 sm:px-8 py-3.5 sm:py-4 rounded-2xl text-sm sm:text-base font-bold text-[#475569] cursor-pointer"
+                          className="btn-setup-discard-3d w-full sm:w-auto sm:min-w-[160px] px-6 sm:px-8 py-3.5 sm:py-4 rounded-2xl text-sm sm:text-base font-bold text-[#475569] cursor-pointer"
                         >
                           Discard
                         </button>
                       )}
                       <button 
                         type="submit" 
-                        className="btn-setup-save-3d min-w-[200px] sm:min-w-[240px] px-8 sm:px-10 py-3.5 sm:py-4 text-white text-sm sm:text-base font-extrabold rounded-2xl flex items-center justify-center gap-3 cursor-pointer"
+                        className="btn-setup-save-3d w-full sm:w-auto sm:min-w-[240px] px-6 sm:px-10 py-3.5 sm:py-4 text-white text-sm sm:text-base font-extrabold rounded-2xl flex items-center justify-center gap-3 cursor-pointer"
                         disabled={setupLoading}
                         id="btn-save-profile-setup"
                       >
@@ -2881,15 +2895,15 @@ export default function App() {
             {/* Active Challenge Banner in Discover (If user has an active challenge) */}
             {activeProgress && activeProgress.status === 'in_progress' && (
               <div className="mb-6 p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-[#6c5ce7] to-[#8075ff] text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-md">
-                <div className="flex items-center gap-3.5">
-                  <div className="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center text-xl font-bold backdrop-blur-sm">
+                <div className="flex items-center gap-3.5 min-w-0 w-full sm:w-auto">
+                  <div className="w-11 h-11 sm:w-12 sm:h-12 shrink-0 rounded-xl bg-white/20 flex items-center justify-center text-xl font-bold backdrop-blur-sm">
                     {skills.find(s => s.id === activeProgress.skill_id)?.icon || '⚡'}
                   </div>
-                  <div>
-                    <div className="text-xs font-semibold uppercase tracking-wider text-white/80">Active Timed Challenge</div>
-                    <div className="text-base font-bold">{skills.find(s => s.id === activeProgress.skill_id)?.name || 'Active Skill'}</div>
+                  <div className="min-w-0 flex-1">
+                    <div className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-white/80">Active Timed Challenge</div>
+                    <div className="text-base font-bold truncate">{skills.find(s => s.id === activeProgress.skill_id)?.name || 'Active Skill'}</div>
                     <div className="text-xs text-white/90 flex items-center gap-2 mt-0.5">
-                      <Clock className="w-3.5 h-3.5" />
+                      <Clock className="w-3.5 h-3.5 shrink-0" />
                       <span>
                         {timeRemaining.isExpired 
                           ? 'Expired' 
@@ -2899,16 +2913,16 @@ export default function App() {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 w-full sm:w-auto">
+                <div className="flex flex-col min-[380px]:flex-row items-stretch min-[380px]:items-center gap-2 w-full sm:w-auto shrink-0">
                   <button 
                     onClick={() => navigate('/dashboard')}
-                    className="flex-1 sm:flex-none px-4 py-2 bg-white text-[#6c5ce7] text-xs font-bold rounded-xl hover:bg-white/95 transition-colors shadow-sm"
+                    className="flex-1 sm:flex-none px-4 py-2.5 bg-white text-[#6c5ce7] text-xs font-bold rounded-xl hover:bg-white/95 transition-colors shadow-sm text-center"
                   >
                     Go to Challenge →
                   </button>
                   <button
                     onClick={handleCompleteActiveChallenge}
-                    className="flex-1 sm:flex-none px-4 py-2 bg-[#00b894] text-white text-xs font-bold rounded-xl hover:opacity-90 transition-opacity shadow-sm"
+                    className="flex-1 sm:flex-none px-4 py-2.5 bg-[#00b894] text-white text-xs font-bold rounded-xl hover:opacity-90 transition-opacity shadow-sm text-center"
                   >
                     Complete (+10 pts)
                   </button>
@@ -3074,7 +3088,7 @@ export default function App() {
                 </div>
 
                 {/* Popular Skill Tracks Header */}
-                <div className="flex items-center justify-between mb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                   <h2 className="section-title" style={{ margin: 0 }}>
                     {skillFilter 
                       ? `Selected Skill: ${skills.find(s => s.id === skillFilter)?.name || ''}` 
@@ -3082,7 +3096,7 @@ export default function App() {
                         ? `${fields.find(f => f.id === fieldFilter)?.name || ''} Roadmaps`
                         : 'Popular Roadmap Tracks'}
                   </h2>
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-3 flex-wrap">
                     {(skillFilter || fieldFilter || searchQuery) && (
                       <button
                         onClick={() => {
@@ -3097,7 +3111,7 @@ export default function App() {
                     )}
                     <span 
                       onClick={() => setDiscoverView('all-skills')}
-                      className="text-xs text-[#6c5ce7] font-bold cursor-pointer hover:underline"
+                      className="text-xs text-[#6c5ce7] font-bold cursor-pointer hover:underline whitespace-nowrap"
                     >
                       View all {skills.length} skills →
                     </span>
@@ -3164,7 +3178,7 @@ export default function App() {
                     <p className="text-xs text-[#8a8ca3] mt-1">Field categories will appear once created in the database.</p>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     {fields.map(f => (
                       <div 
                         key={f.id}
@@ -3172,16 +3186,16 @@ export default function App() {
                           setSelectedFieldId(f.id);
                           setDiscoverView('field-skills');
                         }}
-                        className="domain-card-item p-5 rounded-2xl bg-white border border-[#e4e5ee] hover:border-[#6c5ce7] transition-all cursor-pointer shadow-xs hover:shadow-md flex items-center justify-between"
+                        className="domain-card-item p-4 sm:p-5 rounded-2xl bg-white border border-[#e4e5ee] hover:border-[#6c5ce7] transition-all cursor-pointer shadow-xs hover:shadow-md flex items-center justify-between gap-3"
                       >
-                        <div className="flex items-center gap-3.5">
-                          <span className="domain-card-icon text-2xl">{f.icon}</span>
-                          <div>
-                            <h3 className="font-bold text-sm text-[#1a1c2e]">{f.name}</h3>
+                        <div className="flex items-center gap-3.5 min-w-0">
+                          <span className="domain-card-icon text-2xl shrink-0">{f.icon}</span>
+                          <div className="min-w-0">
+                            <h3 className="font-bold text-sm text-[#1a1c2e] truncate">{f.name}</h3>
                             <div className="text-xs text-[#8a8ca3]">{skills.filter(s => skillBelongsToField(s, f.id)).length} Roadmaps</div>
                           </div>
                         </div>
-                        <ChevronRight className="w-4 h-4 text-[#8a8ca3]" />
+                        <ChevronRight className="w-4 h-4 text-[#8a8ca3] shrink-0" />
                       </div>
                     ))}
                   </div>
@@ -3206,7 +3220,7 @@ export default function App() {
                   </span>
                 </button>
                 <h2 className="section-title">All Engineering Disciplines</h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   {fields.map(f => (
                     <div 
                       key={f.id}
@@ -3303,7 +3317,7 @@ export default function App() {
                 </button>
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-6">
                   <h2 className="section-title" style={{ margin: 0 }}>All Available Roadmap Tracks ({skills.length})</h2>
-                  <div className="search-wrapper max-w-sm">
+                  <div className="search-wrapper w-full sm:max-w-sm">
                     <span className="search-icon-inside">
                       <Search className="w-4 h-4" />
                     </span>
@@ -3388,21 +3402,21 @@ export default function App() {
             <div className="w-full max-w-7xl mx-auto flex flex-col gap-6 sm:gap-8">
               
               {/* 1. Top Header Info Card */}
-              <div className="roadmap-header-card relative overflow-hidden p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 bg-white dark:bg-[#141726] border border-[#E8E4DC] dark:border-[#23273e] rounded-3xl shadow-sm hover:shadow-md transition-all duration-300">
+              <div className="roadmap-header-card relative overflow-hidden p-4 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-5 bg-white dark:bg-[#141726] border border-[#E8E4DC] dark:border-[#23273e] rounded-2xl sm:rounded-3xl shadow-sm hover:shadow-md transition-all duration-300">
                 {/* Background decorative glow blobs */}
                 <div className="absolute -top-24 -right-24 w-60 h-60 bg-[#6C5CE7]/10 dark:bg-[#6C5CE7]/15 rounded-full blur-3xl pointer-events-none animate-pulse-glow" />
                 <div className="absolute -bottom-24 -left-24 w-60 h-60 bg-[#1B9C63]/10 dark:bg-[#1B9C63]/15 rounded-full blur-3xl pointer-events-none" />
 
-                <div className="flex items-center gap-4 relative z-10">
+                <div className="flex flex-col min-[420px]:flex-row items-start min-[420px]:items-center gap-3 sm:gap-4 relative z-10 w-full sm:w-auto min-w-0">
                   <div 
-                    className="skill-3d-badge w-14 h-14 min-w-14 rounded-2xl text-white font-extrabold flex items-center justify-center text-2xl shadow-md transition-transform duration-300 hover:scale-110 hover:-rotate-3 cursor-pointer"
+                    className="skill-3d-badge w-12 h-12 min-w-12 sm:w-14 sm:h-14 sm:min-w-14 rounded-2xl text-white font-extrabold flex items-center justify-center text-xl sm:text-2xl shadow-md transition-transform duration-300 hover:scale-110 hover:-rotate-3 cursor-pointer"
                     style={{ background: currentSkill.bg_color || '#6c5ce7' }}
                   >
                     {currentSkill.icon}
                   </div>
-                  <div>
-                    <div className="flex items-center gap-2.5 mb-1.5 flex-wrap">
-                      <h3 className="font-extrabold text-2xl text-[#22252E] dark:text-white leading-tight tracking-tight">{currentSkill.name}</h3>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2 sm:gap-2.5 mb-1.5 flex-wrap">
+                      <h3 className="font-extrabold text-xl sm:text-2xl text-[#22252E] dark:text-white leading-tight tracking-tight">{currentSkill.name}</h3>
                       <span className="text-xs font-bold px-2.5 py-0.5 rounded-md bg-[#F3F1EC] dark:bg-purple-950/60 text-[#6C5CE7] dark:text-purple-300 border border-[#E8E4DC] dark:border-purple-800/50 shadow-2xs">
                         {currentSkill.difficulty || 'Beginner'}
                       </span>
@@ -3429,7 +3443,7 @@ export default function App() {
                   </button>
 
                   {currentUserCompletedSkillIds.has(currentSkill.id) ? (
-                    <div className="flex items-center gap-2 px-5 py-3 rounded-2xl bg-[#E3F7EC] dark:bg-emerald-950/60 text-[#1B9C63] dark:text-emerald-300 border border-[#1B9C63]/30 dark:border-emerald-800/50 font-extrabold text-sm shadow-xs select-none hover:shadow-md transition-all">
+                    <div className="flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl bg-[#E3F7EC] dark:bg-emerald-950/60 text-[#1B9C63] dark:text-emerald-300 border border-[#1B9C63]/30 dark:border-emerald-800/50 font-extrabold text-xs sm:text-sm shadow-xs select-none hover:shadow-md transition-all w-full sm:w-auto">
                       <CheckCircle2 className="w-5 h-5 text-[#1B9C63] dark:text-emerald-400 shrink-0 animate-bounce" />
                       <span>Challenge Completed (+10 XP)</span>
                     </div>
@@ -3458,17 +3472,17 @@ export default function App() {
 
               {/* 2. Completed Challenge Status Banner with animated badge & glow */}
               {currentUserCompletedSkillIds.has(currentSkill.id) && (
-                <div className="relative overflow-hidden p-5 sm:p-6 rounded-2xl sm:rounded-3xl bg-gradient-to-r from-[#E3F7EC] via-[#EAFBF2] to-[#E3F7EC] dark:from-emerald-950/50 dark:via-emerald-950/30 dark:to-emerald-950/50 border border-[#1B9C63]/35 dark:border-emerald-800/60 shadow-xs flex items-center justify-between gap-5 flex-wrap hover:shadow-md transition-all duration-300">
-                  <div className="flex items-center gap-4 min-w-0">
-                    <div className="w-12 h-12 rounded-2xl bg-white dark:bg-emerald-900/70 text-[#1B9C63] dark:text-emerald-300 border border-[#1B9C63]/30 dark:border-emerald-700/60 flex items-center justify-center font-black shrink-0 shadow-xs animate-float-soft">
-                      <Trophy className="w-6 h-6 text-[#1B9C63] dark:text-emerald-400" />
+                <div className="relative overflow-hidden p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-gradient-to-r from-[#E3F7EC] via-[#EAFBF2] to-[#E3F7EC] dark:from-emerald-950/50 dark:via-emerald-950/30 dark:to-emerald-950/50 border border-[#1B9C63]/35 dark:border-emerald-800/60 shadow-xs flex items-center justify-between gap-4 sm:gap-5 flex-wrap hover:shadow-md transition-all duration-300">
+                  <div className="flex items-center gap-3.5 sm:gap-4 min-w-0 flex-1">
+                    <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white dark:bg-emerald-900/70 text-[#1B9C63] dark:text-emerald-300 border border-[#1B9C63]/30 dark:border-emerald-700/60 flex items-center justify-center font-black shrink-0 shadow-xs animate-float-soft">
+                      <Trophy className="w-5 h-5 sm:w-6 sm:h-6 text-[#1B9C63] dark:text-emerald-400" />
                     </div>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <h5 className="text-base sm:text-lg font-black text-[#22252E] dark:text-emerald-100 tracking-tight">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h5 className="text-sm sm:text-lg font-black text-[#22252E] dark:text-emerald-100 tracking-tight">
                           You have completed the {currentSkill.name} challenge!
                         </h5>
-                        <Sparkles className="w-4 h-4 text-amber-500 animate-spin" />
+                        <Sparkles className="w-4 h-4 text-amber-500 animate-spin shrink-0" />
                       </div>
                       <p className="text-xs sm:text-sm text-[#1B9C63] dark:text-emerald-300 font-medium mt-0.5">
                         You earned +10 points. You cannot retake or add extra time to this completed skill.
@@ -3477,7 +3491,7 @@ export default function App() {
                   </div>
                   <button
                     onClick={() => navigate('/discover')}
-                    className="text-xs sm:text-sm font-extrabold px-5 py-2.5 rounded-xl bg-[#1B9C63] hover:bg-[#15804f] text-white transition-all cursor-pointer shadow-xs hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 shrink-0 flex items-center gap-2 group"
+                    className="w-full sm:w-auto justify-center text-xs sm:text-sm font-extrabold px-5 py-2.5 rounded-xl bg-[#1B9C63] hover:bg-[#15804f] text-white transition-all cursor-pointer shadow-xs hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 shrink-0 flex items-center gap-2 group"
                   >
                     <span>Explore Other Skills</span>
                     <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
@@ -3489,14 +3503,14 @@ export default function App() {
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 items-start">
                 
                 {/* Column 1: Roadmap Curriculum & Milestones */}
-                <div className="bg-white dark:bg-[#141726] rounded-2xl sm:rounded-3xl p-6 sm:p-7 border border-[#E8E4DC] dark:border-[#23273e] shadow-xs hover:shadow-md flex flex-col gap-5 sm:gap-6 transition-all duration-300">
+                <div className="bg-white dark:bg-[#141726] rounded-2xl sm:rounded-3xl p-4 sm:p-7 border border-[#E8E4DC] dark:border-[#23273e] shadow-xs hover:shadow-md flex flex-col gap-5 sm:gap-6 transition-all duration-300">
                   {/* Header Bar with clean separation */}
-                  <div className="flex items-center justify-between pb-5 border-b border-[#E8E4DC] dark:border-[#23273e]">
-                    <div className="flex items-center gap-3.5">
-                      <div className="w-11 h-11 rounded-2xl bg-[#F3F1EC] dark:bg-purple-950/50 text-[#6C5CE7] dark:text-purple-400 border border-[#E8E4DC] dark:border-purple-800/50 flex items-center justify-center font-bold shrink-0 shadow-2xs transition-transform duration-300 hover:rotate-6 hover:scale-105">
+                  <div className="flex items-center justify-between gap-3 flex-wrap pb-4 sm:pb-5 border-b border-[#E8E4DC] dark:border-[#23273e]">
+                    <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
+                      <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-[#F3F1EC] dark:bg-purple-950/50 text-[#6C5CE7] dark:text-purple-400 border border-[#E8E4DC] dark:border-purple-800/50 flex items-center justify-center font-bold shrink-0 shadow-2xs transition-transform duration-300 hover:rotate-6 hover:scale-105">
                         <Layers className="w-5 h-5" />
                       </div>
-                      <div>
+                      <div className="min-w-0">
                         <h4 className="text-base sm:text-lg font-black text-[#22252E] dark:text-white tracking-tight">
                           Roadmap Curriculum &amp; Milestones
                         </h4>
@@ -3505,7 +3519,7 @@ export default function App() {
                         </p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 shrink-0">
                       <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/40 shadow-2xs" title="Topic PDF notes and curriculum updates sync in real time across all users">
                         <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                         <span>Live Sync</span>
@@ -3517,7 +3531,7 @@ export default function App() {
                   </div>
 
                   {currentSkillSteps.length === 0 ? (
-                    <div className="bg-[#F3F1EC]/60 dark:bg-[#101320] rounded-2xl p-10 text-center text-[#8B8A86] dark:text-slate-500 text-xs sm:text-sm border border-dashed border-[#E8E4DC] dark:border-[#23273e]">
+                    <div className="bg-[#F3F1EC]/60 dark:bg-[#101320] rounded-2xl p-8 sm:p-10 text-center text-[#8B8A86] dark:text-slate-500 text-xs sm:text-sm border border-dashed border-[#E8E4DC] dark:border-[#23273e]">
                       No roadmap steps listed yet for this skill track.
                     </div>
                   ) : (
@@ -3539,7 +3553,7 @@ export default function App() {
                               isHighlighted 
                                 ? 'border-[#6c5ce7] ring-4 ring-[#6c5ce7]/30 dark:ring-[#6c5ce7]/40 shadow-xl shadow-[#6c5ce7]/20 -translate-y-1 scale-[1.01] bg-indigo-50/40 dark:bg-purple-950/40' 
                                 : 'border-[#E8E4DC] dark:border-[#262b47] hover:border-[#6C5CE7] dark:hover:border-[#6c5ce7] shadow-2xs hover:shadow-lg hover:-translate-y-1'
-                            } rounded-2xl p-4 sm:p-5 transition-all duration-300 flex gap-4 items-start cursor-default`} 
+                            } rounded-2xl p-3.5 sm:p-5 transition-all duration-300 flex gap-3 sm:gap-4 items-start cursor-default`} 
                             id={`step-card-${st.id}`}
                           >
                             <div className={`step-num w-9 h-9 min-w-9 rounded-xl ${
@@ -3548,7 +3562,7 @@ export default function App() {
                               {idx + 1}
                             </div>
                             <div className="step-body flex-1 min-w-0">
-                              <div className="flex items-start justify-between gap-2">
+                              <div className="flex flex-col min-[480px]:flex-row items-start justify-between gap-2">
                                 <div className="flex items-center gap-2 flex-wrap">
                                   <h5 className="font-extrabold text-sm sm:text-base text-[#22252E] dark:text-white group-hover:text-[#6C5CE7] dark:group-hover:text-purple-300 leading-snug transition-colors">
                                     {st.title}
@@ -3559,7 +3573,7 @@ export default function App() {
                                     </span>
                                   )}
                                 </div>
-                                <div className="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
+                                <div className="flex items-center gap-1.5 shrink-0 flex-wrap min-[480px]:justify-end">
                                   <button
                                     type="button"
                                     onClick={() => handleOpenAiTeacher(currentSkill.id, st.id)}
@@ -3644,8 +3658,8 @@ export default function App() {
       {/* ========================================================================= */}
       {currentPage === 'dashboard' && (!currentUser ? (
         <div className="page" id="page-dashboard-guest">
-          <div className="content w-full max-w-xl mx-auto py-12 px-4">
-            <div className="bg-white dark:bg-[#141726] border-2 border-indigo-100 dark:border-[#23273e] text-slate-900 dark:text-white rounded-3xl p-8 sm:p-10 shadow-xl flex flex-col items-center text-center gap-6">
+          <div className="content w-full max-w-xl mx-auto py-8 sm:py-12 px-3 sm:px-4">
+            <div className="bg-white dark:bg-[#141726] border-2 border-indigo-100 dark:border-[#23273e] text-slate-900 dark:text-white rounded-3xl p-6 sm:p-10 shadow-xl flex flex-col items-center text-center gap-5 sm:gap-6">
               <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#6c5ce7]/20 via-[#6c5ce7]/10 to-indigo-500/20 border border-[#6c5ce7]/30 flex items-center justify-center text-[#6c5ce7] dark:text-purple-400">
                 <LayoutDashboard className="w-8 h-8" />
               </div>
@@ -3653,7 +3667,7 @@ export default function App() {
                 <span className="text-[11px] font-black uppercase tracking-widest px-3 py-1 rounded-full bg-indigo-50 dark:bg-purple-950/60 text-[#6c5ce7] dark:text-purple-300 border border-indigo-100 dark:border-purple-800/40 mb-3 inline-block shadow-2xs">
                   Authentication Required
                 </span>
-                <h3 className="text-2xl font-black text-[#22252E] dark:text-white tracking-tight">
+                <h3 className="text-xl sm:text-2xl font-black text-[#22252E] dark:text-white tracking-tight">
                   Dashboard Access
                 </h3>
                 <p className="text-sm text-slate-600 dark:text-slate-300 font-medium mt-2 leading-relaxed">
@@ -3796,7 +3810,7 @@ export default function App() {
 
                   {/* Real Live Countdown Timer */}
                   <div className="mt-5">
-                    <div className="flex items-center justify-between mb-2.5">
+                    <div className="flex items-center justify-between gap-2 flex-wrap mb-2.5">
                       <span className="text-xs font-bold text-[#8a8ca3] uppercase tracking-wider">Time Remaining:</span>
                       <span className="text-xs font-extrabold text-[#6c5ce7] bg-[#f1eefe] px-2.5 py-0.5 rounded-full border border-[#6c5ce7]/20">
                         {timeRemaining.percent}% time left
@@ -3837,15 +3851,15 @@ export default function App() {
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start mb-8">
                   
                   {/* Left Column: Roadmap Milestones Checklist & Action Buttons */}
-                  <div className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-7 border border-slate-200 shadow-xs flex flex-col justify-between">
+                  <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-7 border border-slate-200 shadow-xs flex flex-col justify-between">
                     <div>
                       {/* Header */}
                       <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-4 flex-wrap gap-2">
-                        <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-3 min-w-0">
                           <div className="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-200/60 flex items-center justify-center font-bold shrink-0 shadow-2xs">
                             <CheckCircle2 className="w-5 h-5" />
                           </div>
-                          <div>
+                          <div className="min-w-0">
                             <h4 className="text-base sm:text-lg font-black text-slate-900 tracking-tight">
                               Roadmap Curriculum &amp; Milestones
                             </h4>
@@ -3868,7 +3882,7 @@ export default function App() {
                             <div 
                               key={step.id}
                               onClick={() => handleToggleStep(step.step_order)}
-                              className={`milestone-check-card p-4 rounded-xl border flex items-start gap-3.5 cursor-pointer transition-all ${isChecked ? 'milestone-checked bg-[#00b894]/8 border-[#00b894]/40 shadow-xs' : 'bg-white border-[#e4e5ee] hover:border-[#6c5ce7] hover:bg-[#fafbff]'}`}
+                              className={`milestone-check-card p-3.5 sm:p-4 rounded-xl border flex items-start gap-3 sm:gap-3.5 cursor-pointer transition-all ${isChecked ? 'milestone-checked bg-[#00b894]/8 border-[#00b894]/40 shadow-xs' : 'bg-white border-[#e4e5ee] hover:border-[#6c5ce7] hover:bg-[#fafbff]'}`}
                             >
                               <div className={`milestone-checkbox w-5 h-5 min-w-5 rounded-md mt-0.5 flex items-center justify-center text-xs font-extrabold transition-all ${isChecked ? 'bg-[#00b894] text-white shadow-2xs' : 'border-2 border-[#c8cad6] text-transparent'}`}>
                                 ✓
@@ -3950,7 +3964,7 @@ export default function App() {
                 </div>
               </>
             ) : (
-              <div className="empty-state-3d bg-white border border-[#e4e5ee] rounded-2xl p-8 mb-8 text-center shadow-xs">
+              <div className="empty-state-3d bg-white border border-[#e4e5ee] rounded-2xl p-6 sm:p-8 mb-8 text-center shadow-xs">
                 <div className="empty-icon-3d w-14 h-14 rounded-2xl bg-linear-to-br from-[#6c5ce7]/15 to-[#a29bfe]/20 text-[#6c5ce7] mx-auto flex items-center justify-center mb-3.5 border border-[#6c5ce7]/20 shadow-2xs">
                   <Flame className="w-7 h-7 text-[#6c5ce7]" />
                 </div>
@@ -3960,7 +3974,7 @@ export default function App() {
                 </p>
                 <button 
                   onClick={() => navigate('/discover')}
-                  className="btn-challenge-cta inline-flex items-center gap-2 px-6 py-3 text-xs font-extrabold rounded-xl transition-all cursor-pointer"
+                  className="btn-challenge-cta w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 text-xs font-extrabold rounded-xl transition-all cursor-pointer"
                 >
                   <span>Pick a Skill to Learn</span>
                   <ArrowRight className="w-4 h-4" />
@@ -4056,10 +4070,10 @@ export default function App() {
             <div className="content w-full max-w-5xl mx-auto">
               
               {/* Leaderboard Header Banner */}
-              <div className="lb-header-banner bg-white border border-[#e4e5ee] rounded-2xl p-5 sm:p-6 mb-6 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div className="lb-header-banner bg-white border border-[#e4e5ee] rounded-2xl p-4 sm:p-6 mb-6 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2.5 mb-1">
-                    <div className="lb-trophy-icon-3d w-9 h-9 rounded-xl bg-linear-to-br from-amber-400/20 to-amber-500/10 text-amber-500 flex items-center justify-center font-bold border border-amber-400/30 shadow-2xs">
+                    <div className="lb-trophy-icon-3d w-9 h-9 shrink-0 rounded-xl bg-linear-to-br from-amber-400/20 to-amber-500/10 text-amber-500 flex items-center justify-center font-bold border border-amber-400/30 shadow-2xs">
                       <Trophy className="w-5 h-5 text-amber-500 fill-amber-500/20" />
                     </div>
                     <h2 className="text-xl sm:text-2xl font-black text-[#1a1c2e] tracking-tight">
@@ -4073,7 +4087,7 @@ export default function App() {
 
                 {/* User's quick rank status */}
                 {currentUser ? (
-                  <div className="lb-user-status-card flex items-center gap-2.5 bg-[#f8fafc] border border-[#e2e8f0] px-4 py-2.5 rounded-xl self-stretch sm:self-auto justify-between sm:justify-start shadow-2xs">
+                  <div className="lb-user-status-card flex flex-wrap items-center gap-2.5 bg-[#f8fafc] border border-[#e2e8f0] px-3.5 sm:px-4 py-2.5 rounded-xl self-stretch sm:self-auto justify-between sm:justify-start shadow-2xs">
                     <div className="text-left">
                       <div className="text-[10px] uppercase font-bold text-[#8a8ca3] tracking-wider">Your Position</div>
                       <div className="text-sm font-black text-[#1a1c2e] flex items-center gap-1.5">
@@ -4084,7 +4098,7 @@ export default function App() {
                         )}
                       </div>
                     </div>
-                    <div className="w-[1px] h-7 bg-[#e2e8f0] mx-1" />
+                    <div className="w-[1px] h-7 bg-[#e2e8f0] mx-1 hidden min-[340px]:block" />
                     <div className="text-right sm:text-left">
                       <div className="text-[10px] uppercase font-bold text-[#8a8ca3] tracking-wider">Total Score</div>
                       <div className="text-sm font-black text-[#6c5ce7] flex items-center gap-1">
@@ -4094,7 +4108,7 @@ export default function App() {
                     </div>
                   </div>
                 ) : (
-                  <div className="lb-user-status-card flex items-center gap-3 bg-[#f8fafc] border border-[#e2e8f0] px-4 py-2 rounded-xl self-stretch sm:self-auto justify-between sm:justify-start shadow-2xs">
+                  <div className="lb-user-status-card flex flex-wrap items-center gap-3 bg-[#f8fafc] border border-[#e2e8f0] px-3.5 sm:px-4 py-2.5 rounded-xl self-stretch sm:self-auto justify-between sm:justify-start shadow-2xs">
                     <div className="text-left">
                       <div className="text-[10px] uppercase font-bold text-[#8a8ca3] tracking-wider">Compete &amp; Rank</div>
                       <div className="text-xs text-slate-700 font-bold">Log in to track your rank</div>
@@ -4105,7 +4119,7 @@ export default function App() {
                         title: 'Login Required',
                         message: 'Log in or sign up to compete on the leaderboard and rank among your peers.'
                       })}
-                      className="px-3 py-1.5 rounded-lg bg-[#6c5ce7] text-white text-xs font-bold shadow-xs hover:bg-[#5b4bc4] transition-all cursor-pointer"
+                      className="px-3.5 py-2 rounded-lg bg-[#6c5ce7] text-white text-xs font-bold shadow-xs hover:bg-[#5b4bc4] transition-all cursor-pointer shrink-0"
                       id="leaderboard-guest-login-btn"
                     >
                       Log In
@@ -4358,8 +4372,8 @@ export default function App() {
         if (!targetProfile) {
           return (
             <div className="page" id="page-profile-guest">
-              <div className="content w-full max-w-xl mx-auto py-12 px-4">
-                <div className="bg-white dark:bg-[#141726] border-2 border-indigo-100 dark:border-[#23273e] text-slate-900 dark:text-white rounded-3xl p-8 sm:p-10 shadow-xl flex flex-col items-center text-center gap-6">
+              <div className="content w-full max-w-xl mx-auto py-8 sm:py-12 px-3 sm:px-4">
+                <div className="bg-white dark:bg-[#141726] border-2 border-indigo-100 dark:border-[#23273e] text-slate-900 dark:text-white rounded-3xl p-6 sm:p-10 shadow-xl flex flex-col items-center text-center gap-5 sm:gap-6">
                   <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#6c5ce7]/20 via-[#6c5ce7]/10 to-indigo-500/20 border border-[#6c5ce7]/30 flex items-center justify-center text-[#6c5ce7] dark:text-purple-400">
                     <User className="w-8 h-8" />
                   </div>
@@ -4367,7 +4381,7 @@ export default function App() {
                     <span className="text-[11px] font-black uppercase tracking-widest px-3 py-1 rounded-full bg-indigo-50 dark:bg-purple-950/60 text-[#6c5ce7] dark:text-purple-300 border border-indigo-100 dark:border-purple-800/40 mb-3 inline-block shadow-2xs">
                       Authentication Required
                     </span>
-                    <h3 className="text-2xl font-black text-[#22252E] dark:text-white tracking-tight">
+                    <h3 className="text-xl sm:text-2xl font-black text-[#22252E] dark:text-white tracking-tight">
                       Log in to view your Pragati profile
                     </h3>
                     <p className="text-sm text-slate-600 dark:text-slate-300 font-medium mt-2 leading-relaxed">
@@ -4504,7 +4518,7 @@ export default function App() {
                 {/* Profile Hero Info */}
                 <div className="profile-hero-info flex-1 min-w-0">
                   <div className="flex items-center gap-2.5 flex-wrap justify-center sm:justify-start">
-                    <h2 className="text-xl sm:text-2xl font-black text-white leading-tight truncate">
+                    <h2 className="text-xl sm:text-2xl font-black text-white leading-tight break-words max-w-full">
                       {targetProfile.full_name}
                     </h2>
                     {isOwn && (
@@ -4815,15 +4829,15 @@ export default function App() {
           <div className="page-tag">PAGE 9 — ADMIN PANEL</div>
 
           {!currentUser ? (
-            <div className="content py-16 text-center">
+            <div className="content py-10 sm:py-16 text-center px-3">
               <div className="w-16 h-16 rounded-2xl bg-purple-500/10 text-purple-600 dark:text-purple-400 mx-auto flex items-center justify-center mb-4">
                 <Shield className="w-8 h-8" />
               </div>
-              <h2 className="text-2xl font-black text-[#1a1c2e] dark:text-white mb-2">Admin Authentication Required</h2>
+              <h2 className="text-xl sm:text-2xl font-black text-[#1a1c2e] dark:text-white mb-2">Admin Authentication Required</h2>
               <p className="text-[#8a8ca3] text-sm max-w-md mx-auto mb-6">
                 Please log in with an administrator account to access platform management and student controls.
               </p>
-              <div className="flex items-center justify-center gap-3">
+              <div className="flex flex-col min-[380px]:flex-row items-stretch min-[380px]:items-center justify-center gap-3 max-w-sm mx-auto">
                 <button
                   onClick={() => {
                     saveIntendedAction({ type: 'navigate', path: '/admin' });
@@ -4844,13 +4858,13 @@ export default function App() {
               </div>
             </div>
           ) : !currentUser.is_admin ? (
-            <div className="content py-16 text-center">
+            <div className="content py-10 sm:py-16 text-center px-3">
               <div className="w-16 h-16 rounded-2xl bg-red-500/10 text-red-500 mx-auto flex items-center justify-center mb-4">
                 <Shield className="w-8 h-8" />
               </div>
-              <h2 className="text-2xl font-black text-[#1a1c2e] dark:text-white mb-2">Admin Access Restricted</h2>
-              <p className="text-[#8a8ca3] text-sm max-w-md mx-auto mb-6">
-                Only the designated system administrator (<span className="text-[#6c5ce7] font-semibold">{ADMIN_EMAIL}</span>) has permission to manage platform skills, tracks, and student accounts.
+              <h2 className="text-xl sm:text-2xl font-black text-[#1a1c2e] dark:text-white mb-2">Admin Access Restricted</h2>
+              <p className="text-[#8a8ca3] text-sm max-w-md mx-auto mb-6 break-words">
+                Only the designated system administrator (<span className="text-[#6c5ce7] font-semibold break-all">{ADMIN_EMAIL}</span>) has permission to manage platform skills, tracks, and student accounts.
               </p>
               <button
                 onClick={() => navigate('/discover')}
@@ -4904,7 +4918,7 @@ export default function App() {
               </div>
 
               {/* Admin Tabs */}
-              <div className="admin-tabs flex flex-wrap gap-2 mb-4">
+              <div className="admin-tabs flex flex-wrap gap-1.5 sm:gap-2 mb-4">
                 <div 
                   className={`admin-tab cursor-pointer select-none ${adminTab === 'users' ? 'active' : ''}`}
                   onClick={() => setAdminTab('users')}
@@ -4942,14 +4956,14 @@ export default function App() {
               {/* TAB: FIELDS / CATEGORIES */}
               {adminTab === 'fields' && (
                 <div className="bg-white dark:bg-[#141726] border border-[#e4e5ee] dark:border-[#23273e] rounded-2xl p-4 sm:p-6 shadow-sm">
-                  <div className="flex items-center justify-between mb-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                     <div className="text-sm font-bold text-[#1a1c2e] dark:text-white">Browse by Field Categories</div>
                     <button
                       onClick={() => {
                         setEditingField(null);
                         setIsFieldModalOpen(true);
                       }}
-                      className="px-3.5 py-2 bg-[#6c5ce7] text-white text-xs font-bold rounded-lg hover:opacity-90 flex items-center gap-1.5 cursor-pointer shadow-xs"
+                      className="px-3.5 py-2 bg-[#6c5ce7] text-white text-xs font-bold rounded-lg hover:opacity-90 flex items-center gap-1.5 cursor-pointer shadow-xs w-full min-[420px]:w-auto justify-center"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       Add Field Category
@@ -4972,41 +4986,78 @@ export default function App() {
                       </button>
                     </div>
                   ) : (
-                    <div className="admin-table">
-                      <div className="admin-table-head">
-                        <div>Field Category</div>
-                        <div>Description</div>
-                        <div>Icon</div>
-                        <div>Actions</div>
+                    <>
+                      {/* Mobile Stacked Field Cards */}
+                      <div className="md:hidden space-y-3">
+                        {fields.map((f) => (
+                          <div key={f.id} className="p-3.5 rounded-xl bg-[#f8f9fc] dark:bg-[#101321] border border-[#e4e5ee] dark:border-[#23273e] space-y-2.5">
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="flex items-center gap-2 min-w-0">
+                                <span className="text-xl shrink-0">{f.icon || '💻'}</span>
+                                <span className="font-bold text-sm text-[#1a1c2e] dark:text-white truncate">{f.name}</span>
+                              </div>
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                <button 
+                                  className="admin-action-btn hover:bg-slate-100 dark:hover:bg-[#282e4b]"
+                                  onClick={() => {
+                                    setEditingField(f);
+                                    setIsFieldModalOpen(true);
+                                  }}
+                                >
+                                  Edit
+                                </button>
+                                <button 
+                                  className="admin-action-btn danger hover:bg-red-50 dark:hover:bg-red-950/40"
+                                  onClick={() => handleDeleteField(f.id)}
+                                >
+                                  Delete
+                                </button>
+                              </div>
+                            </div>
+                            <div className="text-xs text-[#8a8ca3] dark:text-slate-400 leading-relaxed">
+                              {f.description || 'No description'}
+                            </div>
+                          </div>
+                        ))}
                       </div>
-                      {fields.map((f) => (
-                        <div key={f.id} className="admin-table-row">
-                          <div className="font-bold flex items-center gap-2 text-[#1a1c2e] dark:text-white">
-                            <span className="text-lg">{f.icon || '💻'}</span>
-                            {f.name}
-                          </div>
-                          <div className="text-xs text-[#8a8ca3] dark:text-slate-400 truncate max-w-xs">{f.description || 'No description'}</div>
-                          <div>{f.icon || '💻'}</div>
-                          <div>
-                            <button 
-                              className="admin-action-btn hover:bg-slate-100 dark:hover:bg-[#282e4b]"
-                              onClick={() => {
-                                setEditingField(f);
-                                setIsFieldModalOpen(true);
-                              }}
-                            >
-                              Edit
-                            </button>
-                            <button 
-                              className="admin-action-btn danger hover:bg-red-50 dark:hover:bg-red-950/40"
-                              onClick={() => handleDeleteField(f.id)}
-                            >
-                              Delete
-                            </button>
-                          </div>
+
+                      {/* Desktop Table */}
+                      <div className="hidden md:block admin-table">
+                        <div className="admin-table-head">
+                          <div>Field Category</div>
+                          <div>Description</div>
+                          <div>Icon</div>
+                          <div>Actions</div>
                         </div>
-                      ))}
-                    </div>
+                        {fields.map((f) => (
+                          <div key={f.id} className="admin-table-row">
+                            <div className="font-bold flex items-center gap-2 text-[#1a1c2e] dark:text-white">
+                              <span className="text-lg">{f.icon || '💻'}</span>
+                              {f.name}
+                            </div>
+                            <div className="text-xs text-[#8a8ca3] dark:text-slate-400 truncate max-w-xs">{f.description || 'No description'}</div>
+                            <div>{f.icon || '💻'}</div>
+                            <div>
+                              <button 
+                                className="admin-action-btn hover:bg-slate-100 dark:hover:bg-[#282e4b]"
+                                onClick={() => {
+                                  setEditingField(f);
+                                  setIsFieldModalOpen(true);
+                                }}
+                              >
+                                Edit
+                              </button>
+                              <button 
+                                className="admin-action-btn danger hover:bg-red-50 dark:hover:bg-red-950/40"
+                                onClick={() => handleDeleteField(f.id)}
+                              >
+                                Delete
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </>
                   )}
                 </div>
               )}
@@ -5072,104 +5123,185 @@ export default function App() {
                       </button>
                     </div>
                   ) : (
-                    <div className="admin-table">
-                      <div className="admin-table-head">
-                        <div>Name &amp; Email</div>
-                        <div>Department</div>
-                        <div>Batch</div>
-                        <div>Points</div>
-                        <div>Status</div>
-                        <div>Actions</div>
-                      </div>
-
-                      {filteredAdminProfiles.map((p) => {
-                        const displayName = p.full_name?.trim() || (p.email ? p.email.split('@')[0] : (p.roll_number && p.roll_number !== 'N/A' ? `Student (${p.roll_number})` : 'Student'));
-                        return (
-                        <div key={p.id} className="admin-table-row">
-                          <div className="flex items-center gap-3">
-                            {/* Avatar Thumbnail */}
-                            <div className="w-8 h-8 rounded-full overflow-hidden shrink-0 flex items-center justify-center bg-purple-100 dark:bg-purple-950/70 text-[#6c5ce7] dark:text-purple-300 font-bold text-xs border border-purple-200 dark:border-purple-800/40">
-                              {p.avatar_url ? (
-                                <img src={p.avatar_url} alt={`${displayName} profile avatar`} className="w-full h-full object-cover" />
-                              ) : (
-                                displayName.slice(0, 2).toUpperCase()
-                              )}
-                            </div>
-
-                            <div className="flex flex-col min-w-0">
-                              <div className="font-bold flex items-center gap-2 text-[#1a1c2e] dark:text-white">
-                                <span className="truncate">{displayName}</span>
-                                {p.is_admin && (
-                                  <span className="text-[10px] bg-purple-100 dark:bg-purple-950/70 text-purple-700 dark:text-purple-300 px-2 py-0.5 rounded-full font-extrabold flex items-center gap-0.5 shrink-0 border border-purple-200 dark:border-purple-800/40">
-                                    <Shield className="w-3 h-3" /> Admin
-                                  </span>
-                                )}
+                    <>
+                      {/* Mobile Stacked User Cards */}
+                      <div className="md:hidden space-y-3">
+                        {filteredAdminProfiles.map((p) => {
+                          const displayName = p.full_name?.trim() || (p.email ? p.email.split('@')[0] : (p.roll_number && p.roll_number !== 'N/A' ? `Student (${p.roll_number})` : 'Student'));
+                          return (
+                            <div key={p.id} className="p-3.5 rounded-xl bg-[#f8f9fc] dark:bg-[#101321] border border-[#e4e5ee] dark:border-[#23273e] space-y-2.5">
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="flex items-center gap-2.5 min-w-0">
+                                  <div className="w-9 h-9 rounded-full overflow-hidden shrink-0 flex items-center justify-center bg-purple-100 dark:bg-purple-950/70 text-[#6c5ce7] dark:text-purple-300 font-bold text-xs border border-purple-200 dark:border-purple-800/40">
+                                    {p.avatar_url ? (
+                                      <img src={p.avatar_url} alt={`${displayName} profile avatar`} className="w-full h-full object-cover" />
+                                    ) : (
+                                      displayName.slice(0, 2).toUpperCase()
+                                    )}
+                                  </div>
+                                  <div className="min-w-0">
+                                    <div className="font-bold text-sm text-[#1a1c2e] dark:text-white flex items-center gap-1.5 flex-wrap">
+                                      <span className="truncate">{displayName}</span>
+                                      {p.is_admin && (
+                                        <span className="text-[10px] bg-purple-100 dark:bg-purple-950/70 text-purple-700 dark:text-purple-300 px-1.5 py-0.5 rounded-full font-extrabold inline-flex items-center gap-0.5 shrink-0">
+                                          <Shield className="w-2.5 h-2.5" /> Admin
+                                        </span>
+                                      )}
+                                    </div>
+                                    <div className="text-[11px] text-[#8a8ca3] dark:text-slate-400 truncate">
+                                      {p.email || (p.roll_number && p.roll_number !== 'N/A' ? `Roll: ${p.roll_number}` : 'Email syncing...')}
+                                    </div>
+                                  </div>
+                                </div>
+                                <span className={`admin-badge-role shrink-0 ${p.is_banned ? 'banned' : ''}`}>
+                                  {p.is_banned ? 'Banned' : 'Active'}
+                                </span>
                               </div>
-                              {p.email ? (
-                                <div className="text-[11px] text-[#8a8ca3] dark:text-slate-400 font-normal truncate">{p.email}</div>
-                              ) : p.roll_number && p.roll_number !== 'N/A' ? (
-                                <div className="text-[11px] text-slate-500 dark:text-slate-400 font-normal">Roll: {p.roll_number}</div>
-                              ) : (
-                                <div className="text-[11px] text-slate-400 dark:text-slate-500 font-normal italic">Email syncing...</div>
-                              )}
-                              {(p.fb_link || p.whatsapp_link || p.telegram_link) && (
-                                <div className="flex items-center gap-2 mt-1">
+
+                              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600 dark:text-slate-300">
+                                <span>{p.department || 'N/A'} · {p.batch_number || 'N/A'}</span>
+                                {p.roll_number && p.roll_number !== 'N/A' && <span>Roll: {p.roll_number}</span>}
+                                <span className="font-bold text-[#6c5ce7] dark:text-purple-300">{p.points} pts</span>
+                              </div>
+
+                              <div className="flex items-center justify-between gap-2 flex-wrap pt-1 border-t border-[#e4e5ee]/70 dark:border-[#23273e]">
+                                <div className="flex items-center gap-2">
                                   {p.fb_link && (
-                                    <a href={p.fb_link.startsWith('http') ? p.fb_link : `https://${p.fb_link}`} target="_blank" rel="noreferrer" className="text-blue-500 hover:text-blue-400 text-[10px] flex items-center gap-0.5">
-                                      FB ↗
-                                    </a>
+                                    <a href={p.fb_link.startsWith('http') ? p.fb_link : `https://${p.fb_link}`} target="_blank" rel="noreferrer" className="text-blue-500 text-[11px] font-semibold">FB ↗</a>
                                   )}
                                   {p.whatsapp_link && (
-                                    <a href={p.whatsapp_link.startsWith('http') ? p.whatsapp_link : `https://wa.me/${p.whatsapp_link.replace(/[^0-9]/g, '')}`} target="_blank" rel="noreferrer" className="text-emerald-600 hover:text-emerald-400 text-[10px] flex items-center gap-0.5">
-                                      WA ↗
-                                    </a>
+                                    <a href={p.whatsapp_link.startsWith('http') ? p.whatsapp_link : `https://wa.me/${p.whatsapp_link.replace(/[^0-9]/g, '')}`} target="_blank" rel="noreferrer" className="text-emerald-600 text-[11px] font-semibold">WA ↗</a>
                                   )}
                                   {p.telegram_link && (
-                                    <a href={p.telegram_link.startsWith('http') ? p.telegram_link : `https://t.me/${p.telegram_link.replace('@', '')}`} target="_blank" rel="noreferrer" className="text-sky-500 hover:text-sky-400 text-[10px] flex items-center gap-0.5">
-                                      TG ↗
-                                    </a>
+                                    <a href={p.telegram_link.startsWith('http') ? p.telegram_link : `https://t.me/${p.telegram_link.replace('@', '')}`} target="_blank" rel="noreferrer" className="text-sky-500 text-[11px] font-semibold">TG ↗</a>
                                   )}
                                 </div>
+                                <div className="flex items-center gap-1.5 ml-auto">
+                                  <button 
+                                    className="admin-action-btn hover:bg-slate-100 dark:hover:bg-[#282e4b]"
+                                    onClick={() => handleOpenUserProfile(p.id)}
+                                  >
+                                    View
+                                  </button>
+                                  {p.is_admin || p.id === currentUser?.id || (p.email || '').toLowerCase().trim() === ADMIN_EMAIL.toLowerCase() ? (
+                                    <span className="text-[11px] text-[#8a8ca3] dark:text-slate-500 font-medium italic px-2 py-1 select-none">
+                                      Protected
+                                    </span>
+                                  ) : (
+                                    <button 
+                                      className="admin-action-btn danger hover:bg-red-50 dark:hover:bg-red-950/40"
+                                      onClick={() => handleBanToggle(p.id)}
+                                    >
+                                      {p.is_banned ? 'Unban' : 'Ban'}
+                                    </button>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      {/* Desktop Users Table */}
+                      <div className="hidden md:block admin-table">
+                        <div className="admin-table-head">
+                          <div>Name &amp; Email</div>
+                          <div>Department</div>
+                          <div>Batch</div>
+                          <div>Points</div>
+                          <div>Status</div>
+                          <div>Actions</div>
+                        </div>
+
+                        {filteredAdminProfiles.map((p) => {
+                          const displayName = p.full_name?.trim() || (p.email ? p.email.split('@')[0] : (p.roll_number && p.roll_number !== 'N/A' ? `Student (${p.roll_number})` : 'Student'));
+                          return (
+                          <div key={p.id} className="admin-table-row">
+                            <div className="flex items-center gap-3">
+                              {/* Avatar Thumbnail */}
+                              <div className="w-8 h-8 rounded-full overflow-hidden shrink-0 flex items-center justify-center bg-purple-100 dark:bg-purple-950/70 text-[#6c5ce7] dark:text-purple-300 font-bold text-xs border border-purple-200 dark:border-purple-800/40">
+                                {p.avatar_url ? (
+                                  <img src={p.avatar_url} alt={`${displayName} profile avatar`} className="w-full h-full object-cover" />
+                                ) : (
+                                  displayName.slice(0, 2).toUpperCase()
+                                )}
+                              </div>
+
+                              <div className="flex flex-col min-w-0">
+                                <div className="font-bold flex items-center gap-2 text-[#1a1c2e] dark:text-white">
+                                  <span className="truncate">{displayName}</span>
+                                  {p.is_admin && (
+                                    <span className="text-[10px] bg-purple-100 dark:bg-purple-950/70 text-purple-700 dark:text-purple-300 px-2 py-0.5 rounded-full font-extrabold flex items-center gap-0.5 shrink-0 border border-purple-200 dark:border-purple-800/40">
+                                      <Shield className="w-3 h-3" /> Admin
+                                    </span>
+                                  )}
+                                </div>
+                                {p.email ? (
+                                  <div className="text-[11px] text-[#8a8ca3] dark:text-slate-400 font-normal truncate">{p.email}</div>
+                                ) : p.roll_number && p.roll_number !== 'N/A' ? (
+                                  <div className="text-[11px] text-slate-500 dark:text-slate-400 font-normal">Roll: {p.roll_number}</div>
+                                ) : (
+                                  <div className="text-[11px] text-slate-400 dark:text-slate-500 font-normal italic">Email syncing...</div>
+                                )}
+                                {(p.fb_link || p.whatsapp_link || p.telegram_link) && (
+                                  <div className="flex items-center gap-2 mt-1">
+                                    {p.fb_link && (
+                                      <a href={p.fb_link.startsWith('http') ? p.fb_link : `https://${p.fb_link}`} target="_blank" rel="noreferrer" className="text-blue-500 hover:text-blue-400 text-[10px] flex items-center gap-0.5">
+                                        FB ↗
+                                      </a>
+                                    )}
+                                    {p.whatsapp_link && (
+                                      <a href={p.whatsapp_link.startsWith('http') ? p.whatsapp_link : `https://wa.me/${p.whatsapp_link.replace(/[^0-9]/g, '')}`} target="_blank" rel="noreferrer" className="text-emerald-600 hover:text-emerald-400 text-[10px] flex items-center gap-0.5">
+                                        WA ↗
+                                      </a>
+                                    )}
+                                    {p.telegram_link && (
+                                      <a href={p.telegram_link.startsWith('http') ? p.telegram_link : `https://t.me/${p.telegram_link.replace('@', '')}`} target="_blank" rel="noreferrer" className="text-sky-500 hover:text-sky-400 text-[10px] flex items-center gap-0.5">
+                                        TG ↗
+                                      </a>
+                                    )}
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                            <div className="text-slate-700 dark:text-slate-300">
+                              <div>{p.department || 'N/A'}</div>
+                              {p.roll_number && p.roll_number !== 'N/A' && (
+                                <div className="text-[10px] text-slate-400 dark:text-slate-500">Roll: {p.roll_number}</div>
+                              )}
+                            </div>
+                            <div className="text-slate-700 dark:text-slate-300">{p.batch_number || 'N/A'}</div>
+                            <div className="font-bold text-[#1a1c2e] dark:text-white">{p.points}</div>
+                            <div>
+                              <span className={`admin-badge-role ${p.is_banned ? 'banned' : ''}`}>
+                                {p.is_banned ? 'Banned' : 'Active'}
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-1.5">
+                              <button 
+                                className="admin-action-btn hover:bg-slate-100 dark:hover:bg-[#282e4b]"
+                                onClick={() => handleOpenUserProfile(p.id)}
+                              >
+                                View
+                              </button>
+                              {p.is_admin || p.id === currentUser?.id || (p.email || '').toLowerCase().trim() === ADMIN_EMAIL.toLowerCase() ? (
+                                <span className="text-[11px] text-[#8a8ca3] dark:text-slate-500 font-medium italic px-2 py-1 select-none">
+                                  Protected
+                                </span>
+                              ) : (
+                                <button 
+                                  className="admin-action-btn danger hover:bg-red-50 dark:hover:bg-red-950/40"
+                                  onClick={() => handleBanToggle(p.id)}
+                                >
+                                  {p.is_banned ? 'Unban' : 'Ban'}
+                                </button>
                               )}
                             </div>
                           </div>
-                          <div className="text-slate-700 dark:text-slate-300">
-                            <div>{p.department || 'N/A'}</div>
-                            {p.roll_number && p.roll_number !== 'N/A' && (
-                              <div className="text-[10px] text-slate-400 dark:text-slate-500">Roll: {p.roll_number}</div>
-                            )}
-                          </div>
-                          <div className="text-slate-700 dark:text-slate-300">{p.batch_number || 'N/A'}</div>
-                          <div className="font-bold text-[#1a1c2e] dark:text-white">{p.points}</div>
-                          <div>
-                            <span className={`admin-badge-role ${p.is_banned ? 'banned' : ''}`}>
-                              {p.is_banned ? 'Banned' : 'Active'}
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-1.5">
-                            <button 
-                              className="admin-action-btn hover:bg-slate-100 dark:hover:bg-[#282e4b]"
-                              onClick={() => handleOpenUserProfile(p.id)}
-                            >
-                              View
-                            </button>
-                            {p.is_admin || p.id === currentUser?.id || (p.email || '').toLowerCase().trim() === ADMIN_EMAIL.toLowerCase() ? (
-                              <span className="text-[11px] text-[#8a8ca3] dark:text-slate-500 font-medium italic px-2 py-1 select-none">
-                                Protected
-                              </span>
-                            ) : (
-                              <button 
-                                className="admin-action-btn danger hover:bg-red-50 dark:hover:bg-red-950/40"
-                                onClick={() => handleBanToggle(p.id)}
-                              >
-                                {p.is_banned ? 'Unban' : 'Ban'}
-                              </button>
-                            )}
-                          </div>
-                        </div>
-                      );
-                      })}
-                    </div>
+                        );
+                        })}
+                      </div>
+                    </>
                   )}
                 </div>
               )}
@@ -5177,7 +5309,7 @@ export default function App() {
             {/* TAB 2: SKILL TRACKS */}
             {adminTab === 'skills' && (
               <div className="bg-white dark:bg-[#141726] border border-[#e4e5ee] dark:border-[#23273e] rounded-2xl p-4 sm:p-6 shadow-sm">
-                <div className="flex items-center justify-between mb-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                   <div>
                     <div className="text-sm font-bold text-[#1a1c2e] dark:text-white">Global Skill Tracks</div>
                     <div className="text-xs text-[#8a8ca3] dark:text-slate-400">Centrally synchronized in Supabase database</div>
@@ -5187,7 +5319,7 @@ export default function App() {
                       setEditingSkill(null);
                       setIsSkillModalOpen(true);
                     }}
-                    className="px-3.5 py-2 bg-[#6c5ce7] text-white text-xs font-bold rounded-lg hover:opacity-90 flex items-center gap-1.5 cursor-pointer shadow-xs"
+                    className="px-3.5 py-2 bg-[#6c5ce7] text-white text-xs font-bold rounded-lg hover:opacity-90 flex items-center gap-1.5 cursor-pointer shadow-xs w-full min-[420px]:w-auto justify-center"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     Add Skill Track
@@ -5211,67 +5343,129 @@ export default function App() {
                     </button>
                   </div>
                 ) : (
-                  <div className="admin-table">
-                    <div className="admin-table-head">
-                      <div>Skill Track</div>
-                      <div>Assigned Fields</div>
-                      <div>Difficulty</div>
-                      <div>Steps Count</div>
-                      <div>Actions</div>
+                  <>
+                    {/* Mobile Stacked Skill Cards */}
+                    <div className="md:hidden space-y-3">
+                      {skills.map((s) => {
+                        const assigned = fields.filter(f => skillBelongsToField(s, f.id));
+                        const stepsCount = roadmapSteps[s.id]?.length || 3;
+                        return (
+                          <div key={s.id} className="p-3.5 rounded-xl bg-[#f8f9fc] dark:bg-[#101321] border border-[#e4e5ee] dark:border-[#23273e] space-y-2.5">
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="font-bold flex items-center gap-2 text-[#1a1c2e] dark:text-white min-w-0">
+                                <span 
+                                  className="w-8 h-8 rounded-lg text-white font-bold flex items-center justify-center text-xs shrink-0"
+                                  style={{ background: s.bg_color || '#6c5ce7' }}
+                                >
+                                  {s.icon}
+                                </span>
+                                <span className="truncate text-sm">{s.name}</span>
+                              </div>
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                <button 
+                                  className="admin-action-btn hover:bg-slate-100 dark:hover:bg-[#282e4b]"
+                                  onClick={() => {
+                                    setEditingSkill(s);
+                                    setIsSkillModalOpen(true);
+                                  }}
+                                >
+                                  Edit
+                                </button>
+                                <button 
+                                  className="admin-action-btn danger hover:bg-red-50 dark:hover:bg-red-950/40"
+                                  onClick={() => handleDeleteSkill(s.id)}
+                                >
+                                  Delete
+                                </button>
+                              </div>
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300">
+                              <span className="font-semibold">{s.difficulty || 'Beginner'}</span>
+                              <span>·</span>
+                              <span className="font-bold text-[#1a1c2e] dark:text-white">{stepsCount} steps</span>
+                              {assigned.length > 0 ? (
+                                assigned.map(f => (
+                                  <span 
+                                    key={f.id} 
+                                    className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/40 text-[#6c5ce7] dark:text-purple-300 border border-purple-200 dark:border-purple-800/40"
+                                  >
+                                    <span>{f.icon}</span>
+                                    <span>{f.name}</span>
+                                  </span>
+                                ))
+                              ) : (
+                                <span className="text-slate-400 text-xs italic">General</span>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
 
-                    {skills.map((s) => {
-                      const assigned = fields.filter(f => skillBelongsToField(s, f.id));
-                      const stepsCount = roadmapSteps[s.id]?.length || 3;
-                      return (
-                        <div key={s.id} className="admin-table-row">
-                          <div className="font-bold flex items-center gap-2 text-[#1a1c2e] dark:text-white">
-                            <span 
-                              className="w-7 h-7 rounded-lg text-white font-bold flex items-center justify-center text-xs shrink-0"
-                              style={{ background: s.bg_color || '#6c5ce7' }}
-                            >
-                              {s.icon}
-                            </span>
-                            <span className="truncate">{s.name}</span>
+                    {/* Desktop Skills Table */}
+                    <div className="hidden md:block admin-table">
+                      <div className="admin-table-head">
+                        <div>Skill Track</div>
+                        <div>Assigned Fields</div>
+                        <div>Difficulty</div>
+                        <div>Steps Count</div>
+                        <div>Actions</div>
+                      </div>
+
+                      {skills.map((s) => {
+                        const assigned = fields.filter(f => skillBelongsToField(s, f.id));
+                        const stepsCount = roadmapSteps[s.id]?.length || 3;
+                        return (
+                          <div key={s.id} className="admin-table-row">
+                            <div className="font-bold flex items-center gap-2 text-[#1a1c2e] dark:text-white">
+                              <span 
+                                className="w-7 h-7 rounded-lg text-white font-bold flex items-center justify-center text-xs shrink-0"
+                                style={{ background: s.bg_color || '#6c5ce7' }}
+                              >
+                                {s.icon}
+                              </span>
+                              <span className="truncate">{s.name}</span>
+                            </div>
+                            <div className="flex flex-wrap gap-1 items-center">
+                              {assigned.length > 0 ? (
+                                assigned.map(f => (
+                                  <span 
+                                    key={f.id} 
+                                    className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/40 text-[#6c5ce7] dark:text-purple-300 border border-purple-200 dark:border-purple-800/40"
+                                  >
+                                    <span>{f.icon}</span>
+                                    <span>{f.name}</span>
+                                  </span>
+                                ))
+                              ) : (
+                                <span className="text-slate-400 text-xs italic">General</span>
+                              )}
+                            </div>
+                            <div className="text-slate-700 dark:text-slate-300">{s.difficulty || 'Beginner'}</div>
+                            <div className="font-bold text-[#1a1c2e] dark:text-white">{stepsCount} steps</div>
+                            <div>
+                              <button 
+                                className="admin-action-btn hover:bg-slate-100 dark:hover:bg-[#282e4b]"
+                                onClick={() => {
+                                  setEditingSkill(s);
+                                  setIsSkillModalOpen(true);
+                                }}
+                              >
+                                Edit
+                              </button>
+                              <button 
+                                className="admin-action-btn danger hover:bg-red-50 dark:hover:bg-red-950/40"
+                                onClick={() => handleDeleteSkill(s.id)}
+                              >
+                                Delete
+                              </button>
+                            </div>
                           </div>
-                          <div className="flex flex-wrap gap-1 items-center">
-                            {assigned.length > 0 ? (
-                              assigned.map(f => (
-                                <span 
-                                  key={f.id} 
-                                  className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/40 text-[#6c5ce7] dark:text-purple-300 border border-purple-200 dark:border-purple-800/40"
-                                >
-                                  <span>{f.icon}</span>
-                                  <span>{f.name}</span>
-                                </span>
-                              ))
-                            ) : (
-                              <span className="text-slate-400 text-xs italic">General</span>
-                            )}
-                          </div>
-                          <div className="text-slate-700 dark:text-slate-300">{s.difficulty || 'Beginner'}</div>
-                          <div className="font-bold text-[#1a1c2e] dark:text-white">{stepsCount} steps</div>
-                          <div>
-                            <button 
-                              className="admin-action-btn hover:bg-slate-100 dark:hover:bg-[#282e4b]"
-                              onClick={() => {
-                                setEditingSkill(s);
-                                setIsSkillModalOpen(true);
-                              }}
-                            >
-                              Edit
-                            </button>
-                            <button 
-                              className="admin-action-btn danger hover:bg-red-50 dark:hover:bg-red-950/40"
-                              onClick={() => handleDeleteSkill(s.id)}
-                            >
-                              Delete
-                            </button>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
+                        );
+                      })}
+                    </div>
+                  </>
                 )}
               </div>
             )}
@@ -5327,17 +5521,31 @@ export default function App() {
       {/* PAGE 10 — CLAUDE DEDICATED AI TEACHER FULL-PAGE WORKSPACE */}
       {/* ========================================================================= */}
       {currentPage === 'ai-teacher' && (
-        <div className="fixed inset-0 z-40 bg-[#FAF9FF] overflow-hidden h-[100dvh]" id="page-ai-teacher">
+        <div className="fixed inset-0 z-40 bg-[#F5F5F8] dark:bg-[#0D0E1A] overflow-hidden h-[100dvh]" id="page-ai-teacher">
           <AiTeacher 
             userName={currentUser?.full_name || 'Student'}
             storageKey={currentUser?.id ? `pragati-ai-teacher:${currentUser.id}` : 'pragati-ai-teacher:guest'}
             skillId={new URLSearchParams(location.search).get('skill') || teacherFocusSkillId || selectedSkillId}
             stepId={new URLSearchParams(location.search).get('step') || teacherFocusStepId}
+            theme={theme}
+            onToggleTheme={toggleTheme}
             onClose={() => {
-              if (window.history.length > 1) {
+              const savedRoute =
+                lastNonAiRouteRef.current ||
+                (() => {
+                  try {
+                    const r = sessionStorage.getItem('pragatii_last_route');
+                    return r && !r.startsWith('/ai-teacher') ? r : null;
+                  } catch {
+                    return null;
+                  }
+                })();
+              if (savedRoute) {
+                navigate(savedRoute);
+              } else if (typeof window.history.state?.idx === 'number' && window.history.state.idx > 0) {
                 navigate(-1);
               } else {
-                navigate('/discover');
+                navigate(currentUser?.id ? '/dashboard' : '/discover');
               }
             }}
           />

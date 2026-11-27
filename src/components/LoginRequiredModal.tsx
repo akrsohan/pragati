@@ -35,7 +35,7 @@ export const LoginRequiredModal: React.FC<LoginRequiredModalProps> = ({
 
   return (
     <div 
-      className="fixed inset-0 bg-black/65 dark:bg-black/85 backdrop-blur-md z-[100] overflow-y-auto p-4 sm:p-6 flex items-center justify-center animate-in fade-in duration-200 cursor-default select-none"
+      className="fixed inset-0 bg-black/65 dark:bg-black/85 backdrop-blur-md z-[100] overflow-y-auto p-3 sm:p-6 flex items-center justify-center animate-in fade-in duration-200 cursor-default select-none"
       id="login-required-modal-backdrop"
       onClick={(e) => {
         if (e.target === e.currentTarget) {
@@ -48,7 +48,7 @@ export const LoginRequiredModal: React.FC<LoginRequiredModalProps> = ({
       aria-describedby="login-required-modal-desc"
     >
       <div 
-        className="bg-white dark:bg-[#131627] border border-indigo-100/90 dark:border-[#242A45] text-slate-900 dark:text-white rounded-[28px] p-6 sm:p-8 max-w-[430px] w-full my-auto shadow-[0_20px_50px_rgba(20,20,60,0.2)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.7)] relative animate-in zoom-in-95 duration-200 flex flex-col gap-6 overflow-hidden"
+        className="bg-white dark:bg-[#131627] border border-indigo-100/90 dark:border-[#242A45] text-slate-900 dark:text-white rounded-[24px] sm:rounded-[28px] p-5 sm:p-8 max-w-[430px] w-full max-h-[92dvh] overflow-y-auto my-auto shadow-[0_20px_50px_rgba(20,20,60,0.2)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.7)] relative animate-in zoom-in-95 duration-200 flex flex-col gap-5 sm:gap-6"
         id="login-required-modal-container"
         onClick={(e) => e.stopPropagation()}
       >
@@ -126,16 +126,16 @@ export const LoginRequiredModal: React.FC<LoginRequiredModalProps> = ({
           <button
             type="button"
             onClick={onSignUp}
-            className="group w-full h-12 sm:h-12.5 px-5 rounded-2xl bg-white hover:bg-purple-50/60 dark:bg-[#181C2E] dark:hover:bg-[#20253E] text-slate-800 hover:text-[#6C5CE7] dark:text-slate-100 dark:hover:text-purple-300 border-2 border-slate-200 hover:border-[#6C5CE7]/50 dark:border-[#272D47] dark:hover:border-purple-500/40 font-extrabold text-sm sm:text-[15px] tracking-wide flex items-center justify-between shadow-2xs hover:shadow-md hover:shadow-purple-500/10 transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.99] cursor-pointer"
+            className="group w-full h-12 sm:h-12.5 px-3.5 sm:px-5 rounded-2xl bg-white hover:bg-purple-50/60 dark:bg-[#181C2E] dark:hover:bg-[#20253E] text-slate-800 hover:text-[#6C5CE7] dark:text-slate-100 dark:hover:text-purple-300 border-2 border-slate-200 hover:border-[#6C5CE7]/50 dark:border-[#272D47] dark:hover:border-purple-500/40 font-extrabold text-xs sm:text-[15px] tracking-wide flex items-center justify-between gap-2 shadow-2xs hover:shadow-md hover:shadow-purple-500/10 transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.99] cursor-pointer"
             id="login-required-signup-btn"
           >
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
               <div className="w-8 h-8 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-[#6C5CE7] dark:text-purple-300 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                 <UserPlus className="w-4.5 h-4.5" />
               </div>
-              <span>Create Account (Sign Up)</span>
+              <span className="truncate">Create Account (Sign Up)</span>
             </div>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#6C5CE7] dark:text-purple-300 opacity-80 group-hover:opacity-100">
+            <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#6C5CE7] dark:text-purple-300 opacity-80 group-hover:opacity-100 shrink-0">
               Free
             </span>
           </button>

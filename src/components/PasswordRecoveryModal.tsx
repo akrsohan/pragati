@@ -47,8 +47,8 @@ export const PasswordRecoveryModal: React.FC<PasswordRecoveryModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/60 dark:bg-black/80 backdrop-blur-xs animate-fadeIn">
-      <div className="relative w-full max-w-md bg-white dark:bg-[#0d0e17] border border-slate-200 dark:border-cyan-500/30 rounded-2xl p-6 sm:p-7 shadow-2xl dark:shadow-cyan-500/10 text-slate-900 dark:text-[#e8ecff]">
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 bg-black/60 dark:bg-black/80 backdrop-blur-xs animate-fadeIn">
+      <div className="relative w-full max-w-md max-h-[92dvh] overflow-y-auto bg-white dark:bg-[#0d0e17] border border-slate-200 dark:border-cyan-500/30 rounded-2xl p-5 sm:p-7 shadow-2xl dark:shadow-cyan-500/10 text-slate-900 dark:text-[#e8ecff]">
         {/* Close Button */}
         <button
           type="button"
@@ -141,18 +141,18 @@ export const PasswordRecoveryModal: React.FC<PasswordRecoveryModalProps> = ({
           <p className="text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-2 flex items-center gap-1.5">
             <Link2 size={13} className="text-cyan-600 dark:text-cyan-400" /> Did the Gmail link redirect to localhost?
           </p>
-          <form onSubmit={handleVerifyPasted} className="flex gap-2">
+          <form onSubmit={handleVerifyPasted} className="flex flex-col min-[380px]:flex-row gap-2">
             <input
               type="text"
               value={pastedUrl}
               onChange={e => setPastedUrl(e.target.value)}
               placeholder="Paste link from email URL bar here..."
-              className="flex-1 px-3 py-1.5 bg-slate-50 dark:bg-[#131524] border border-slate-300 dark:border-slate-700/60 rounded-xl text-xs text-slate-900 dark:text-slate-200 outline-none focus:border-cyan-500 dark:focus:border-cyan-400 placeholder:text-slate-400 dark:placeholder:text-slate-600"
+              className="flex-1 min-w-0 px-3 py-2 sm:py-1.5 bg-slate-50 dark:bg-[#131524] border border-slate-300 dark:border-slate-700/60 rounded-xl text-xs text-slate-900 dark:text-slate-200 outline-none focus:border-cyan-500 dark:focus:border-cyan-400 placeholder:text-slate-400 dark:placeholder:text-slate-600"
             />
             <button
               type="submit"
               disabled={isVerifyingLink || !pastedUrl.trim()}
-              className="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-cyan-700 dark:text-cyan-300 text-xs font-bold rounded-xl transition-colors cursor-pointer shrink-0 disabled:opacity-50 border border-slate-200 dark:border-transparent"
+              className="px-3 py-2 sm:py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-cyan-700 dark:text-cyan-300 text-xs font-bold rounded-xl transition-colors cursor-pointer shrink-0 disabled:opacity-50 border border-slate-200 dark:border-transparent"
             >
               {isVerifyingLink ? 'Verifying...' : 'Activate'}
             </button>

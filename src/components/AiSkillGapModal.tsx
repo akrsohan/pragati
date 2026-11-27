@@ -218,20 +218,20 @@ export const AiSkillGapModal: React.FC<AiSkillGapModalProps> = ({
       id="ai-skill-gap-modal"
     >
       <div 
-        className="w-full max-w-3xl bg-white dark:bg-[#141726] border border-slate-200 dark:border-[#262b47] rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh] transition-all transform animate-scale-in"
+        className="w-full max-w-3xl bg-white dark:bg-[#141726] border border-slate-200 dark:border-[#262b47] rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92dvh] transition-all transform animate-scale-in"
       >
         {/* Header */}
-        <div className="relative p-5 sm:p-7 bg-gradient-to-r from-[#6c5ce7] via-[#7d6dfa] to-[#8075ff] text-white shrink-0">
+        <div className="relative p-4 sm:p-7 bg-gradient-to-r from-[#6c5ce7] via-[#7d6dfa] to-[#8075ff] text-white shrink-0">
           <button
             type="button"
             onClick={onClose}
-            className="absolute top-4 right-4 sm:top-5 sm:right-5 w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center transition-colors cursor-pointer"
+            className="absolute top-3.5 right-3.5 sm:top-5 sm:right-5 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center transition-colors cursor-pointer"
             aria-label="Close modal"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4 sm:w-5 sm:h-5" />
           </button>
 
-          <div className="flex items-center gap-2 mb-2 flex-wrap">
+          <div className="flex items-center gap-2 mb-2 flex-wrap pr-10">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-white text-[11px] font-extrabold uppercase tracking-wider backdrop-blur-md">
               <Brain className="w-3.5 h-3.5" />
               <span>AI Skill Gap Intelligence</span>
@@ -290,7 +290,7 @@ export const AiSkillGapModal: React.FC<AiSkillGapModalProps> = ({
         </div>
 
         {/* Modal Body */}
-        <div className="p-5 sm:p-7 overflow-y-auto space-y-6 flex-1">
+        <div className="p-4 sm:p-7 overflow-y-auto space-y-5 sm:space-y-6 flex-1">
           
           {/* Guest User Authentication Prompt */}
           {!currentUser ? (
@@ -399,12 +399,12 @@ export const AiSkillGapModal: React.FC<AiSkillGapModalProps> = ({
                       <span className="font-black text-lg leading-none">{analysisResult.match_percentage}%</span>
                       <span className="text-[9px] uppercase font-bold tracking-wider mt-0.5 opacity-90">Match</span>
                     </div>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <h4 className="text-base font-extrabold text-slate-900 dark:text-white">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h4 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">
                           {analysisResult.target_skill_name} Track Readiness
                         </h4>
-                        <span className={`text-[10px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider ${getMasteryBadgeColor(analysisResult.mastery_level)}`}>
+                        <span className={`text-[10px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider shrink-0 ${getMasteryBadgeColor(analysisResult.mastery_level)}`}>
                           {analysisResult.mastery_level}
                         </span>
                       </div>
@@ -459,11 +459,11 @@ export const AiSkillGapModal: React.FC<AiSkillGapModalProps> = ({
               {/* Next Immediate Recommendation Card */}
               {analysisResult.match_percentage < 100 && analysisResult.next_recommended_milestone && (
                 <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-indigo-50/80 to-purple-50/80 dark:from-indigo-950/40 dark:to-purple-950/40 border border-indigo-200/80 dark:border-indigo-800/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3.5">
-                  <div className="flex items-start gap-3 min-w-0">
+                  <div className="flex items-start gap-3 w-full sm:w-auto min-w-0 flex-1">
                     <div className="w-10 h-10 rounded-xl bg-[#6c5ce7] text-white flex items-center justify-center shrink-0 font-extrabold text-sm shadow-xs">
                       #{analysisResult.next_recommended_step_order || 1}
                     </div>
-                    <div>
+                    <div className="min-w-0 flex-1">
                       <div className="text-[10px] uppercase font-black tracking-wider text-[#6c5ce7] dark:text-purple-300">
                         Immediate Next Step
                       </div>
@@ -473,11 +473,11 @@ export const AiSkillGapModal: React.FC<AiSkillGapModalProps> = ({
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 self-stretch sm:self-auto shrink-0 flex-wrap sm:flex-nowrap">
+                  <div className="grid grid-cols-1 min-[420px]:flex min-[420px]:flex-wrap items-center gap-2 w-full sm:w-auto shrink-0 sm:flex-nowrap">
                     <button
                       type="button"
                       onClick={() => handleViewMilestone(analysisResult.next_recommended_step_id)}
-                      className="flex-1 sm:flex-initial px-3.5 py-2 bg-white dark:bg-[#181c2e] hover:bg-slate-100 dark:hover:bg-[#222842] text-[#6c5ce7] dark:text-purple-300 font-extrabold text-xs rounded-xl border border-indigo-200 dark:border-indigo-800/60 shadow-2xs hover:shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="min-[420px]:flex-1 sm:flex-initial px-3.5 py-2 bg-white dark:bg-[#181c2e] hover:bg-slate-100 dark:hover:bg-[#222842] text-[#6c5ce7] dark:text-purple-300 font-extrabold text-xs rounded-xl border border-indigo-200 dark:border-indigo-800/60 shadow-2xs hover:shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                       title="Navigate directly to this milestone in the curriculum roadmap"
                     >
                       <Eye className="w-3.5 h-3.5" />
@@ -488,7 +488,7 @@ export const AiSkillGapModal: React.FC<AiSkillGapModalProps> = ({
                       <button
                         type="button"
                         onClick={() => onAskTeacher(selectedSkillId, analysisResult.next_recommended_step_id)}
-                        className="flex-1 sm:flex-initial px-3.5 py-2 bg-purple-50 dark:bg-purple-950/60 hover:bg-purple-100 dark:hover:bg-purple-900/60 text-[#6c5ce7] dark:text-purple-300 font-extrabold text-xs rounded-xl border border-purple-200 dark:border-purple-800/60 shadow-2xs hover:shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                        className="min-[420px]:flex-1 sm:flex-initial px-3.5 py-2 bg-purple-50 dark:bg-purple-950/60 hover:bg-purple-100 dark:hover:bg-purple-900/60 text-[#6c5ce7] dark:text-purple-300 font-extrabold text-xs rounded-xl border border-purple-200 dark:border-purple-800/60 shadow-2xs hover:shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                         title="Open Pragati AI Teacher to learn and practice this milestone"
                       >
                         <Bot className="w-3.5 h-3.5" />
@@ -499,7 +499,7 @@ export const AiSkillGapModal: React.FC<AiSkillGapModalProps> = ({
                     <button
                       type="button"
                       onClick={handleStartChallenge}
-                      className="flex-1 sm:flex-initial px-4 py-2 bg-[#6c5ce7] hover:bg-[#5848c2] text-white font-extrabold text-xs rounded-xl shadow-xs hover:shadow-md hover:shadow-[#6c5ce7]/30 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="min-[420px]:flex-1 sm:flex-initial px-4 py-2 bg-[#6c5ce7] hover:bg-[#5848c2] text-white font-extrabold text-xs rounded-xl shadow-xs hover:shadow-md hover:shadow-[#6c5ce7]/30 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                       title="Start timed skill sprint and beat the deadline"
                     >
                       <Zap className="w-3.5 h-3.5 fill-white" />
@@ -511,7 +511,7 @@ export const AiSkillGapModal: React.FC<AiSkillGapModalProps> = ({
 
               {/* Detailed Skill Gaps List */}
               <div>
-                <div className="flex items-center justify-between mb-3">
+                <div className="flex flex-wrap items-center justify-between gap-1.5 mb-3">
                   <h4 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                     <Target className="w-4 h-4 text-[#6c5ce7]" />
                     <span>Prioritized Curriculum Gaps ({analysisResult.skill_gaps.length})</span>
@@ -526,19 +526,19 @@ export const AiSkillGapModal: React.FC<AiSkillGapModalProps> = ({
                     analysisResult.skill_gaps.map((gap, idx) => (
                       <div
                         key={idx}
-                        className="p-4 rounded-2xl bg-white dark:bg-[#181c30] border border-slate-200 dark:border-[#262b47] hover:border-[#6c5ce7]/60 transition-all space-y-2.5 shadow-2xs group"
+                        className="p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-[#181c30] border border-slate-200 dark:border-[#262b47] hover:border-[#6c5ce7]/60 transition-all space-y-2.5 shadow-2xs group"
                       >
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="flex items-center gap-2.5">
+                        <div className="flex flex-col min-[420px]:flex-row items-start min-[420px]:items-center justify-between gap-2">
+                          <div className="flex items-center gap-2.5 min-w-0">
                             <span className="w-6 h-6 rounded-lg bg-slate-100 dark:bg-[#121424] text-slate-700 dark:text-slate-300 font-extrabold text-xs flex items-center justify-center shrink-0 border border-slate-200 dark:border-[#262b47]">
                               #{gap.step_order}
                             </span>
-                            <h5 className="text-sm font-extrabold text-slate-900 dark:text-white group-hover:text-[#6c5ce7] dark:group-hover:text-purple-300 transition-colors">
+                            <h5 className="text-sm font-extrabold text-slate-900 dark:text-white group-hover:text-[#6c5ce7] dark:group-hover:text-purple-300 transition-colors break-words">
                               {gap.topic_title}
                             </h5>
                           </div>
 
-                          <span className={`text-[10px] font-black px-2 py-0.5 rounded-md uppercase tracking-wider border ${getPriorityColor(gap.priority)}`}>
+                          <span className={`text-[10px] font-black px-2 py-0.5 rounded-md uppercase tracking-wider border shrink-0 ${getPriorityColor(gap.priority)}`}>
                             {gap.priority} Priority
                           </span>
                         </div>

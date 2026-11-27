@@ -161,7 +161,7 @@ export const SkillResourcesSection: React.FC<SkillResourcesSectionProps> = ({
 
   return (
     <div 
-      className={`bg-white dark:bg-[#141726] rounded-2xl sm:rounded-3xl p-6 sm:p-7 border border-[#E8E4DC] dark:border-[#23273e] shadow-xs flex flex-col gap-6 transition-all ${className}`} 
+      className={`bg-white dark:bg-[#141726] rounded-2xl sm:rounded-3xl p-4 sm:p-7 border border-[#E8E4DC] dark:border-[#23273e] shadow-xs flex flex-col gap-4 sm:gap-6 transition-all ${className}`} 
       id="official-documentation-resources"
     >
       {/* 1. Header Bar */}
@@ -200,7 +200,7 @@ export const SkillResourcesSection: React.FC<SkillResourcesSectionProps> = ({
 
       {/* 2. Filter Navigation Pills */}
       {resources.length > 0 && (
-        <div className="flex items-center gap-2 overflow-x-auto pb-1">
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
           <button
             onClick={() => setActiveTab('all')}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap flex items-center gap-2 border ${
@@ -267,11 +267,11 @@ export const SkillResourcesSection: React.FC<SkillResourcesSectionProps> = ({
             return (
               <div 
                 key={res.id} 
-                className="group relative bg-white dark:bg-[#141726] hover:bg-[#FAF8F5] dark:hover:bg-[#181c30] border border-[#E8E4DC] dark:border-[#23273e] hover:border-[#6C5CE7] dark:hover:border-[#6c5ce7] rounded-2xl p-5 transition-all duration-300 shadow-2xs hover:shadow-lg hover:-translate-y-1 flex flex-col justify-between"
+                className="group relative bg-white dark:bg-[#141726] hover:bg-[#FAF8F5] dark:hover:bg-[#181c30] border border-[#E8E4DC] dark:border-[#23273e] hover:border-[#6C5CE7] dark:hover:border-[#6c5ce7] rounded-2xl p-4 sm:p-5 transition-all duration-300 shadow-2xs hover:shadow-lg hover:-translate-y-1 flex flex-col justify-between"
               >
                 <div>
                   {/* Top Meta Line: Badge + Domain Tag + Delete */}
-                  <div className="flex items-center justify-between gap-3 mb-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                     <span className={`inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg border transition-transform duration-200 group-hover:scale-105 ${fmt.badgeClass}`}>
                       {fmt.icon}
                       <span>{fmt.badgeLabel}</span>
@@ -308,7 +308,7 @@ export const SkillResourcesSection: React.FC<SkillResourcesSectionProps> = ({
                 </div>
 
                 {/* Bottom Action Footer */}
-                <div className="pt-3.5 mt-3.5 border-t border-[#E8E4DC] dark:border-[#23273e] flex items-center justify-between gap-3">
+                <div className="pt-3.5 mt-3.5 border-t border-[#E8E4DC] dark:border-[#23273e] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-3">
                   <div className="flex items-center gap-1.5 text-[#8B8A86] dark:text-slate-500 text-xs">
                     <Bookmark className="w-3.5 h-3.5 text-[#6C5CE7] dark:text-purple-400" />
                     <span>Reference Material</span>
@@ -318,7 +318,7 @@ export const SkillResourcesSection: React.FC<SkillResourcesSectionProps> = ({
                     href={res.url}
                     target="_blank"
                     rel="noreferrer"
-                    className={`inline-flex items-center gap-1.5 text-xs font-bold px-4 py-2 rounded-xl transition-all duration-200 cursor-pointer shadow-2xs hover:shadow-xs hover:scale-105 active:scale-95 ${fmt.btnClass}`}
+                    className={`inline-flex items-center justify-center w-full sm:w-auto gap-1.5 text-xs font-bold px-4 py-2 rounded-xl transition-all duration-200 cursor-pointer shadow-2xs hover:shadow-xs hover:scale-105 active:scale-95 ${fmt.btnClass}`}
                   >
                     <span>{fmt.btnText}</span>
                     <ArrowUpRight className="w-3.5 h-3.5 opacity-90 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

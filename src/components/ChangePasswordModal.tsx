@@ -79,12 +79,12 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
 
   return (
     <div 
-      className="fixed inset-0 z-[1000] flex items-center justify-center p-4 bg-black/60 dark:bg-black/80 backdrop-blur-xs"
+      className="fixed inset-0 z-[1000] flex items-center justify-center p-3 sm:p-4 bg-black/60 dark:bg-black/80 backdrop-blur-xs"
       id="modal-change-password-overlay"
       onClick={handleModalClose}
     >
       <div 
-        className="bg-white dark:bg-[#141726] rounded-2xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-200 dark:border-[#23273e] relative text-slate-800 dark:text-white"
+        className="bg-white dark:bg-[#141726] rounded-2xl max-w-md w-full max-h-[92dvh] overflow-y-auto p-5 sm:p-7 shadow-2xl border border-slate-200 dark:border-[#23273e] relative text-slate-800 dark:text-white"
         onClick={(e) => e.stopPropagation()}
         id="modal-change-password-content"
       >
@@ -104,12 +104,12 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
           <div className="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-950/40 text-[#6c5ce7] dark:text-[#a29bfe] flex items-center justify-center shrink-0 border border-purple-100 dark:border-purple-800/40">
             <KeyRound className="w-5 h-5" />
           </div>
-          <div>
+          <div className="min-w-0 flex-1">
             <h2 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight leading-tight">
               Change Password
             </h2>
             {userEmail && (
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate max-w-[240px]">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate max-w-full">
                 {userEmail}
               </p>
             )}
@@ -200,19 +200,19 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
           </div>
 
           {/* Actions */}
-          <div className="flex items-center justify-end gap-3 pt-2">
+          <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 sm:gap-3 pt-2">
             <button 
               type="button"
               onClick={handleModalClose}
               disabled={loading}
-              className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-[#262b47] hover:bg-slate-100 dark:hover:bg-[#181c30] text-slate-700 dark:text-slate-300 font-semibold text-sm transition-colors cursor-pointer disabled:opacity-50"
+              className="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-slate-200 dark:border-[#262b47] hover:bg-slate-100 dark:hover:bg-[#181c30] text-slate-700 dark:text-slate-300 font-semibold text-sm transition-colors cursor-pointer disabled:opacity-50"
             >
               Cancel
             </button>
             <button 
               type="submit"
               disabled={loading || !isFormValid || success}
-              className={`px-5 py-2.5 rounded-xl text-white font-bold text-sm transition-all flex items-center justify-center gap-2 cursor-pointer shadow-md ${
+              className={`w-full sm:w-auto px-5 py-2.5 rounded-xl text-white font-bold text-sm transition-all flex items-center justify-center gap-2 cursor-pointer shadow-md ${
                 loading || !isFormValid || success
                   ? 'bg-slate-300 dark:bg-slate-800 shadow-none cursor-not-allowed text-slate-500 dark:text-slate-600'
                   : 'bg-[#6c5ce7] hover:bg-[#5b4bc4] shadow-purple-500/20 active:scale-95'

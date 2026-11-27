@@ -56,11 +56,11 @@ export const UserFeedbackHistoryModal: React.FC<UserFeedbackHistoryModalProps> =
 
   return (
     <div 
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 dark:bg-black/80 backdrop-blur-xs animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 dark:bg-black/80 backdrop-blur-xs animate-fade-in"
       id="modal-user-feedback-history-overlay"
     >
       <div 
-        className="bg-white dark:bg-[#141726] rounded-2xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-200 dark:border-[#23273e] relative text-slate-900 dark:text-white animate-scale-up max-h-[85vh] flex flex-col"
+        className="bg-white dark:bg-[#141726] rounded-2xl max-w-lg w-full p-5 sm:p-7 shadow-2xl border border-slate-200 dark:border-[#23273e] relative text-slate-900 dark:text-white animate-scale-up max-h-[90dvh] flex flex-col"
         id="modal-user-feedback-history-content"
       >
         {/* Close Button */}
@@ -89,7 +89,7 @@ export const UserFeedbackHistoryModal: React.FC<UserFeedbackHistoryModalProps> =
         </p>
 
         {/* Action Row */}
-        <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-200 dark:border-[#23273e]">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-200 dark:border-[#23273e]">
           <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">
             Total Submitted: {feedbackList.length}
           </span>

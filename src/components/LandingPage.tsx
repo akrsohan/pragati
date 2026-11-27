@@ -103,7 +103,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   };
 
   return (
-    <div className="w-full min-h-screen bg-[#07080d] text-[#e8ecff] flex flex-col items-center justify-center relative p-2 sm:p-4 md:p-6 overflow-y-auto select-none font-sans">
+    <div className="w-full min-h-[100dvh] bg-[#07080d] text-[#e8ecff] flex flex-col items-center justify-center relative p-2 sm:p-4 md:p-6 overflow-y-auto select-none font-sans">
       <style dangerouslySetInnerHTML={{ __html: `
         :root{
           --bg:#07080d;
@@ -244,8 +244,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           .stage {
             width: 92vw;
             max-width: 720px;
-            height: 500px;
-            max-height: calc(100vh - 32px);
+            height: auto;
+            min-height: 480px;
+            max-height: calc(100dvh - 32px);
             border-radius: 24px;
           }
           .brand {
@@ -267,6 +268,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           }
           .formside {
             padding: 20px 18px;
+            overflow-y: auto;
+            max-height: calc(100dvh - 32px);
           }
           .formside h2 {
             font-size: 22px;
@@ -294,6 +297,21 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           .switch {
             margin-top: 14px;
             font-size: 12px;
+          }
+        }
+
+        /* Short landscape desktop/tablet viewports */
+        @media (min-width: 641px) and (max-height: 540px) {
+          .stage {
+            height: auto;
+            min-height: 420px;
+            max-height: calc(100dvh - 24px);
+          }
+          .formside {
+            align-items: flex-start;
+            padding: 20px 20px;
+            overflow-y: auto;
+            max-height: calc(100dvh - 24px);
           }
         }
 

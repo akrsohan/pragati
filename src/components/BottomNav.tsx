@@ -128,7 +128,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               </div>
 
               {/* Label */}
-              <span className={`text-[10px] sm:text-[11px] tracking-tight leading-tight truncate max-w-[64px] text-center ${
+              <span className={`text-[9.5px] sm:text-[11px] tracking-tight leading-tight truncate max-w-full px-0.5 text-center ${
                 isActive ? 'text-[#6C5CE7] dark:text-purple-300 font-extrabold' : 'text-[#8B8A86] dark:text-slate-400 font-semibold'
               }`}>
                 {item.label}

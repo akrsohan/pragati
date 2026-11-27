@@ -413,7 +413,7 @@ export const AiTeacherPage: React.FC<AiTeacherPageProps> = ({
   ], [focusedStep, currentSkill]);
 
   return (
-    <div className="w-full min-h-screen bg-[#FAF8F5] dark:bg-[#0b0d17] text-slate-900 dark:text-slate-100 transition-colors pb-20">
+    <div className="w-full min-h-[100dvh] bg-[#FAF8F5] dark:bg-[#0b0d17] text-slate-900 dark:text-slate-100 transition-colors pb-24 lg:pb-16">
       
       {/* ========================================================================= */}
       {/* 1. TOP HEADER / WORKSPACE BAR */}
@@ -473,7 +473,7 @@ export const AiTeacherPage: React.FC<AiTeacherPageProps> = ({
 
               {/* Dropdown Menu */}
               {isSkillDropdownOpen && (
-                <div className="absolute right-0 mt-2 w-64 max-h-80 overflow-y-auto rounded-2xl bg-white dark:bg-[#181c30] border border-slate-200 dark:border-[#262b47] shadow-xl z-50 p-1.5 space-y-1 animate-scale-in">
+                <div className="absolute left-0 sm:left-auto sm:right-0 mt-2 w-64 max-w-[calc(100vw-24px)] max-h-80 overflow-y-auto rounded-2xl bg-white dark:bg-[#181c30] border border-slate-200 dark:border-[#262b47] shadow-xl z-50 p-1.5 space-y-1 animate-scale-in">
                   <div className="px-2.5 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
                     Available Skill Tracks ({allSkills.length})
                   </div>
@@ -528,7 +528,7 @@ export const AiTeacherPage: React.FC<AiTeacherPageProps> = ({
           {/* ===================================================================== */}
           {/* LEFT COLUMN: CONVERSATION & AI TEACHING WORKSPACE (8 COLS) */}
           {/* ===================================================================== */}
-          <div className="lg:col-span-8 flex flex-col min-h-[680px] bg-white dark:bg-[#141726] border border-[#E8E4DC] dark:border-[#23273e] rounded-3xl shadow-sm overflow-hidden">
+          <div className="lg:col-span-8 flex flex-col min-h-[480px] lg:min-h-[680px] bg-white dark:bg-[#141726] border border-[#E8E4DC] dark:border-[#23273e] rounded-3xl shadow-sm overflow-hidden">
             
             {/* Top Contextual Banner */}
             <div className="px-4 sm:px-6 py-3 bg-gradient-to-r from-purple-50/90 via-indigo-50/70 to-purple-50/90 dark:from-[#161a2e] dark:via-[#1e233d] dark:to-[#161a2e] border-b border-indigo-100 dark:border-[#23273e] flex items-center justify-between gap-3 flex-wrap shrink-0">
@@ -540,7 +540,7 @@ export const AiTeacherPage: React.FC<AiTeacherPageProps> = ({
                 {focusedStep && (
                   <>
                     <span className="text-slate-300 dark:text-slate-600">·</span>
-                    <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 truncate max-w-[220px] sm:max-w-[320px]" title={focusedStep.title}>
+                    <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 truncate max-w-[160px] sm:max-w-[320px]" title={focusedStep.title}>
                       Focus: #{focusedStep.step_order} {focusedStep.title}
                     </span>
                   </>
@@ -556,7 +556,7 @@ export const AiTeacherPage: React.FC<AiTeacherPageProps> = ({
             </div>
 
             {/* Messages Scroll Area */}
-            <div className="flex-1 p-4 sm:p-6 space-y-4 overflow-y-auto max-h-[580px] sm:max-h-[640px] bg-[#FAF8F5]/40 dark:bg-[#0e111d]/50">
+            <div className="flex-1 p-3.5 sm:p-6 space-y-4 overflow-y-auto max-h-[58dvh] lg:max-h-[640px] bg-[#FAF8F5]/40 dark:bg-[#0e111d]/50">
               
               {/* Empty State / Welcome Hero when no messages */}
               {messages.length === 0 && (
@@ -833,7 +833,7 @@ export const AiTeacherPage: React.FC<AiTeacherPageProps> = ({
             </div>
 
             {/* Quick Action Toolbar */}
-            <div className="px-4 py-2.5 bg-slate-50/90 dark:bg-[#111422] border-t border-slate-200 dark:border-[#23273e] flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+            <div className="px-3 sm:px-4 py-2.5 bg-slate-50/90 dark:bg-[#111422] border-t border-slate-200 dark:border-[#23273e] flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
               <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 shrink-0 pl-1">
                 Quick Actions:
               </span>

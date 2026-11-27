@@ -138,11 +138,11 @@ export const Navbar: React.FC<NavbarProps> = ({
       id="app-navbar-header"
     >
       {/* Top Navbar Row */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-3.5 sm:py-4.5 flex items-center justify-between gap-4 sm:gap-8 min-h-[68px] sm:min-h-[76px]">
+      <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 py-2.5 sm:py-3.5 flex items-center justify-between gap-2 sm:gap-4 min-h-[60px] sm:min-h-[76px]">
         
         {/* Brand Logo & Title */}
         <div 
-          className="logo cursor-pointer hover:opacity-95 transition-all group flex items-center gap-3 sm:gap-3.5 select-none shrink-0" 
+          className="logo cursor-pointer hover:opacity-95 transition-all group flex items-center gap-2 sm:gap-3.5 select-none shrink min-w-0" 
           onClick={() => {
             handleNav('discover');
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -152,16 +152,16 @@ export const Navbar: React.FC<NavbarProps> = ({
           title="Go to Pragatii Home (Discover)"
           id="navbar-brand-logo"
         >
-          <div className="shrink-0 flex items-center justify-center transition-transform group-hover:scale-105 duration-200">
+          <div className="shrink-0 flex items-center justify-center transition-transform group-hover:scale-105 duration-200 [&>svg]:w-9 [&>svg]:h-9 sm:[&>svg]:w-12 sm:[&>svg]:h-12">
             <PragatiiLogo size={48} theme={theme} />
           </div>
-          <div className="flex flex-col justify-center">
-            <span className={`font-black text-xl sm:text-2xl tracking-tight leading-tight ${
+          <div className="flex flex-col justify-center min-w-0">
+            <span className={`font-black text-base sm:text-2xl tracking-tight leading-tight truncate ${
               isDark ? 'text-white' : 'text-slate-900'
             }`}>
               Pragatii
             </span>
-            <span className={`text-[11px] sm:text-xs uppercase font-extrabold tracking-wider mt-0.5 ${
+            <span className={`text-[9px] sm:text-xs uppercase font-extrabold tracking-wider mt-0.5 hidden min-[375px]:block truncate ${
               isDark ? 'text-[#37f0ff]' : 'text-blue-600'
             }`}>
               Skill &amp; Growth Hub
@@ -171,7 +171,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* Main Desktop Navigation Links (Spacious, Single Line, Crisp Separation) */}
         <div 
-          className={`hidden md:flex items-center gap-2 p-1.5 rounded-2xl border transition-colors ${
+          className={`hidden md:flex items-center gap-1 lg:gap-2 p-1 lg:p-1.5 rounded-2xl border transition-colors ${
             isDark 
               ? 'bg-[#0e101a] border-white/10 shadow-inner' 
               : 'bg-slate-100/90 border-slate-200/90 shadow-inner'
@@ -185,7 +185,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button 
                 key={item.id}
                 type="button"
-                className={`px-5 sm:px-6 py-2.5 rounded-xl text-sm sm:text-base font-extrabold transition-all flex items-center gap-2.5 select-none whitespace-nowrap cursor-pointer ${
+                className={`px-2.5 lg:px-5 py-2 lg:py-2.5 rounded-xl text-xs lg:text-sm font-extrabold transition-all flex items-center gap-1.5 lg:gap-2 select-none whitespace-nowrap cursor-pointer ${
                   isActive 
                     ? 'bg-[#6c5ce7] text-white shadow-md shadow-[#6c5ce7]/40 ring-1 ring-white/20' 
                     : isDark 
@@ -195,7 +195,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onClick={() => handleNav(item.id)}
                 id={`nav-link-${item.id}`}
               >
-                <Icon className={`w-4.5 h-4.5 ${
+                <Icon className={`w-4 h-4 lg:w-4.5 lg:h-4.5 shrink-0 ${
                   isActive ? 'text-white' : (isDark ? 'text-[#8a8ca3]' : 'text-slate-500')
                 }`} />
                 <span>{item.label}</span>
@@ -206,7 +206,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           {currentUser?.is_admin && (
             <button 
               type="button"
-              className={`px-5 sm:px-6 py-2.5 rounded-xl text-sm sm:text-base font-extrabold transition-all flex items-center gap-2 select-none whitespace-nowrap cursor-pointer ${
+              className={`px-2.5 lg:px-5 py-2 lg:py-2.5 rounded-xl text-xs lg:text-sm font-extrabold transition-all flex items-center gap-1.5 lg:gap-2 select-none whitespace-nowrap cursor-pointer ${
                 currentPage === 'admin' 
                   ? 'bg-purple-600 text-white shadow-md shadow-purple-600/40 ring-1 ring-purple-300/30' 
                   : isDark
@@ -216,21 +216,21 @@ export const Navbar: React.FC<NavbarProps> = ({
               onClick={() => handleNav('admin')}
               id="nav-link-admin"
             >
-              <Shield className="w-4.5 h-4.5 text-purple-400" />
+              <Shield className="w-4 h-4 lg:w-4.5 lg:h-4.5 text-purple-400 shrink-0" />
               <span>Admin</span>
             </button>
           )}
         </div>
 
         {/* Right Controls: AI Teacher, Theme Toggle & User Avatar Dropdown or Guest Auth */}
-        <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
           
           {/* AI Teacher Header Action Button */}
           {onOpenAiTeacher && (
             <button
               type="button"
               onClick={onOpenAiTeacher}
-              className={`relative flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 h-11 sm:h-12 rounded-2xl border transition-all duration-200 group focus:outline-none focus:ring-2 focus:ring-[#6c5ce7] cursor-pointer shadow-xs hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 ${
+              className={`relative flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 h-9 sm:h-11 rounded-xl sm:rounded-2xl border transition-all duration-200 group focus:outline-none focus:ring-2 focus:ring-[#6c5ce7] cursor-pointer shadow-xs hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 ${
                 isDark 
                   ? 'bg-[#181c2e] hover:bg-[#20253e] border-[#2b304c] text-purple-300' 
                   : 'bg-purple-50/80 hover:bg-purple-100 border-purple-200/80 text-[#6c5ce7]'
@@ -239,7 +239,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               id="navbar-ai-teacher-btn"
             >
               <Bot className="w-4 h-4 sm:w-5 sm:h-5 text-[#6c5ce7] dark:text-purple-300 group-hover:scale-110 transition-transform" />
-              <span className="text-xs sm:text-sm font-extrabold tracking-tight hidden md:inline">AI Teacher</span>
+              <span className="text-xs sm:text-sm font-extrabold tracking-tight hidden lg:inline">AI Teacher</span>
               <span className="flex h-2 w-2 relative">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
@@ -252,7 +252,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={onToggleTheme}
-              className={`relative flex items-center justify-center w-11 h-11 sm:w-12 sm:h-12 rounded-2xl border shadow-inner transition-all group focus:outline-none focus:ring-2 focus:ring-purple-400 cursor-pointer ${
+              className={`relative flex items-center justify-center w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl border shadow-inner transition-all group focus:outline-none focus:ring-2 focus:ring-purple-400 cursor-pointer ${
                 isDark 
                   ? 'bg-[#0e101a] hover:bg-white/10 border-white/10 text-white' 
                   : 'bg-slate-100 hover:bg-slate-200/80 border-slate-200 text-slate-700'
@@ -262,9 +262,9 @@ export const Navbar: React.FC<NavbarProps> = ({
               id="navbar-theme-toggle-btn"
             >
               {theme === 'dark' ? (
-                <Sun className="w-5 h-5 text-amber-400 group-hover:rotate-45 transition-transform duration-300" />
+                <Sun className="w-4 h-4 sm:w-5 sm:h-5 text-amber-400 group-hover:rotate-45 transition-transform duration-300" />
               ) : (
-                <Moon className="w-5 h-5 text-indigo-600 group-hover:-rotate-12 transition-transform duration-300" />
+                <Moon className="w-4 h-4 sm:w-5 sm:h-5 text-indigo-600 group-hover:-rotate-12 transition-transform duration-300" />
               )}
             </button>
           )}
@@ -274,7 +274,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <div className="relative shrink-0" ref={dropdownRef}>
             <button 
               type="button"
-              className="flex items-center gap-3 bg-gradient-to-r from-[#1d4ed8] via-[#2563eb] to-[#3b82f6] hover:from-[#1e40af] hover:to-[#2563eb] text-white border border-white/20 rounded-full pl-2 pr-4 sm:pr-5 py-2 transition-all shadow-lg shadow-blue-600/30 group focus:outline-none focus:ring-2 focus:ring-blue-400 cursor-pointer h-11 sm:h-12"
+              className="flex items-center gap-1.5 sm:gap-2.5 bg-gradient-to-r from-[#1d4ed8] via-[#2563eb] to-[#3b82f6] hover:from-[#1e40af] hover:to-[#2563eb] text-white border border-white/20 rounded-full pl-1.5 pr-2 sm:pl-2 sm:pr-4 py-1.5 sm:py-2 transition-all shadow-lg shadow-blue-600/30 group focus:outline-none focus:ring-2 focus:ring-blue-400 cursor-pointer h-9 sm:h-11"
               onClick={() => setDropdownOpen(!dropdownOpen)}
               id="navbar-user-avatar-btn"
               aria-expanded={dropdownOpen}
@@ -285,26 +285,26 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <img 
                   src={currentUser.avatar_url} 
                   alt={currentUser.full_name} 
-                  className="w-8 h-8 sm:w-9 sm:h-9 rounded-full object-cover ring-2 ring-white/60 shadow-inner group-hover:scale-105 transition-transform shrink-0" 
+                  className="w-6 h-6 sm:w-9 sm:h-9 rounded-full object-cover ring-2 ring-white/60 shadow-inner group-hover:scale-105 transition-transform shrink-0" 
                 />
               ) : (
-                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/20 text-white flex items-center justify-center font-black text-xs sm:text-sm shadow-inner ring-2 ring-white/50 group-hover:scale-105 transition-transform shrink-0">
+                <div className="w-6 h-6 sm:w-9 sm:h-9 rounded-full bg-white/20 text-white flex items-center justify-center font-black text-[11px] sm:text-sm shadow-inner ring-2 ring-white/50 group-hover:scale-105 transition-transform shrink-0">
                   {getInitials(currentUser.full_name)}
                 </div>
               )}
               
               {/* Name */}
-              <span className="text-sm sm:text-base font-extrabold tracking-wide text-white uppercase leading-none select-none truncate max-w-[120px] sm:max-w-[160px]">
+              <span className="hidden min-[400px]:inline text-xs sm:text-sm font-extrabold tracking-wide text-white uppercase leading-none select-none truncate max-w-[80px] sm:max-w-[140px]">
                 {getMainName(currentUser.full_name)}
               </span>
 
-              <ChevronDown className={`w-4 h-4 text-white/90 group-hover:text-white transition-transform duration-200 shrink-0 ${dropdownOpen ? 'rotate-180' : ''}`} />
+              <ChevronDown className={`w-3.5 h-3.5 sm:w-4 sm:h-4 text-white/90 group-hover:text-white transition-transform duration-200 shrink-0 ${dropdownOpen ? 'rotate-180' : ''}`} />
             </button>
 
             {/* Clean Modern White Dropdown Menu (Matches Reference) */}
             {dropdownOpen && (
               <div 
-                className="absolute right-0 mt-3 w-[calc(100vw-32px)] max-w-[320px] sm:w-[320px] bg-white border border-slate-100 rounded-[28px] shadow-2xl shadow-slate-950/25 p-5 sm:p-6 z-50 text-slate-900 animate-in fade-in zoom-in-95 duration-150"
+                className="absolute right-0 mt-3 w-[calc(100vw-24px)] max-w-[320px] sm:w-[320px] max-h-[calc(100dvh-80px)] overflow-y-auto bg-white border border-slate-100 rounded-[24px] sm:rounded-[28px] shadow-2xl shadow-slate-950/25 p-4 sm:p-6 z-50 text-slate-900 animate-in fade-in zoom-in-95 duration-150"
                 id="navbar-user-dropdown"
               >
                 {/* User Profile Header */}
@@ -520,11 +520,11 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
           ) : (
             /* Guest Auth Buttons: Log In & Sign Up */
-            <div className="flex items-center gap-2 shrink-0" id="navbar-guest-controls">
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0" id="navbar-guest-controls">
               <button
                 type="button"
                 onClick={() => onNavigateAuth ? onNavigateAuth('login') : (onNavigate && onNavigate('login'))}
-                className={`px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${
+                className={`px-2.5 sm:px-4 py-1.5 sm:py-2.5 rounded-xl text-[11px] sm:text-sm font-extrabold transition-all cursor-pointer whitespace-nowrap ${
                   isDark 
                     ? 'text-white hover:bg-white/10 border border-white/10' 
                     : 'text-slate-700 hover:bg-slate-100 border border-slate-200'
@@ -536,7 +536,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigateAuth ? onNavigateAuth('signup') : (onNavigate && onNavigate('signup'))}
-                className="px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-black text-white bg-gradient-to-r from-[#6c5ce7] to-[#8075ff] hover:from-[#5b4bc4] hover:to-[#6c5ce7] shadow-md shadow-[#6c5ce7]/30 transition-all cursor-pointer"
+                className="px-2.5 sm:px-5 py-1.5 sm:py-2.5 rounded-xl text-[11px] sm:text-sm font-black text-white bg-gradient-to-r from-[#6c5ce7] to-[#8075ff] hover:from-[#5b4bc4] hover:to-[#6c5ce7] shadow-md shadow-[#6c5ce7]/30 transition-all cursor-pointer whitespace-nowrap"
                 id="navbar-guest-signup-btn"
               >
                 Sign Up
@@ -549,7 +549,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
       {/* Responsive Secondary Nav Bar (Spacious, beautifully proportioned segmented tab pills) */}
       <div 
-        className={`md:hidden border-t px-3.5 sm:px-6 py-2.5 sm:py-3 transition-colors ${
+        className={`md:hidden border-t px-2.5 sm:px-6 py-2 transition-colors ${
           isDark 
             ? 'border-white/10 bg-[#121422]/95' 
             : 'border-slate-200/80 bg-slate-50/95'
@@ -557,7 +557,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         id="mobile-navbar-links"
       >
         <div 
-          className={`p-1.5 rounded-2xl border flex items-center justify-between gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar shadow-inner transition-colors ${
+          className={`p-1 sm:p-1.5 rounded-2xl border flex items-center justify-between gap-1 sm:gap-2 overflow-x-auto no-scrollbar shadow-inner transition-colors ${
             isDark 
               ? 'bg-[#0b0d17] border-white/10' 
               : 'bg-slate-200/70 border-slate-300/70'
@@ -570,7 +570,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button 
                 key={item.id}
                 type="button"
-                className={`flex-1 min-w-fit min-h-[46px] px-3.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center gap-2 select-none whitespace-nowrap cursor-pointer ${
+                className={`flex-1 min-w-fit min-h-[40px] sm:min-h-[46px] px-2 sm:px-4 py-2 rounded-xl text-[11px] sm:text-sm font-extrabold transition-all flex items-center justify-center gap-1 sm:gap-2 select-none whitespace-nowrap cursor-pointer ${
                   isActive 
                     ? 'bg-[#6c5ce7] text-white shadow-md shadow-[#6c5ce7]/40 ring-1 ring-white/20 font-black' 
                     : isDark
@@ -580,7 +580,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onClick={() => handleNav(item.id)}
                 id={`mobile-nav-${item.id}`}
               >
-                <Icon className={`w-4.5 h-4.5 shrink-0 ${isActive ? 'text-white' : (isDark ? 'text-slate-400' : 'text-slate-500')}`} />
+                <Icon className={`w-4 h-4 sm:w-4.5 sm:h-4.5 shrink-0 ${isActive ? 'text-white' : (isDark ? 'text-slate-400' : 'text-slate-500')}`} />
                 <span className="tracking-tight">{item.label}</span>
               </button>
             );
@@ -589,7 +589,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           {currentUser?.is_admin && (
             <button 
               type="button"
-              className={`flex-1 min-w-fit min-h-[46px] px-3.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center gap-1.5 sm:gap-2 select-none whitespace-nowrap cursor-pointer ${
+              className={`flex-1 min-w-fit min-h-[40px] sm:min-h-[46px] px-2 sm:px-4 py-2 rounded-xl text-[11px] sm:text-sm font-extrabold transition-all flex items-center justify-center gap-1 sm:gap-2 select-none whitespace-nowrap cursor-pointer ${
                 currentPage === 'admin' 
                   ? 'bg-purple-600 text-white shadow-md shadow-purple-600/40 ring-1 ring-purple-300/30 font-black' 
                   : isDark
@@ -599,7 +599,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               onClick={() => handleNav('admin')}
               id="mobile-nav-admin"
             >
-              <Shield className="w-4.5 h-4.5 shrink-0 text-purple-400" />
+              <Shield className="w-4 h-4 sm:w-4.5 sm:h-4.5 shrink-0 text-purple-400" />
               <span className="tracking-tight">Admin</span>
             </button>
           )}

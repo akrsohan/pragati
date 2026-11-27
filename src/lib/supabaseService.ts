@@ -549,10 +549,15 @@ export async function getAllProfiles(): Promise<Profile[]> {
       .order('created_at', { ascending: false });
 
     if (res.error) {
-      // Fallback if created_at column is missing
-      const fallback = await supabase.from('profiles').select('*');
-      data = fallback.data;
-      error = fallback.error;
+      const msg = res.error.message || '';
+      if (msg.includes('Failed to fetch') || msg.includes('NetworkError') || msg.includes('Load failed')) {
+        error = res.error;
+      } else {
+        // Fallback if created_at column is missing
+        const fallback = await supabase.from('profiles').select('*');
+        data = fallback.data;
+        error = fallback.error;
+      }
     } else {
       data = res.data;
       error = res.error;
@@ -621,8 +626,8 @@ export async function getAllProfiles(): Promise<Profile[]> {
       saveStoredProfiles(mapped);
       return mapped;
     }
-  } catch (err) {
-    console.error('[Supabase getAllProfiles exception]:', err);
+  } catch (err: any) {
+    console.warn('[Supabase getAllProfiles fallback]:', err?.message || err);
   }
 
   return getStoredProfiles();
@@ -2055,7 +2060,7 @@ export async function fetchAllFieldsDb(): Promise<Field[]> {
       .order('name', { ascending: true });
 
     if (error) {
-      console.error('[Supabase fetchAllFieldsDb error]:', error.message);
+      console.warn('[Supabase fetchAllFieldsDb fallback]:', error.message);
       return getStoredFields();
     }
 
@@ -2071,7 +2076,7 @@ export async function fetchAllFieldsDb(): Promise<Field[]> {
       return formatted;
     }
   } catch (e: any) {
-    console.error('Exception in fetchAllFieldsDb:', e);
+    console.warn('[Supabase fetchAllFieldsDb fallback]:', e?.message || e);
   }
   return getStoredFields();
 }
@@ -2154,7 +2159,7 @@ export async function fetchAllSkillsDb(): Promise<Skill[]> {
       .order('order_index', { ascending: true });
 
     if (error) {
-      console.error('[Supabase fetchAllSkillsDb error]:', error.message);
+      console.warn('[Supabase fetchAllSkillsDb fallback]:', error.message);
       return getStoredSkills();
     }
 
@@ -2196,7 +2201,7 @@ export async function fetchAllSkillsDb(): Promise<Skill[]> {
       return formatted;
     }
   } catch (e: any) {
-    console.error('Exception in fetchAllSkillsDb:', e);
+    console.warn('[Supabase fetchAllSkillsDb fallback]:', e?.message || e);
   }
   return getStoredSkills();
 }

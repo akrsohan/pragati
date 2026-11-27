@@ -39,16 +39,16 @@ export function TeacherMessage({ message, activeArtifactId, onOpenArtifact, onFo
 
   return (
     <div className="flex gap-2 sm:gap-3.5">
-      <BotAvatar size={30} className="mt-1 shrink-0" />
-      <div className="min-w-0 flex-1 max-w-[760px] sm:max-w-[820px]">
+      <BotAvatar size={34} className="mt-0.5 shrink-0" />
+      <div className="min-w-0 flex-1 max-w-[740px]">
         {/* Teacher identity & timestamp */}
-        <div className="mb-1 flex items-center gap-2 text-[12px]">
-          <span className="font-bold text-[#6E5CF6] dark:text-[#9F8EFF]">Pragati AI Teacher</span>
-          <span className="text-[10px] sm:text-[10.5px] text-[#8A8CB0] dark:text-[#7A7A9A]">{formatTime(message.createdAt)}</span>
+        <div className="mb-1.5 flex items-center gap-2 text-[12px]">
+          <span className="font-bold text-[#18182E] dark:text-white">Pragatii AI Teacher</span>
+          <span className="text-[10px] sm:text-[10.5px] text-[#8C8AA8] dark:text-[#7A7A9A]">{formatTime(message.createdAt)}</span>
         </div>
 
         {/* AI Response Card Container */}
-        <div className="rounded-2xl border border-[#E6E4F5] dark:border-[#2D2D45] bg-white dark:bg-[#18192A] px-3.5 py-3.5 sm:px-6 sm:py-5 text-[#1B1B2F] dark:text-[#E2E1F0] shadow-[0_2px_12px_rgba(27,27,80,0.03)] transition-colors">
+        <div className="rounded-2xl border border-[#E6E4F0] dark:border-[#2A2B45] bg-[#FAFAFC] dark:bg-[#1A1B2E] px-3.5 py-3.5 sm:px-5 sm:py-4.5 text-[#18182E] dark:text-[#E6E5F4] transition-colors">
           {message.status === 'error' && !message.content && (
             <p className="text-[13.5px] text-[#E11D48] dark:text-[#FB7185]">
               Sorry, could not generate a response. Please check your connection and try again.
@@ -60,7 +60,7 @@ export function TeacherMessage({ message, activeArtifactId, onOpenArtifact, onFo
               {[0, 150, 300].map((d) => (
                 <span
                   key={d}
-                  className="h-2.5 w-2.5 animate-bounce rounded-full bg-[#7C6CFF]"
+                  className="h-2 w-2 animate-bounce rounded-full bg-gradient-to-r from-[#6E5CF6] to-[#F97316]"
                   style={{ animationDelay: `${d}ms` }}
                 />
               ))}
@@ -192,7 +192,7 @@ export function TeacherMessage({ message, activeArtifactId, onOpenArtifact, onFo
                 key={q}
                 type="button"
                 onClick={() => onFollowUp(q)}
-                className="rounded-full border border-[#E2DFF5] dark:border-[#302D4C] bg-[#F7F6FF] dark:bg-[#1F1D36] px-3.5 py-1.5 text-[11.5px] font-semibold text-[#6E5CF6] dark:text-[#A78BFA] transition hover:border-[#7C6CFF] hover:bg-[#EFEAFF] dark:hover:bg-[#2B274F] cursor-pointer text-left"
+                className="rounded-lg border border-[#E3E1EE] dark:border-[#2C2D47] bg-white dark:bg-[#191A2E] px-3 py-1.5 text-[11.5px] font-semibold text-[#52526E] dark:text-[#C5C4DC] transition hover:border-[#6E5CF6] hover:text-[#6E5CF6] dark:hover:text-[#A78BFA] cursor-pointer text-left"
               >
                 {q}
               </button>

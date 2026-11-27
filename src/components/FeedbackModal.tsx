@@ -51,11 +51,11 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
 
   return (
     <div 
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 dark:bg-black/80 backdrop-blur-xs animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 dark:bg-black/80 backdrop-blur-xs animate-fade-in"
       id="modal-send-feedback-overlay"
     >
       <div 
-        className="bg-white dark:bg-[#141726] rounded-2xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-200 dark:border-[#23273e] relative text-slate-900 dark:text-white animate-scale-up"
+        className="bg-white dark:bg-[#141726] rounded-2xl max-w-lg w-full max-h-[92dvh] overflow-y-auto p-5 sm:p-7 shadow-2xl border border-slate-200 dark:border-[#23273e] relative text-slate-900 dark:text-white animate-scale-up"
         id="modal-send-feedback-content"
       >
         {/* Close Button */}
@@ -124,12 +124,12 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
           </div>
 
           {/* Actions */}
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-200 dark:border-[#23273e]">
+          <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 sm:gap-3 pt-3 border-t border-slate-200 dark:border-[#23273e]">
             <button
               type="button"
               onClick={onClose}
               disabled={loading}
-              className="px-5 py-2.5 rounded-xl border border-slate-300 dark:border-[#262b47] hover:bg-slate-50 dark:hover:bg-[#181c30] text-slate-700 dark:text-slate-300 font-semibold text-xs sm:text-sm transition-all cursor-pointer disabled:opacity-50"
+              className="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-slate-300 dark:border-[#262b47] hover:bg-slate-50 dark:hover:bg-[#181c30] text-slate-700 dark:text-slate-300 font-semibold text-xs sm:text-sm transition-all cursor-pointer disabled:opacity-50"
               id="btn-cancel-feedback"
             >
               Cancel
@@ -137,7 +137,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
             <button
               type="submit"
               disabled={isEmpty || isTooLong || loading}
-              className="px-6 py-2.5 rounded-xl bg-[#6c5ce7] hover:bg-[#5b4bc4] disabled:opacity-50 text-white font-bold text-xs sm:text-sm shadow-sm flex items-center gap-2 transition-all cursor-pointer disabled:cursor-not-allowed"
+              className="w-full sm:w-auto justify-center px-6 py-2.5 rounded-xl bg-[#6c5ce7] hover:bg-[#5b4bc4] disabled:opacity-50 text-white font-bold text-xs sm:text-sm shadow-sm flex items-center gap-2 transition-all cursor-pointer disabled:cursor-not-allowed"
               id="btn-submit-feedback"
             >
               {loading ? (

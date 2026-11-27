@@ -30,7 +30,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, currentUser, onOpenS
   return (
     <>
       <footer 
-        className="footer-container relative overflow-hidden bg-gradient-to-b from-[#FAF8F5] via-[#F6F3EE] to-[#EFECE6] dark:from-[#0B0D17] dark:via-[#0E111F] dark:to-[#080910] text-[#555865] dark:text-slate-400 pt-16 pb-12 mt-20 border-t border-[#E8E4DC] dark:border-[#23273e] font-sans transition-colors duration-300" 
+        className="footer-container relative overflow-hidden bg-gradient-to-b from-[#FAF8F5] via-[#F6F3EE] to-[#EFECE6] dark:from-[#0B0D17] dark:via-[#0E111F] dark:to-[#080910] text-[#555865] dark:text-slate-400 pt-12 sm:pt-16 pb-24 md:pb-12 mt-12 sm:mt-20 border-t border-[#E8E4DC] dark:border-[#23273e] font-sans transition-colors duration-300" 
         id="app-main-footer"
       >
         {/* Subtle Ambient Decorative Glows */}
@@ -283,19 +283,19 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, currentUser, onOpenS
 
       {/* Floating Informational Legal Modal */}
       {activeLegalModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fadeIn">
-          <div className="relative w-full max-w-lg bg-white dark:bg-[#141726] border border-[#E8E4DC] dark:border-[#23273e] rounded-3xl p-6 sm:p-8 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-fadeIn">
+          <div className="relative w-full max-w-lg max-h-[90dvh] overflow-y-auto bg-white dark:bg-[#141726] border border-[#E8E4DC] dark:border-[#23273e] rounded-3xl p-5 sm:p-8 shadow-2xl space-y-4">
             <button 
               onClick={() => setActiveLegalModal(null)}
-              className="absolute top-5 right-5 p-2 rounded-xl bg-[#FAF8F5] dark:bg-[#1e2238] text-[#8B8A86] hover:text-[#22252E] dark:hover:text-white transition-colors cursor-pointer"
+              className="absolute top-4 right-4 sm:top-5 sm:right-5 p-2 rounded-xl bg-[#FAF8F5] dark:bg-[#1e2238] text-[#8B8A86] hover:text-[#22252E] dark:hover:text-white transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
 
             {activeLegalModal === 'privacy' && (
               <>
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-[#6C5CE7]/10 text-[#6C5CE7] flex items-center justify-center">
+                <div className="flex items-center gap-3 pr-10">
+                  <div className="w-10 h-10 rounded-2xl bg-[#6C5CE7]/10 text-[#6C5CE7] flex items-center justify-center shrink-0">
                     <Lock className="w-5 h-5" />
                   </div>
                   <div>
@@ -312,8 +312,8 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, currentUser, onOpenS
 
             {activeLegalModal === 'terms' && (
               <>
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-[#1B9C63]/10 text-[#1B9C63] flex items-center justify-center">
+                <div className="flex items-center gap-3 pr-10">
+                  <div className="w-10 h-10 rounded-2xl bg-[#1B9C63]/10 text-[#1B9C63] flex items-center justify-center shrink-0">
                     <FileText className="w-5 h-5" />
                   </div>
                   <div>
@@ -330,8 +330,8 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, currentUser, onOpenS
 
             {activeLegalModal === 'cookies' && (
               <>
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-amber-500/10 text-amber-500 flex items-center justify-center">
+                <div className="flex items-center gap-3 pr-10">
+                  <div className="w-10 h-10 rounded-2xl bg-amber-500/10 text-amber-500 flex items-center justify-center shrink-0">
                     <Cookie className="w-5 h-5" />
                   </div>
                   <div>

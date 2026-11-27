@@ -25,7 +25,7 @@ export const CancelChallengeModal: React.FC<CancelChallengeModalProps> = ({
       }}
     >
       <div 
-        className="bg-white dark:bg-[#141726] border-2 border-rose-100 dark:border-[#23273e] text-slate-900 dark:text-white rounded-2xl p-5 sm:p-7 max-w-lg w-full shadow-2xl relative animate-in fade-in zoom-in-95 duration-200 flex flex-col gap-4 sm:gap-5"
+        className="bg-white dark:bg-[#141726] border-2 border-rose-100 dark:border-[#23273e] text-slate-900 dark:text-white rounded-2xl p-4 sm:p-7 max-w-lg w-full max-h-[92dvh] overflow-y-auto shadow-2xl relative animate-in fade-in zoom-in-95 duration-200 flex flex-col gap-4 sm:gap-5"
         id="cancel-challenge-modal-container"
         onClick={(e) => e.stopPropagation()}
       >

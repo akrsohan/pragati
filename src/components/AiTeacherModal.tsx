@@ -338,10 +338,10 @@ export const AiTeacherModal: React.FC<AiTeacherModalProps> = ({
       id="ai-teacher-modal-backdrop"
     >
       <div 
-        className="w-full max-w-4xl bg-white dark:bg-[#141726] border border-slate-200 dark:border-[#262b47] rounded-3xl shadow-2xl overflow-hidden flex flex-col h-[92vh] max-h-[880px] transition-all transform animate-scale-in"
+        className="w-full max-w-4xl bg-white dark:bg-[#141726] border border-slate-200 dark:border-[#262b47] rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col h-[92dvh] max-h-[880px] transition-all transform animate-scale-in"
       >
         {/* 1. Modal Top Header */}
-        <div className="relative p-4 sm:p-6 bg-gradient-to-r from-[#6c5ce7] via-[#7d6dfa] to-[#8075ff] text-white shrink-0">
+        <div className="relative p-3.5 sm:p-6 bg-gradient-to-r from-[#6c5ce7] via-[#7d6dfa] to-[#8075ff] text-white shrink-0">
           <button
             type="button"
             onClick={onClose}
@@ -351,7 +351,7 @@ export const AiTeacherModal: React.FC<AiTeacherModalProps> = ({
             <X className="w-4 h-4 sm:w-5 sm:h-5" />
           </button>
 
-          <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+          <div className="flex items-center gap-2 mb-1.5 flex-wrap pr-10">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-white text-[11px] font-extrabold uppercase tracking-wider backdrop-blur-md">
               <Bot className="w-3.5 h-3.5" />
               <span>Pragati AI Teacher</span>
@@ -463,7 +463,7 @@ export const AiTeacherModal: React.FC<AiTeacherModalProps> = ({
                   {msg.text}
                 </div>
               ) : (
-                <div className="w-full max-w-2xl p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#181c30] border border-slate-200 dark:border-[#262b47] shadow-xs rounded-tl-xs space-y-3.5">
+                <div className="w-full max-w-2xl p-3.5 sm:p-5 rounded-2xl bg-white dark:bg-[#181c30] border border-slate-200 dark:border-[#262b47] shadow-xs rounded-tl-xs space-y-3.5">
                   {/* Text Content */}
                   <div className="text-slate-800 dark:text-slate-100">
                     {renderFormattedText(msg.text)}
@@ -545,7 +545,7 @@ export const AiTeacherModal: React.FC<AiTeacherModalProps> = ({
 
                   {/* Verified Resources & Roadmap Navigation Row */}
                   {(msg.verified_resources && msg.verified_resources.length > 0 || msg.related_step_id) && (
-                    <div className="pt-1 flex items-center justify-between flex-wrap gap-2 border-t border-slate-100 dark:border-[#23273e]">
+                    <div className="pt-2 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 border-t border-slate-100 dark:border-[#23273e]">
                       {/* Verified PDF / Doc Links */}
                       <div className="flex items-center gap-1.5 flex-wrap">
                         {msg.verified_resources?.map((res, rIdx) => (
@@ -719,9 +719,9 @@ export const AiTeacherModal: React.FC<AiTeacherModalProps> = ({
             </button>
           </form>
 
-          <div className="flex items-center justify-between pt-2 px-1 text-[10px] text-slate-400">
+          <div className="flex flex-wrap items-center justify-between gap-1 pt-2 px-1 text-[10px] text-slate-400">
             <span className="flex items-center gap-1">
-              <ShieldCheck className="w-3 h-3 text-emerald-500" />
+              <ShieldCheck className="w-3 h-3 text-emerald-500 shrink-0" />
               <span>Grounded in Pragati's verified curriculum · Zero hallucinated links</span>
             </span>
             <span className="hidden sm:inline">Press Enter to send</span>

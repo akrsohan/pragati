@@ -1,12 +1,18 @@
-import { TOPICS, TRY_ASKING, type QuickActionId } from '../constants';
-import type { Attachment, Topic } from '../types';
+import { useEffect, useRef, useState } from 'react';
+import { LANGUAGES, type ComposerModeId } from '../constants';
+import type { Attachment, Language, TopicFilter } from '../types';
 import { BotAvatar } from './BotAvatar';
 import { Composer } from './Composer';
-import { QuickActions } from './QuickActions';
+import { WorkspaceHeader, type WorkspacePanelId } from './WorkspaceHeader';
 import { Icon } from './Icons';
+import { cn } from '../lib/utils';
 
 interface Props {
   userName: string;
+  topic: TopicFilter;
+  onTopic: (t: TopicFilter) => void;
+  language: Language;
+  onLanguage: (l: Language) => void;
   input: string;
   setInput: (v: string) => void;
   onSend: () => void;
@@ -16,61 +22,84 @@ interface Props {
   onAttach: (f: FileList) => void;
   onRemoveAttachment: (n: string) => void;
   focusTick: number;
-  onQuickAction: (id: QuickActionId) => void;
-  onPickTopic: (t: Topic) => void;
-  onAsk: (q: string) => void;
+  activeMode: ComposerModeId | null;
+  onToggleMode: (id: ComposerModeId) => void;
+  onRequestHint?: () => void;
+  onNewChat: () => void;
+  onOpenPanel: (panel: WorkspacePanelId) => void;
+  onCopySummary: () => Promise<boolean> | boolean;
   onMenu: () => void;
   menuClass: string;
   onClose?: () => void;
+  skillId?: string;
 }
 
 export function HomeView(p: Props) {
   const displayName = p.userName ? p.userName.trim() : 'Student';
+  const [langPopover, setLangPopover] = useState(false);
+  const langRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleOutside = (e: MouseEvent) => {
+      if (langRef.current && !langRef.current.contains(e.target as Node)) {
+        setLangPopover(false);
+      }
+    };
+    if (langPopover) {
+      document.addEventListener('mousedown', handleOutside);
+      return () => document.removeEventListener('mousedown', handleOutside);
+    }
+  }, [langPopover]);
 
   return (
-    <div className="relative flex h-full min-h-0 flex-col bg-[#FAF9FF] dark:bg-[#111122]">
-      {/* Top Navbar */}
-      <div className="flex shrink-0 items-center justify-between px-4 pt-4 sm:px-6">
-        <button
-          type="button"
-          onClick={p.onMenu}
-          className={`flex h-9.5 w-9.5 items-center justify-center rounded-xl bg-white dark:bg-[#1B1B2F] border border-[#ECE8F8] dark:border-[#2D2A48] text-[#6E5CF6] dark:text-[#A78BFA] shadow-xs cursor-pointer ${p.menuClass}`}
-          aria-label="Open menu"
-        >
-          <Icon name="menu" className="h-5 w-5" />
-        </button>
-        <span />
-        {p.onClose && (
+    <div className="relative flex h-full min-h-0 flex-col bg-white dark:bg-[#151627]">
+      {/* Shared Inset Top Header */}
+      <WorkspaceHeader
+        topic={p.topic}
+        onTopic={p.onTopic}
+        language={p.language}
+        onLanguage={p.onLanguage}
+        onMenu={p.onMenu}
+        menuClass={p.menuClass}
+        onNewChat={p.onNewChat}
+        onOpenPanel={p.onOpenPanel}
+        onCopySummary={p.onCopySummary}
+        onClose={p.onClose}
+      />
+
+      {/* Centered Welcome Canvas */}
+      <div className="flex min-h-0 flex-1 flex-col justify-between overflow-y-auto px-3.5 sm:px-6 [scrollbar-width:thin]">
+        <div className="mx-auto my-auto flex w-full max-w-[700px] flex-col items-center py-6 sm:py-10">
+          {/* Subtle Context Pill (Warm Orange + Purple accent matching reference) */}
           <button
             type="button"
-            onClick={p.onClose}
-            aria-label="Close"
-            className="flex h-9.5 w-9.5 items-center justify-center rounded-xl bg-[#F1EEFF] dark:bg-[#252245] text-[#6E5CF6] dark:text-[#A78BFA] hover:bg-[#E6E2FF] dark:hover:bg-[#322C5A] cursor-pointer transition"
+            onClick={() => p.onOpenPanel('topics')}
+            className="inline-flex max-w-full items-center gap-2 rounded-full border border-[#E6E4F0] dark:border-[#2B2C45] bg-[#FAFAFC] dark:bg-[#1B1C30] px-3 sm:px-3.5 py-1.5 text-[11.5px] sm:text-[12px] font-medium text-[#52526E] dark:text-[#C5C4DC] transition hover:border-[#6E5CF6]/50 cursor-pointer"
           >
-            <Icon name="close" className="h-4.5 w-4.5" />
+            <Icon name="sparkles" className="h-3.5 w-3.5 shrink-0 text-[#F97316]" />
+            <span className="truncate">
+              <span className="font-semibold text-[#EA580C] dark:text-[#FB923C]">
+                {p.skillId ? 'Skill Roadmap Context' : 'DIU CSE Workspace'}
+              </span>{' '}
+              · Verified study guidance
+            </span>
           </button>
-        )}
-      </div>
 
-      {/* Main Home Scrollable Content */}
-      <div className="min-h-0 flex-1 overflow-y-auto px-3 sm:px-4 pb-16 pt-3 sm:pt-8 [scrollbar-width:thin]">
-        <div className="mx-auto flex max-w-[840px] flex-col items-center">
-          <BotAvatar size={56} />
-          
-          <div className="mt-4 sm:mt-5 text-center px-1 sm:px-2">
-            <h1 className="text-[22px] sm:text-[30px] font-extrabold tracking-tight text-[#18182E] dark:text-white">
-              Hello, {displayName}
-            </h1>
-            <h2 className="mt-1 text-[18px] sm:text-[25px] font-extrabold text-[#6E5CF6] dark:text-[#9F8EFF] tracking-tight">
-              What would you like to explore today?
-            </h2>
-            <p className="mt-2 text-[13px] sm:text-[14px] text-[#7A78A0] dark:text-[#9A98BD] font-medium max-w-[560px] mx-auto leading-relaxed">
-              Ask anything about Computer Science — algorithms, operating systems, DBMS, code examples, or career advice.
-            </p>
+          {/* Centered Brand Mark */}
+          <div className="mt-5 sm:mt-6">
+            <BotAvatar size={64} />
           </div>
 
-          {/* Composer Input Area */}
-          <div className="mt-7 w-full">
+          {/* Crisp Display Headline */}
+          <h1 className="mt-4 px-1 text-center text-[21px] sm:text-[31px] font-bold tracking-tight text-[#18182E] dark:text-white leading-snug">
+            Let&apos;s start a smart study session
+          </h1>
+          <p className="mt-1.5 max-w-[500px] px-2 text-center text-[12.5px] sm:text-[13.5px] text-[#7A789A] dark:text-[#9A98BD]">
+            Hi {displayName} — ask anything about DSA, OS, DBMS, Code, or Career in {p.language}.
+          </p>
+
+          {/* Unified Composer with Connected Track Strip */}
+          <div className="mt-6 w-full">
             <Composer
               value={p.input}
               onChange={p.setInput}
@@ -81,65 +110,84 @@ export function HomeView(p: Props) {
               onAttach={p.onAttach}
               onRemoveAttachment={p.onRemoveAttachment}
               focusTick={p.focusTick}
+              activeMode={p.activeMode}
+              onToggleMode={p.onToggleMode}
+              onRequestHint={p.onRequestHint}
+              topic={p.topic}
+              language={p.language}
+              onLanguage={p.onLanguage}
+              onOpenPanel={p.onOpenPanel}
+              showTrackStrip
+              hideGroundingNote
             />
           </div>
-
-          {/* Quick Action Pills */}
-          <div className="mt-4 mb-9 w-full">
-            <QuickActions onAction={p.onQuickAction} centered />
-          </div>
-
-          {/* Topics Grid Section */}
-          <div className="w-full mb-9">
-            <div className="mb-3.5 text-[11px] font-bold uppercase tracking-wider text-[#7A78A0] dark:text-[#8E8CB0] px-1">
-              Explore by Topic
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5">
-              {TOPICS.map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => p.onPickTopic(t.id)}
-                  className="rounded-2xl border border-[#E5E2F6] dark:border-[#2C2A44] bg-white dark:bg-[#18182D] p-4 text-left shadow-xs transition-all hover:-translate-y-0.5 hover:border-[#7C6CFF] hover:shadow-md cursor-pointer group flex flex-col justify-between min-h-[96px]"
-                >
-                  <div className="flex items-center gap-2.5 mb-1.5">
-                    <span
-                      className="flex h-7.5 w-7.5 items-center justify-center rounded-xl text-[13px] font-bold transition-transform group-hover:scale-105 shrink-0"
-                      style={{ backgroundColor: `${t.color}20`, color: t.color }}
-                    >
-                      {t.id.charAt(0)}
-                    </span>
-                    <span className="truncate text-[14px] font-bold text-[#18182E] dark:text-white group-hover:text-[#6E5CF6] transition-colors">
-                      {t.id}
-                    </span>
-                  </div>
-                  <p className="text-[11.5px] leading-snug text-[#6A6888] dark:text-[#9A98BD] line-clamp-2">
-                    {t.desc}
-                  </p>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Suggested Inquiries Section */}
-          <div className="w-full">
-            <div className="mb-3.5 text-[11px] font-bold uppercase tracking-wider text-[#7A78A0] dark:text-[#8E8CB0] px-1">
-              Suggested Inquiries
-            </div>
-            <div className="flex flex-wrap gap-2.5">
-              {TRY_ASKING.map((q) => (
-                <button
-                  key={q}
-                  type="button"
-                  onClick={() => p.onAsk(q)}
-                  className="rounded-full border border-[#DFDCF5] dark:border-[#2D2A48] bg-white dark:bg-[#18182D] px-4 py-2 text-[12.5px] font-medium text-[#42425A] dark:text-[#C5C4DC] shadow-xs hover:border-[#6E5CF6] hover:text-[#6E5CF6] hover:bg-[#F9F8FF] dark:hover:bg-[#201E36] hover:shadow-sm transition-all cursor-pointer"
-                >
-                  {q}
-                </button>
-              ))}
-            </div>
-          </div>
         </div>
+
+        {/* Bottom Grounding Disclaimer */}
+        <div className="flex shrink-0 items-center justify-center pb-3.5 pt-2 text-center">
+          <p className="text-[11px] text-[#8C8AA8] dark:text-[#74739A]">
+            Pragati AI Teacher is grounded in verified guidelines · Zero hallucinated links.{' '}
+            <button
+              type="button"
+              onClick={() => p.onOpenPanel('guidelines')}
+              className="font-semibold underline decoration-[#C5C3DC] underline-offset-2 hover:text-[#6E5CF6] dark:hover:text-[#A78BFA] cursor-pointer"
+            >
+              View Guidelines
+            </button>
+          </p>
+        </div>
+      </div>
+
+      {/* Desktop Floating Bottom-Right Language & Help Circular Controls */}
+      <div className="pointer-events-none absolute bottom-4 right-5 hidden sm:flex items-center gap-2 z-20">
+        <div ref={langRef} className="pointer-events-auto relative">
+          <button
+            type="button"
+            onClick={() => setLangPopover((v) => !v)}
+            title={`Response Language: ${p.language}`}
+            aria-label="Select response language"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E3E1EE] dark:border-[#2C2D47] bg-white dark:bg-[#1B1C31] text-[#3B3B54] dark:text-[#D5D4E8] shadow-sm hover:border-[#6E5CF6] hover:text-[#6E5CF6] transition cursor-pointer"
+          >
+            <Icon name="languages" className="h-4 w-4" />
+          </button>
+
+          {langPopover && (
+            <div className="absolute bottom-11 right-0 w-44 rounded-xl border border-[#E3E1EE] dark:border-[#2C2D47] bg-white dark:bg-[#1A1B2F] p-1.5 shadow-xl text-[12px]">
+              <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#8C8AA8]">
+                Reply Language
+              </div>
+              {LANGUAGES.map((l) => (
+                <button
+                  key={l}
+                  type="button"
+                  onClick={() => {
+                    p.onLanguage(l);
+                    setLangPopover(false);
+                  }}
+                  className={cn(
+                    'flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 font-medium cursor-pointer',
+                    p.language === l
+                      ? 'bg-[#F3F1FF] dark:bg-[#252445] text-[#6E5CF6] dark:text-[#A78BFA] font-semibold'
+                      : 'text-[#3B3B54] dark:text-[#C5C4DC] hover:bg-[#F5F4FA] dark:hover:bg-[#23243E]',
+                  )}
+                >
+                  <span>{l}</span>
+                  {p.language === l && <Icon name="check" className="h-3.5 w-3.5" />}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => p.onOpenPanel('tips')}
+          title="Study Tips & Shortcuts"
+          aria-label="Study Tips and Shortcuts"
+          className="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-full border border-[#E3E1EE] dark:border-[#2C2D47] bg-white dark:bg-[#1B1C31] text-[#3B3B54] dark:text-[#D5D4E8] shadow-sm hover:border-[#F97316] hover:text-[#F97316] transition cursor-pointer"
+        >
+          <Icon name="helpCircle" className="h-4 w-4" />
+        </button>
       </div>
     </div>
   );

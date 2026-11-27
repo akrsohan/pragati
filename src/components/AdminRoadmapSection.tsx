@@ -188,12 +188,12 @@ export const AdminRoadmapSection: React.FC<AdminRoadmapSectionProps> = ({
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           
           {/* Skill Selector with styled dropdown and info pill */}
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 min-w-0 w-full lg:w-auto">
             <span className="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider whitespace-nowrap">
               Skill Track:
             </span>
             
-            <div className="relative min-w-[220px] sm:min-w-[260px]">
+            <div className="relative w-full sm:w-auto sm:min-w-[260px]">
               <select 
                 className="w-full appearance-none bg-slate-50 dark:bg-[#101321] hover:bg-slate-100/80 dark:hover:bg-[#181c2e] border border-slate-300 dark:border-[#23273e] hover:border-slate-400 dark:hover:border-slate-600 focus:border-[#6c5ce7] focus:ring-2 focus:ring-[#6c5ce7]/20 rounded-xl py-2.5 pl-3.5 pr-10 text-xs sm:text-sm font-bold text-slate-800 dark:text-white transition-all cursor-pointer outline-none"
                 value={selectedSkillId}
@@ -215,15 +215,15 @@ export const AdminRoadmapSection: React.FC<AdminRoadmapSectionProps> = ({
             </div>
 
             {currentSkill && (
-              <div className="flex items-center gap-2 px-3 py-1.5 bg-purple-50/70 dark:bg-purple-950/40 border border-purple-100 dark:border-purple-800/40 rounded-xl">
+              <div className="flex flex-wrap items-center gap-2 px-3 py-1.5 bg-purple-50/70 dark:bg-purple-950/40 border border-purple-100 dark:border-purple-800/40 rounded-xl w-full sm:w-auto">
                 <span 
-                  className="w-6 h-6 rounded-lg text-white font-bold flex items-center justify-center text-xs shadow-2xs"
+                  className="w-6 h-6 rounded-lg text-white font-bold flex items-center justify-center text-xs shadow-2xs shrink-0"
                   style={{ background: currentSkill.bg_color || '#6c5ce7' }}
                 >
                   {currentSkill.icon}
                 </span>
                 <span className="text-xs font-black text-slate-800 dark:text-white">{currentSkill.name}</span>
-                <span className="text-[11px] font-bold text-[#6c5ce7] dark:text-purple-300 border-l border-purple-200 dark:border-purple-800/60 pl-2">
+                <span className="text-[11px] font-bold text-[#6c5ce7] dark:text-purple-300 sm:border-l sm:border-purple-200 dark:sm:border-purple-800/60 sm:pl-2">
                   {currentSteps.length} Steps · {currentResources.length} Materials
                 </span>
               </div>
@@ -256,15 +256,15 @@ export const AdminRoadmapSection: React.FC<AdminRoadmapSectionProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
         {/* 1. Roadmap Curriculum Steps (Left Panel) */}
-        <div className="bg-white dark:bg-[#141726] rounded-2xl p-5 sm:p-6 shadow-xs border border-slate-200 dark:border-[#23273e] flex flex-col justify-between">
+        <div className="bg-white dark:bg-[#141726] rounded-2xl p-4 sm:p-6 shadow-xs border border-slate-200 dark:border-[#23273e] flex flex-col justify-between">
           <div>
             {/* Header */}
-            <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-[#23273e] mb-4">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-purple-50 dark:bg-purple-950/70 text-[#6c5ce7] dark:text-purple-300 flex items-center justify-center font-bold text-xs shadow-2xs">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-[#23273e] mb-4">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-purple-50 dark:bg-purple-950/70 text-[#6c5ce7] dark:text-purple-300 flex items-center justify-center font-bold text-xs shadow-2xs shrink-0">
                   <Layers className="w-4 h-4" />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <h4 className="text-sm sm:text-base font-black text-slate-800 dark:text-white tracking-tight">
                     Roadmap Curriculum Steps
                   </h4>
@@ -273,7 +273,7 @@ export const AdminRoadmapSection: React.FC<AdminRoadmapSectionProps> = ({
                   </p>
                 </div>
               </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
               <span className="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/40 shadow-2xs" title="Changes to Drive PDF notes and topic steps broadcast live to all users">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                 <span>Real-time Sync Active</span>
@@ -302,7 +302,7 @@ export const AdminRoadmapSection: React.FC<AdminRoadmapSectionProps> = ({
                 {currentSteps.map((st, idx) => (
                   <div 
                     key={st.id} 
-                    className="p-4 rounded-xl border border-slate-200/90 dark:border-[#23273e] hover:border-[#6c5ce7]/50 dark:hover:border-purple-400 bg-slate-50/40 dark:bg-[#101321]/60 hover:bg-white dark:hover:bg-[#181c2e] transition-all shadow-2xs hover:shadow-xs group"
+                    className="p-3.5 sm:p-4 rounded-xl border border-slate-200/90 dark:border-[#23273e] hover:border-[#6c5ce7]/50 dark:hover:border-purple-400 bg-slate-50/40 dark:bg-[#101321]/60 hover:bg-white dark:hover:bg-[#181c2e] transition-all shadow-2xs hover:shadow-xs group"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-start gap-3 min-w-0 flex-1">
@@ -385,15 +385,15 @@ export const AdminRoadmapSection: React.FC<AdminRoadmapSectionProps> = ({
         </div>
 
         {/* 2. Official Documentation & References (Right Panel) */}
-        <div className="bg-white dark:bg-[#141726] rounded-2xl p-5 sm:p-6 shadow-xs border border-slate-200 dark:border-[#23273e] flex flex-col justify-between">
+        <div className="bg-white dark:bg-[#141726] rounded-2xl p-4 sm:p-6 shadow-xs border border-slate-200 dark:border-[#23273e] flex flex-col justify-between">
           <div>
             {/* Header */}
-            <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-[#23273e] mb-4">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 flex items-center justify-center font-bold text-xs shadow-2xs">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-[#23273e] mb-4">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 flex items-center justify-center font-bold text-xs shadow-2xs shrink-0">
                   <BookOpen className="w-4 h-4" />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <h4 className="text-sm sm:text-base font-black text-slate-800 dark:text-white tracking-tight">
                     Official Documentation &amp; References
                   </h4>
@@ -402,14 +402,14 @@ export const AdminRoadmapSection: React.FC<AdminRoadmapSectionProps> = ({
                   </p>
                 </div>
               </div>
-              <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-100 dark:border-emerald-800/40">
+              <span className="self-start sm:self-auto text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-100 dark:border-emerald-800/40 shrink-0">
                 {currentResources.length} {currentResources.length === 1 ? 'Material' : 'Materials'}
               </span>
             </div>
 
             {/* Filter Tabs */}
             {currentResources.length > 0 && (
-              <div className="flex items-center gap-1.5 mb-4 overflow-x-auto pb-1">
+              <div className="flex items-center gap-1.5 mb-4 overflow-x-auto no-scrollbar pb-1">
                 <button
                   onClick={() => setResourceFilter('all')}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
@@ -463,7 +463,7 @@ export const AdminRoadmapSection: React.FC<AdminRoadmapSectionProps> = ({
                 {displayedResources.map((res) => (
                   <div 
                     key={res.id} 
-                    className="p-4 rounded-xl border border-slate-200/90 dark:border-[#23273e] hover:border-emerald-300 dark:hover:border-emerald-600 bg-slate-50/40 dark:bg-[#101321]/60 hover:bg-white dark:hover:bg-[#181c2e] transition-all shadow-2xs hover:shadow-xs flex flex-col justify-between group"
+                    className="p-3.5 sm:p-4 rounded-xl border border-slate-200/90 dark:border-[#23273e] hover:border-emerald-300 dark:hover:border-emerald-600 bg-slate-50/40 dark:bg-[#101321]/60 hover:bg-white dark:hover:bg-[#181c2e] transition-all shadow-2xs hover:shadow-xs flex flex-col justify-between group"
                   >
                     <div>
                       {/* Top Row: Badge on left, Trash action on right */}
@@ -501,7 +501,7 @@ export const AdminRoadmapSection: React.FC<AdminRoadmapSectionProps> = ({
                     </div>
 
                     {/* Footer Row: Domain source & Direct action link */}
-                    <div className="pt-3 mt-3 border-t border-slate-100 dark:border-[#23273e] flex items-center justify-between gap-2">
+                    <div className="pt-3 mt-3 border-t border-slate-100 dark:border-[#23273e] flex flex-wrap items-center justify-between gap-2">
                       <span className="text-[10px] font-mono text-slate-400 dark:text-slate-500 truncate max-w-[130px] sm:max-w-[180px]">
                         {res.url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]}
                       </span>

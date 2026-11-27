@@ -68,7 +68,7 @@ export const DeadlineModal: React.FC<DeadlineModalProps> = ({
 
   return (
     <div 
-      className="fixed inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-xs z-50 overflow-y-auto p-4 sm:p-6 flex items-center justify-center animate-in fade-in duration-150 cursor-default" 
+      className="fixed inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-xs z-50 overflow-y-auto p-3 sm:p-6 flex items-center justify-center animate-in fade-in duration-150 cursor-default" 
       id="deadline-modal-backdrop"
       onClick={(e) => {
         if (e.target === e.currentTarget) {
@@ -77,14 +77,14 @@ export const DeadlineModal: React.FC<DeadlineModalProps> = ({
       }}
     >
       <div 
-        className="bg-white dark:bg-[#141726] border-2 border-indigo-100 dark:border-[#23273e] text-slate-900 dark:text-white rounded-2xl p-6 sm:p-8 max-w-2xl w-full my-auto shadow-2xl relative animate-in zoom-in-95 duration-200 flex flex-col gap-5"
+        className="bg-white dark:bg-[#141726] border-2 border-indigo-100 dark:border-[#23273e] text-slate-900 dark:text-white rounded-2xl p-4 sm:p-8 max-w-2xl w-full my-auto shadow-2xl relative animate-in zoom-in-95 duration-200 flex flex-col gap-4 sm:gap-5"
         id="deadline-modal-container"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close Button */}
         <button 
           onClick={onClose}
-          className="absolute top-4 right-4 sm:top-5 sm:right-5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-[#181c30] transition-colors cursor-pointer z-10"
+          className="absolute top-3.5 right-3.5 sm:top-5 sm:right-5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-[#181c30] transition-colors cursor-pointer z-10"
           id="deadline-modal-close-btn"
           title="Close dialog"
         >
@@ -92,9 +92,9 @@ export const DeadlineModal: React.FC<DeadlineModalProps> = ({
         </button>
 
         {/* Header Section with Large Colorful Skill Badge */}
-        <div className="flex items-center gap-4 pt-1 pr-8">
+        <div className="flex items-center gap-3 sm:gap-4 pt-1 pr-8">
           <div 
-            className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl flex items-center justify-center text-white font-black text-2xl sm:text-3xl shadow-sm shrink-0"
+            className="w-12 h-12 sm:w-16 sm:h-16 rounded-xl flex items-center justify-center text-white font-black text-xl sm:text-3xl shadow-sm shrink-0"
             style={{ background: skillColor }}
           >
             {skill.icon || skill.name.slice(0, 2)}
@@ -170,7 +170,7 @@ export const DeadlineModal: React.FC<DeadlineModalProps> = ({
                     const val = parseInt(e.target.value, 10);
                     setDeadlineDays(isNaN(val) ? 0 : Math.max(0, val));
                   }}
-                  className="w-16 sm:w-20 text-center text-3xl sm:text-4xl font-black text-indigo-950 dark:text-white focus:outline-none bg-transparent [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                  className="w-14 sm:w-20 text-center text-2xl sm:text-4xl font-black text-indigo-950 dark:text-white focus:outline-none bg-transparent [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                   placeholder="0"
                   autoFocus
                 />
@@ -218,7 +218,7 @@ export const DeadlineModal: React.FC<DeadlineModalProps> = ({
                     const val = parseInt(e.target.value, 10);
                     setDeadlineHours(isNaN(val) ? 0 : Math.max(0, Math.min(23, val)));
                   }}
-                  className="w-16 sm:w-20 text-center text-3xl sm:text-4xl font-black text-rose-950 dark:text-white focus:outline-none bg-transparent [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                  className="w-14 sm:w-20 text-center text-2xl sm:text-4xl font-black text-rose-950 dark:text-white focus:outline-none bg-transparent [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                   placeholder="0"
                 />
                 <span className="text-sm font-bold text-rose-700 dark:text-rose-300 shrink-0">hours</span>
@@ -239,13 +239,13 @@ export const DeadlineModal: React.FC<DeadlineModalProps> = ({
 
         {/* Colorful Quick Presets */}
         <div className="flex flex-col gap-2">
-          <div className="text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-400 flex items-center justify-between">
+          <div className="text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-400 flex flex-wrap items-center justify-between gap-1">
             <span className="flex items-center gap-1.5 text-slate-800 dark:text-slate-200 font-extrabold">
               <Flame className="w-4 h-4 text-amber-500" /> Quick Presets:
             </span>
             <span className="text-indigo-600 dark:text-indigo-400 font-bold">Tap to auto-fill</span>
           </div>
-          <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+          <div className="grid grid-cols-2 min-[380px]:grid-cols-3 sm:grid-cols-6 gap-2">
             {presets.map((p) => {
               const isSelected = validDays === p.d && validHours === p.h;
               return (

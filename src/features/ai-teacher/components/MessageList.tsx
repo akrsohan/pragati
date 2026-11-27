@@ -35,17 +35,17 @@ export function MessageList({ messages, activeArtifactId, onOpenArtifact, onFoll
       }}
       className="min-h-0 flex-1 overflow-y-auto"
     >
-      <div className="mx-auto w-full max-w-[860px] space-y-5 sm:space-y-7 px-2.5 py-4 sm:px-6 sm:py-8">
+      <div className="mx-auto w-full max-w-[780px] space-y-5 sm:space-y-6 px-3 py-4 sm:px-5 sm:py-7">
         {messages.map((m) =>
           m.role === 'user' ? (
             <div key={m.id} className="flex flex-col items-end gap-1.5">
-              <div className="max-w-[92%] sm:max-w-[76%] whitespace-pre-wrap rounded-[20px] rounded-br-[6px] bg-gradient-to-r from-[#6E5CF6] to-[#8C76FA] px-3.5 py-2.5 sm:px-5 sm:py-3.5 text-[14px] sm:text-[15px] leading-[1.65] text-white shadow-[0_2px_10px_rgba(110,92,246,0.18)] break-words">
+              <div className="max-w-[92%] sm:max-w-[76%] whitespace-pre-wrap rounded-2xl rounded-br-[5px] bg-gradient-to-r from-[#6E5CF6] to-[#8370FA] px-3.5 py-2.5 sm:px-4.5 sm:py-3 text-[14px] sm:text-[14.5px] leading-[1.6] text-white shadow-[0_2px_10px_rgba(110,92,246,0.2)] break-words">
                 {m.content}
               </div>
               {m.attachments?.map((a) => (
                 <span
                   key={a.name}
-                  className="flex items-center gap-1.5 rounded-full border border-[#E2DFF5] dark:border-[#333054] bg-[#F1EEFF] dark:bg-[#262248] px-3 py-1 text-[11px] font-semibold text-[#5B4BDB] dark:text-[#A78BFA]"
+                  className="flex items-center gap-1.5 rounded-full border border-[#E3E1EE] dark:border-[#2C2D47] bg-[#F5F3FF] dark:bg-[#232142] px-3 py-1 text-[11px] font-semibold text-[#5B4BDB] dark:text-[#A78BFA]"
                 >
                   <Icon name="file" className="h-3.5 w-3.5" />
                   <span>{a.name}</span>

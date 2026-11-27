@@ -1004,6 +1004,24 @@ Prioritize correctness over sounding simple. Use correct, established technical 
       historyText = sanitizedHistory.map(h => `${h.role === 'user' ? 'Student' : 'AI Teacher'}: ${h.text}`).join('\n\n');
     }
 
+    let modeInstruction = '';
+    if (quickAction === 'explain') {
+      modeInstruction = `\nACTIVE MODE — EXPLAIN SIMPLY (DETAILED):
+- Explain the concept in rich, crystal-clear detail from first principles so the student builds complete intuition.
+- Break the answer into logical step-by-step sections with simple real-world analogies and clear examples.
+- Cover all key aspects thoroughly without omitting important details, matching the student's preferred language.`;
+    } else if (quickAction === 'code') {
+      modeInstruction = `\nACTIVE MODE — CODE FOCUS:
+- Focus primarily on writing clean, complete, compilable/runnable code with all required headers/imports and proper structure.
+- Keep surrounding explanation concise and focused directly on how the code works, key edge cases, and expected output (in Bangla or English as requested).
+- Only create a downloadable "visual" file if the user explicitly requested creating a file/project; otherwise put the complete code in inline Markdown or code_snippet.`;
+    } else if (quickAction === 'deep_think') {
+      modeInstruction = `\nACTIVE MODE — DEEP THINKING:
+- Apply deep, rigorous first-principles technical analysis before answering.
+- Explicitly examine underlying mechanisms, boundary/edge cases, time and space complexity, potential pitfalls, and engineering trade-offs.
+- Verify logical steps and calculations carefully so every detail is solid and thorough.`;
+    }
+
     const userPromptText = `<student_context>
 Name: ${studentFullName}
 Department: ${studentDept}
@@ -1025,7 +1043,7 @@ NOTE: This roadmap is BACKGROUND CONTEXT ONLY. Do NOT substitute this roadmap fo
 ${verifiedResourcesForStep.length > 0 ? verifiedResourcesForStep.map(r => `- ${r.title}: ${r.url}`).join('\n') : 'No specific URLs attached'}
 </verified_resources>
 
-${historyText ? `<conversation_history>\n${historyText}\n</conversation_history>\n\n` : ''}${quickAction ? `<requested_action>\n${quickAction}\n</requested_action>\n\n` : ''}${topic && topic !== 'All topics' ? `<topic_focus>\n${topic}\n</topic_focus>\n\n` : ''}${language ? `<preferred_language>\n${language}\n</preferred_language>\n\n` : ''}<current_question>
+${historyText ? `<conversation_history>\n${historyText}\n</conversation_history>\n\n` : ''}${quickAction ? `<requested_action>\n${quickAction}${modeInstruction}\n</requested_action>\n\n` : ''}${topic && topic !== 'All topics' ? `<topic_focus>\n${topic}\n</topic_focus>\n\n` : ''}${language ? `<preferred_language>\n${language}\n</preferred_language>\n\n` : ''}<current_question>
 ${trimmedMessage}
 </current_question>
 
@@ -1076,7 +1094,10 @@ In the JSON response:
     });
 
     let rawResult: any = null;
-    const candidateModels = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash'];
+    const candidateModels =
+      quickAction === 'deep_think'
+        ? ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite']
+        : ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash'];
 
     for (const modelName of candidateModels) {
       try {
@@ -1115,7 +1136,7 @@ In the JSON response:
 
         if (modelName === 'gemini-3.8-flash') {
           config.thinkingConfig = {
-            thinkingLevel: ThinkingLevel.MEDIUM
+            thinkingLevel: quickAction === 'deep_think' ? ThinkingLevel.HIGH : ThinkingLevel.MEDIUM
           };
         }
 
