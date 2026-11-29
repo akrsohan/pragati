@@ -236,9 +236,9 @@ export function AiTeacher({
       }
     }
 
-    if (hasVisualArtifact) {
-      const auto = parseMessage(aiMsg.id, acc).autoOpenId;
-      if (auto) setOpenArtifactId(auto);
+    const auto = parseMessage(aiMsg.id, acc).autoOpenId;
+    if (auto && (hasVisualArtifact || acc.includes('title="'))) {
+      setOpenArtifactId(auto);
     }
   };
 

@@ -131,7 +131,7 @@ export async function streamAnswer(p: StreamParams): Promise<void> {
         role: m.role === 'user' ? 'user' : 'model',
         text: messageText(m)
       })),
-      stream: false
+      stream: true
     });
 
     const callTeacherApi = () =>
@@ -148,13 +148,54 @@ export async function streamAnswer(p: StreamParams): Promise<void> {
     // 2. Call server-side /api/ai-teacher endpoint (with 1 automatic retry on transient 5xx spikes)
     let response = await callTeacherApi();
     if (!response.ok && [500, 502, 503, 504].includes(response.status) && !p.signal?.aborted) {
-      await new Promise((r) => setTimeout(r, 650));
+      await new Promise((r) => setTimeout(r, 500));
       if (!p.signal?.aborted) {
         response = await callTeacherApi();
       }
     }
 
     if (response.ok) {
+      const contentType = (response.headers.get('content-type') || '').toLowerCase();
+
+      // Live SSE streaming response
+      if (contentType.includes('text/event-stream') && response.body) {
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+
+        while (true) {
+          if (p.signal?.aborted) {
+            await reader.cancel().catch(() => {});
+            return;
+          }
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+
+          const lines = buffer.split('\n');
+          buffer = lines.pop() ?? '';
+
+          for (const rawLine of lines) {
+            const line = rawLine.trim();
+            if (!line.startsWith('data:')) continue;
+            const jsonStr = line.slice(5).trim();
+            if (!jsonStr) continue;
+            try {
+              const evt = JSON.parse(jsonStr);
+              if (evt.token) {
+                p.onToken(evt.token);
+              } else if (evt.error) {
+                p.onToken(`⚠️ **Service Notice:** ${evt.error}`);
+              }
+            } catch {
+              // ignore partial/non-JSON SSE lines
+            }
+          }
+        }
+        return;
+      }
+
+      // JSON fallback response
       const data = await response.json();
       if (data && data.success === false) {
         p.onToken(`⚠️ **Service Notice:** ${data.error || 'The AI Teacher service is temporarily unavailable.'} Please try again in a moment.`);
@@ -166,11 +207,7 @@ export async function streamAnswer(p: StreamParams): Promise<void> {
 
       const reply = formatTeacherResponse(data.data, data.reply);
       if (reply) {
-        for (let i = 0; i < reply.length; i += 24) {
-          if (p.signal?.aborted) return;
-          p.onToken(reply.slice(i, i + 24));
-          await new Promise((r) => setTimeout(r, 8));
-        }
+        p.onToken(reply);
         return;
       }
     }
@@ -183,7 +220,7 @@ export async function streamAnswer(p: StreamParams): Promise<void> {
       errJson = null;
     }
     const errorMsg = errJson?.error || `AI Teacher service responded with status ${response.status}`;
-    p.onToken(`⚠️ **Service Notice:** ${errorMsg}. Please try asking your question again in a moment.`);
+    p.onToken(`⚠️ **Service Notice:** ${errorMsg} Please try asking your question again in a moment.`);
   } catch (err: any) {
     if (p.signal?.aborted) return;
     console.error('[streamAnswer Exception]:', err?.message || err);
