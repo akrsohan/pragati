@@ -1,414 +1,379 @@
-# PRAGATI
+# Pragati — CSE Skill Development & Progress Tracking Platform
 
-### Skill Tracking & Development Platform
+**Pragati** is a skill development and progress tracking platform designed to help Computer Science and Engineering (CSE) students explore technical skills, follow structured learning roadmaps, track their progress, and build a consistent learning habit.
 
-**Learn Skills. Track Progress. Grow Together.**
+The platform brings skill discovery, guided learning, progress monitoring, challenges, achievements, and AI-assisted learning support together in one place.
 
-Pragati is a skill tracking and development platform designed to help Computer Science and Engineering (CSE) students discover technical skills, follow structured learning roadmaps, monitor their progress, and improve their technical abilities.
-
-Many students want to develop technical skills but struggle to decide what to learn, where to start, and how to measure their improvement. Learning resources are often scattered across different platforms, making it difficult to maintain a consistent learning path.
-
-Pragati aims to solve this problem by bringing skill discovery, guided roadmaps, progress tracking, AI-assisted learning, and student engagement tools together in one platform.
-
-🌐 **Live Website:** [https://pragatii.vercel.app/](https://pragatii.vercel.app/)
-💻 **GitHub Repository:** [https://github.com/akrsohan/pragati](https://github.com/akrsohan/pragati)
+**Live Website:** https://pragatii.vercel.app/  
+**GitHub Repository:** https://github.com/akrsohan/pragati
 
 ---
 
-## 🎯 How Pragati Works
+## 🎯 The Problem
 
-Pragati follows a simple learning workflow:
+Many CSE students want to improve their technical skills but struggle with knowing where to start and how to progress.
 
-1. **Explore Skills** — Students browse technical fields and discover skills they want to develop.
-2. **Choose a Skill** — Students select a skill based on their interests and current knowledge.
-3. **Follow a Roadmap** — Each skill has an ordered roadmap containing learning topics and associated resources.
-4. **Learn and Practice** — Students study the topics using the provided learning materials.
-5. **Track Progress** — Students mark completed roadmap steps and monitor their learning progress.
-6. **Get AI Assistance** — Students can use AI-powered learning support and skill gap analysis.
-7. **Stay Motivated** — Challenges, points, achievements, streaks, and leaderboards encourage consistent learning.
+Some common challenges include:
 
-This workflow helps students turn an unstructured learning process into a more organised and measurable journey.
+- Not knowing which technical skills to learn.
+- Difficulty finding a structured learning path.
+- Learning from scattered resources without a clear direction.
+- Having no convenient way to measure learning progress.
+- Losing motivation due to a lack of visible milestones.
+- Difficulty identifying skill gaps and areas that need improvement.
 
----
+As a result, students may spend time learning without having a clear picture of their progress or next steps.
 
-## 🧭 Technical Fields
+## 💡 Our Solution
 
-Pragati organises technical skills into different learning fields so students can explore areas of computer science based on their interests.
+Pragati provides a structured environment where students can explore technical skills, follow learning roadmaps, monitor their progress, and stay motivated.
 
-| Field                   | What Students Can Explore                                                              |
-| ----------------------- | -------------------------------------------------------------------------------------- |
-| General                 | Computer science fundamentals, developer tools, Git, Linux, and problem-solving basics |
-| Web Development         | Frontend, backend, and full-stack web technologies                                     |
-| Cyber Security          | Ethical hacking, network defence, penetration testing, and cryptography                |
-| Software Engineering    | Object-oriented design, clean architecture, design patterns, CI/CD, and system design  |
-| AI & Data Science       | Machine learning, deep learning, computer vision, and data analytics                   |
-| Competitive Programming | Data structures, algorithms, problem-solving, and ACM-ICPC preparation                 |
-| Mobile Development      | Android, Flutter, iOS, and React Native development                                    |
+The platform aims to make skill development more organized, measurable, and accessible.
 
-These fields provide a broader map of possible technical learning directions. The actual skills and roadmaps available to students depend on the tracks configured in Pragati.
+### How Pragati Works
+
+1. **Explore Skills:** Students discover technical skills and learning opportunities.
+2. **Choose a Skill:** Students select a skill they want to develop.
+3. **Follow a Roadmap:** Each available skill roadmap provides structured topics and learning steps.
+4. **Track Progress:** Students mark completed learning steps and monitor their progress.
+5. **Stay Motivated:** Challenges, achievements, and leaderboard features encourage consistent learning.
+6. **Get AI Assistance:** Available AI-powered features provide additional learning support.
 
 ---
 
-## 📚 Available Skills & Learning Roadmaps
+## ✨ Key Features
 
-The current starter skill catalogue includes the following skills. Each roadmap breaks a skill into smaller learning milestones so students can study progressively instead of trying to learn everything at once.
+### 1. Skill Exploration
 
-### 1. HTML
+Students can explore different technical fields and discover skills relevant to their interests and career goals.
 
-**Purpose:** Learn how to structure web pages and build the foundation of web development.
+The platform includes skill-related learning areas such as:
 
-Roadmap topics:
+- Web Development
+- Programming
+- Cyber Security
+- Artificial Intelligence & Data Science
+- Competitive Programming
+- Mobile Development
 
-- Semantic HTML5 Architecture — semantic elements such as header, nav, main, article, section, and footer.
-- Accessible Forms & Validation — form labels, fieldsets, ARIA attributes, and native HTML validation.
-- SEO Meta Tags & Open Graph — page titles, meta descriptions, viewport settings, and social-sharing metadata.
+The availability of detailed learning roadmaps depends on the skills currently configured in the platform.
 
-**How it helps:** Students learn to create properly structured, accessible, and search-friendly web pages.
+### 2. Structured Learning Roadmaps
 
-### 2. CSS
+Pragati provides structured learning roadmaps for supported skills.
 
-**Purpose:** Learn how to style websites and create responsive layouts.
+The starter skill collection includes:
 
-Roadmap topics:
+| Skill | Learning Topics |
+|---|---|
+| HTML | Semantic HTML, document structure, forms, accessibility, and SEO fundamentals |
+| CSS | Selectors, layouts, Flexbox, Grid, responsive design, and animations |
+| JavaScript | Fundamentals, DOM manipulation, ES6+, functions, and asynchronous JavaScript |
+| React.js | Components, props, state, hooks, routing, and API integration |
+| C Programming | Variables, control structures, functions, pointers, structures, and file handling |
+| Python | Syntax, data structures, functions, OOP, and file handling |
+| Git & GitHub | Version control, commits, branches, merging, and collaboration |
+| SQL & Relational Databases | Database fundamentals, queries, joins, relationships, and indexing |
 
-- Flexbox Layout Mastery — alignment, direction, wrapping, and flexible layouts.
-- CSS Grid System — two-dimensional layouts, grid templates, auto-fit, and auto-fill.
-- Animations & Custom Properties — CSS variables, keyframes, transitions, and micro-interactions.
+Students can follow the available learning steps in a more organized way instead of learning without a clear structure.
 
-**How it helps:** Students can transform basic HTML pages into visually appealing, responsive interfaces.
+### 3. Progress Tracking
 
-### 3. JavaScript
+Students can monitor their learning progress through the platform.
 
-**Purpose:** Understand programming concepts used to make websites interactive and dynamic.
+Progress tracking helps students:
 
-Roadmap topics:
+- See completed and remaining learning steps.
+- Understand their progress across supported skills.
+- Maintain a record of their learning activities.
+- Identify areas that need more attention.
 
-- Asynchronous JavaScript & Event Loop — callbacks, Promises, async/await, call stack, and task queues.
-- Closures & Scope Chain — lexical scope, closures, IIFE, and execution context.
-- DOM Manipulation & Event Bubbling — dynamic elements, event delegation, bubbling, and capturing.
-- ES6+ Features & Modules — arrow functions, destructuring, spread/rest operators, and modules.
+### 4. AI Teacher
 
-**How it helps:** Students learn how to build interactive web applications and understand the JavaScript concepts needed for modern development.
+Pragati includes an AI-assisted learning feature called **AI Teacher**.
 
-### 4. React.js
+It is designed to help students understand technical topics, ask questions, and receive learning assistance through an AI-powered interface.
 
-**Purpose:** Learn component-based frontend development and build modern user interfaces.
+### 5. AI Skill Gap Analysis
 
-Roadmap topics:
+The platform includes an AI-assisted Skill Gap Analysis feature.
 
-- React Hooks Deep Dive — useState, useEffect, useContext, useMemo, useCallback, and custom hooks.
-- State Architecture & Lifting — application state, immutability, prop drilling, and Context API.
-- Component Lifecycle & Performance — React.memo, avoiding unnecessary re-renders, virtualisation, and lazy loading.
-- Side Effects & API Integration — API requests, loading and error states, and cleanup functions.
+It aims to help students understand potential gaps between their current skills and their learning goals, providing additional insight into areas they may need to improve.
 
-**How it helps:** Students progress from basic frontend development toward building structured, reusable, and data-driven React applications.
+AI-generated suggestions should be treated as guidance rather than guaranteed assessments.
 
-### 5. C Programming
+### 6. Challenges & Achievements
 
-**Purpose:** Strengthen programming fundamentals and understand how memory and data structures work.
+Pragati includes challenges and achievement-related features to encourage students to remain consistent with their learning activities.
 
-Roadmap topics:
+Students can work toward learning milestones and earn recognition through the platform's gamification system.
 
-- Pointers & Memory Allocation — memory addresses, pointer arithmetic, stack vs. heap, malloc, calloc, and free.
-- Structures & Linked Lists — structs and dynamic singly and doubly linked lists.
-- File I/O & Preprocessor Directives — file operations, fopen, fread, fwrite, and macros.
+### 7. Leaderboard
 
-**How it helps:** Students develop a stronger understanding of memory management, data structures, and low-level programming concepts.
+The leaderboard introduces a competitive element by allowing students to view rankings and compare their progress with other learners.
 
-### 6. Python
+It aims to encourage participation, consistency, and healthy competition.
 
-**Purpose:** Learn a versatile programming language for software development, automation, and data-related work.
+### 8. Student Profiles
 
-Roadmap topics:
+Students have profile-related features that help represent their learning activities and achievements within the platform.
 
-- Pythonic Data Structures & Comprehensions — lists, dictionaries, sets, tuples, and comprehensions.
-- Object-Oriented Programming in Python — classes, inheritance, polymorphism, properties, and encapsulation.
-- File Handling & Error Management — context managers, exception handling, and custom exceptions.
+### 9. Admin Management
 
-**How it helps:** Students gain practical programming skills that can support automation, scripting, software development, and future AI or data science learning.
-
-### 7. Git & GitHub
-
-**Purpose:** Learn version control and collaborate effectively on software projects.
-
-Roadmap topics:
-
-- Core Git Commands & Staging — init, add, commit, status, log, diff, gitignore, and stash.
-- Branching & Merge Conflicts — branches, merging, rebasing, and conflict resolution.
-- GitHub Collaboration & PRs — forks, pull requests, code reviews, issues, tags, and releases.
-
-**How it helps:** Students learn to manage code changes, maintain project history, and collaborate with other developers.
-
-### 8. SQL & Relational Databases
-
-**Purpose:** Learn how to design, query, and manage relational databases.
-
-Roadmap topics:
-
-- Relational Schema Design & DDL — primary keys, foreign keys, constraints, table creation, and normalisation.
-- Advanced Joins & Aggregations — SQL joins, GROUP BY, HAVING, and aggregate functions.
-- Indexing & Query Performance — B-Tree indexes, EXPLAIN ANALYZE, query optimisation, and ACID transactions.
-
-**How it helps:** Students develop the database knowledge needed to build and manage data-driven applications.
+Pragati includes administrative functionality for managing platform-related information and supporting the learning environment.
 
 ---
 
-## 🤖 AI-Powered Learning Support
+## 🤖 AI Integration
 
-Pragati includes AI-assisted features designed to make learning more interactive and help students understand their learning progress.
+AI is used in Pragati to support students during their learning journey.
 
-### AI Teacher
+The platform includes:
 
-The AI Teacher provides an interactive learning workspace where students can ask questions and receive learning assistance.
+- **AI Teacher:** AI-assisted explanations and learning support.
+- **AI Skill Gap Analysis:** AI-assisted analysis of potential skill gaps.
 
-It is designed to support students with:
+The project uses the Google GenAI SDK and Gemini API integration.
 
-- Understanding technical concepts.
-- Asking follow-up questions about difficult topics.
-- Getting explanations and learning guidance.
-- Exploring programming and computer science topics.
-- Working with code-related explanations and visual learning tools available in the interface.
-
-**Student benefit:** Students can get additional learning support when they are stuck, without having to depend entirely on classroom sessions or search through multiple websites.
-
-### AI Skill Gap Analysis
-
-The AI Skill Gap Analysis feature helps students review their progress against a selected skill roadmap.
-
-It can help students:
-
-- Review completed and incomplete roadmap milestones.
-- Identify areas that still need attention.
-- Understand which learning steps remain.
-- Receive recommendations related to their selected skill and available learning resources.
-
-**Student benefit:** Instead of guessing what to study next, students can use their roadmap progress to identify areas that need more attention and plan their next learning steps.
-
-*AI-generated guidance should be treated as learning assistance, not as a guaranteed assessment of a student's complete technical ability.*
+AI-generated responses and analysis may not always be fully accurate. Students should use them as supplementary learning assistance and verify important information when necessary.
 
 ---
 
-## 📈 Progress Tracking
+## 🎓 Benefits for Students
 
-Pragati allows students to monitor their learning journey through roadmap completion and progress-related information.
+Pragati is designed to make technical skill development more structured and manageable.
 
-Students can:
-
-- Track completed roadmap milestones.
-- View their active learning progress.
-- Monitor completed skills.
-- Keep track of active challenges and deadlines.
-- Review learning-related information through their profile and dashboard.
-
-**Student benefit:** Students can see what they have already learned, what remains unfinished, and how consistently they are progressing.
-
----
-
-## 🏆 Challenges & Gamification
-
-Learning consistently can be difficult. Pragati uses gamification elements to encourage students to stay engaged.
-
-Available engagement features include:
-
-- **Challenges:** Students can participate in skill-based learning challenges.
-- **Deadlines:** Learning activities can be organised around target completion dates.
-- **Points:** Students can earn points through learning activities.
-- **Achievements:** Badges recognise milestones such as completing a first challenge, maintaining a learning streak, and completing multiple skill roadmaps.
-- **Learning Streaks:** Encourage students to maintain consistent learning habits.
-- **Leaderboard:** Students can compare their points and rankings with other learners.
-
-**Student benefit:** These features make progress more visible and encourage students to build consistent learning habits through achievable milestones and friendly competition.
+| Student Challenge | How Pragati Helps |
+|---|---|
+| Don't know what to learn | Skill exploration helps students discover technical areas |
+| No clear learning direction | Available roadmaps organize learning into steps |
+| Difficult to measure progress | Progress tracking makes learning progress visible |
+| Lose motivation | Challenges and achievements encourage consistency |
+| Want additional learning support | AI Teacher provides AI-assisted guidance |
+| Unsure about skill gaps | AI Skill Gap Analysis offers additional insights |
+| Need motivation through competition | Leaderboard encourages healthy competition |
 
 ---
 
-## 👤 Student Profiles
+## 🌱 Sustainable Development Goals (SDGs)
 
-Each student can maintain a learning-related profile containing information such as:
+Pragati primarily aligns with:
 
-- Name and profile image.
-- Department, roll number, and batch.
-- Learning points and streak information.
-- Achievements and learning-related information.
+### SDG 4 — Quality Education
 
-**Student benefit:** Students can keep their academic and learning identity organised in one place and review their development over time.
+Pragati supports more accessible and structured skill development by helping students discover learning opportunities, follow organized roadmaps, and monitor their progress.
 
----
+### SDG 8 — Decent Work and Economic Growth
 
-## 🛠️ Admin Management
+By encouraging students to develop relevant technical skills, Pragati aims to support their long-term preparation for future career opportunities.
 
-Pragati also provides administrative management capabilities for maintaining learning content and platform data.
-
-Administrators can manage:
-
-- Technical fields and skill tracks.
-- Skill descriptions and difficulty information.
-- Roadmap steps and learning resources.
-- Student feedback and related platform information.
-
-**Purpose:** This helps keep the learning content organised and allows the platform's skill catalogue and roadmaps to be maintained.
-
----
-
-## 🧑‍🎓 How Pragati Helps CSE Students
-
-Pragati is designed to address common difficulties students face while developing technical skills.
-
-| Common Student Challenge                   | How Pragati Helps                                                               |
-| ------------------------------------------ | ------------------------------------------------------------------------------- |
-| Not knowing which technical skill to learn | Organised technical fields help students explore different learning directions. |
-| Not knowing where to start                 | Structured roadmaps divide skills into manageable learning steps.               |
-| Learning from scattered resources          | Roadmap steps connect students with relevant learning materials.                |
-| Losing track of learning progress          | Progress tracking helps students monitor completed and remaining milestones.    |
-| Getting stuck while learning               | AI Teacher provides an additional source of explanations and guidance.          |
-| Not knowing what to improve next           | AI Skill Gap Analysis helps highlight incomplete roadmap areas.                 |
-| Struggling to stay consistent              | Challenges, deadlines, points, and streaks encourage regular learning.          |
-| Having no visible learning milestones      | Achievements and profiles make learning progress easier to review.              |
-| Wanting to compare progress with peers     | Leaderboard encourages friendly competition and engagement.                     |
-
-Ultimately, Pragati aims to help students move from simply collecting learning resources to following a more structured, trackable, and goal-oriented skill development journey.
+These are the project's intended contributions. They should not be interpreted as measured or independently verified social impact.
 
 ---
 
 ## 🛠️ Technology Stack
 
-| Category                  | Technologies                        |
-| ------------------------- | ----------------------------------- |
-| Frontend                  | React 19, TypeScript                |
-| Build Tool                | Vite                                |
-| Styling                   | Tailwind CSS                        |
-| Backend                   | Node.js, Express                    |
-| Database & Authentication | Supabase                            |
-| AI Integration            | Google Gemini API, Google GenAI SDK |
-| Routing                   | React Router                        |
-| Icons                     | Lucide React                        |
-| Deployment Configuration  | Vercel                              |
+Pragati is developed using the following technologies:
+
+| Technology | Purpose |
+|---|---|
+| React 19 | Frontend user interface |
+| TypeScript | Type-safe development |
+| Vite | Development server and build tooling |
+| Tailwind CSS | Styling and responsive layouts |
+| Node.js | Server-side runtime |
+| Express.js | Backend API |
+| Supabase | Backend services and data management |
+| Google GenAI SDK | Gemini API integration |
+| React Router | Client-side navigation |
+| Lucide React | Icons |
 
 ---
 
 ## 🚀 Getting Started
 
+Follow these instructions to run Pragati locally.
+
 ### Prerequisites
+
+Make sure you have installed:
 
 - Node.js
 - npm
 - Git
 
-### 1. Clone the repository
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/akrsohan/pragati.git
 ```
 
-### 2. Navigate to the project directory
+### 2. Navigate to the Project Directory
 
 ```bash
 cd pragati
 ```
 
-### 3. Install dependencies
+### 3. Install Dependencies
 
 ```bash
 npm install
 ```
 
-### 4. Configure environment variables
+### 4. Configure Environment Variables
 
-Create a `.env` file in the root directory and configure your own credentials:
+Create a `.env` file in the root directory.
+
+Use the following variables as a reference:
 
 ```env
 GEMINI_API_KEY=your_gemini_api_key
-
-APP_URL=http://localhost:3000
-
+APP_URL=http://localhost:5173
 VITE_SUPABASE_URL=your_supabase_project_url
-VITE_SUPABASE_ANON_KEY=your_supabase_publishable_key
+VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
 ```
 
-Use your own Supabase project credentials and Gemini API key. Never commit private API keys or secrets to GitHub.
+Use your own valid API credentials. Never commit private API keys or service-role credentials to a public repository.
 
-### 5. Start the development server
+Refer to `.env.example` for the environment variables expected by the project.
+
+### 5. Start the Development Server
 
 ```bash
 npm run dev
 ```
 
-The application will be available at:
+The development script starts the application and its associated server.
 
-```text
-http://localhost:3000
+### 6. Build for Production
+
+```bash
+npm run build
+```
+
+### Additional Commands
+
+```bash
+npm run preview
+```
+
+```bash
+npm run lint
 ```
 
 ---
 
 ## 📁 Project Structure
 
+The project is organized into frontend, backend, and supporting application modules.
+
 ```text
 pragati/
-├── api/                  # API endpoints
-├── public/               # Static assets
 ├── src/
-│   ├── components/       # UI components and application pages
-│   ├── data/             # Initial fields, skills, roadmaps, and resources
-│   ├── features/         # Feature-specific modules, including AI Teacher
-│   ├── lib/              # Supabase services and utilities
-│   ├── App.tsx           # Main application and routing
-│   └── main.tsx          # Application entry point
-│
-├── server.ts             # Express server
-├── index.html            # Application HTML entry
-├── package.json          # Dependencies and scripts
-├── tsconfig.json         # TypeScript configuration
-└── vite.config.ts        # Vite configuration
+│   ├── components/
+│   ├── pages/
+│   ├── lib/
+│   └── ...
+├── public/
+├── server.ts
+├── index.html
+├── package.json
+├── tsconfig.json
+├── vite.config.ts
+├── vercel.json
+├── .env.example
+└── README.md
 ```
 
----
-
-## 🧪 Available Scripts
-
-| Command           | Description                           |
-| ----------------- | ------------------------------------- |
-| `npm run dev`     | Starts the development server         |
-| `npm run build`   | Builds the production frontend        |
-| `npm run preview` | Previews the production build         |
-| `npm run lint`    | Runs the configured TypeScript checks |
-| `npm run clean`   | Removes the build output directory    |
+The structure above provides a high-level overview. Individual modules may contain additional files and folders.
 
 ---
 
-## 🌱 Vision & Sustainable Development
+# 🏆 STEM2Connect AI Hackathon 2026
 
-Pragati aims to make technical skill development more structured, measurable, and accessible for university students.
+## Hackathon Information
 
-The project primarily aligns with:
+**Event:** STEM2Connect AI Hackathon 2026  
+**Primary Track:** Education  
+**Project:** Pragati — CSE Skill Development & Progress Tracking Platform
 
-**SDG 4 — Quality Education**
+### Problem Statement
 
-By providing organised learning paths, accessible learning support, and progress tracking, Pragati aims to encourage continuous learning and help students take greater ownership of their education.
+CSE students often struggle to identify the right technical skills to learn, follow structured learning paths, measure their progress, and stay motivated throughout their learning journey.
 
-It may also contribute to **SDG 8 — Decent Work and Economic Growth** by encouraging students to develop technical skills relevant to future employment opportunities. This is an intended contribution, not a measured employment outcome.
+Pragati addresses these challenges by bringing skill exploration, structured roadmaps, progress tracking, gamification, and AI-assisted learning support into one platform.
+
+### Proposed Approach
+
+Pragati aims to make technical skill development more organized and accessible through a unified learning environment.
+
+Students can explore available skills, follow learning roadmaps, track completed steps, participate in challenges, and use AI-assisted learning features.
+
+## Existing Project Disclosure
+
+**Pragati is an existing project that was developed before STEM2Connect AI Hackathon 2026.**
+
+The project is being submitted in its existing state. No new features or major development changes have been added specifically for this hackathon submission.
+
+The existing platform, its features, and its development work are presented transparently as prior work.
+
+## AI Usage & Disclosure
+
+AI is part of Pragati's learning support system.
+
+### AI Features in the Project
+
+- AI Teacher — provides AI-assisted learning support.
+- AI Skill Gap Analysis — offers AI-assisted insights into potential skill gaps.
+
+### AI Technology
+
+- Google GenAI SDK
+- Gemini API
+
+AI-powered features are intended to support students, not replace independent learning or guarantee the accuracy of every generated response.
+
+### AI Development Assistance
+
+AI-assisted development tools may be used during software development for tasks such as coding assistance, debugging, and problem-solving. AI-generated suggestions are reviewed and incorporated as part of the development workflow.
+
+The project is submitted as an existing project; this disclosure does not imply that new AI features were developed specifically for the hackathon.
 
 ---
 
 ## 🔮 Future Scope
 
-- Expand the available technical skill catalogue and learning roadmaps.
-- Improve personalised learning recommendations.
-- Introduce more advanced learning analytics.
-- Enhance AI-powered learning assistance.
-- Expand student engagement and gamification features.
-- Continue improving the learning experience based on student feedback.
+Pragati has the potential to grow into a more comprehensive student skill development platform.
+
+Possible future improvements include:
+
+- More technical skills and detailed learning roadmaps.
+- Personalized learning recommendations.
+- Adaptive learning roadmaps based on student progress.
+- More detailed progress analytics.
+- Additional AI-assisted learning tools.
+- Expanded challenges and gamification.
+- Improved student portfolios and achievement tracking.
+- More learning resources and guided practice opportunities.
+
+These are potential future improvements, not claims about features currently available in the platform.
 
 ---
 
 ## 👨‍💻 Project Information
 
-**PRAGATI — Skill Tracking & Development Platform**
-
-Developed for students of the Department of Computer Science and Engineering (CSE), Daffodil International University.
-
-**GitHub:** [https://github.com/akrsohan/pragati](https://github.com/akrsohan/pragati)
-**Live Website:** [https://pragatii.vercel.app/](https://pragatii.vercel.app/)
+**Project Name:** Pragati  
+**Developer:** Md Shohan Ali  
+**GitHub:** https://github.com/akrsohan  
+**Repository:** https://github.com/akrsohan/pragati  
+**Live Website:** https://pragatii.vercel.app/
 
 ---
 
-*Learn Skills. Track Progress. Grow Together.*
+## 📌 Final Note
+
+Pragati is built around a simple idea: students should have a clearer direction, a structured learning path, and a way to understand their progress while developing technical skills.
+
+By combining skill exploration, learning roadmaps, progress tracking, gamification, and AI-assisted support, Pragati aims to make the learning journey more organized and engaging.
+
+**Learn with direction. Track your progress. Keep moving forward.**
