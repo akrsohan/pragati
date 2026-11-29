@@ -1,61 +1,114 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { GoogleGenAI, Type, ThinkingLevel } from '@google/genai';
-import { supabase } from '../src/lib/supabase';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import crypto from 'node:crypto';
 
-function generateDeterministicTeacherResponse(
-  skill: any,
-  focusedStep: any,
-  message: string,
-  quickAction?: string
-) {
-  const isBangla = /[\u0980-\u09FF]/.test(message) || /\b(ki|kivabe|bolo|koro|shikhte|chai|hobe)\b/i.test(message);
-  const questionTopic = focusedStep?.title || skill?.name || 'Computer Science & Engineering';
-
-  if (quickAction === 'code' || message.toLowerCase().includes('code')) {
-    return {
-      answer: isBangla
-        ? `নিচে **${questionTopic}** সম্পর্কিত একটি প্রাথমিক ও কার্যকর কোড উদাহরণ দেওয়া হলো:`
-        : `Here is a practical code example demonstrating **${questionTopic}**:`,
-      teaching_mode: 'example',
-      current_topic: questionTopic,
-      related_step_title: focusedStep?.title || null,
-      code_snippet: `#include <stdio.h>\n\nint main() {\n    printf("Pragati CSE Concept: ${questionTopic}\\n");\n    return 0;\n}`,
-      code_language: 'c',
-      hint: isBangla ? 'কোডটি নিজে রান করে আউটপুট পর্যবেক্ষণ করো।' : 'Try executing this snippet in your local compiler.',
-      practice_question: isBangla ? 'এই কোডে কী পরিবর্তন করলে আউটপুট ডায়নামিক হবে?' : 'How would you modify this code to accept dynamic user input?',
-      visual: null,
-      suggested_followups: [
-        `How does this concept work in practical software development?`,
-        `Can you explain the step-by-step logic behind this?`,
-        `What are the common edge cases to watch out for?`
-      ]
-    };
+function sanitizeSupabaseUrl(rawUrl?: string): string {
+  if (!rawUrl) return 'https://widsraiveayakfturkdh.supabase.co';
+  let clean = rawUrl.trim().replace(/^["']|["']$/g, '').trim();
+  if (!clean.startsWith('http://') && !clean.startsWith('https://')) {
+    clean = `https://${clean}`;
   }
+  clean = clean.replace(/\/+$/, '').replace(/\/(auth|rest)\/v\d+.*$/i, '').replace(/\/+$/, '');
+  return clean || 'https://widsraiveayakfturkdh.supabase.co';
+}
 
-  return {
-    answer: isBangla
-      ? `**${questionTopic}** হলো Computer Science & Engineering-এর একটি অত্যন্ত গুরুত্বপূর্ণ বিষয়।\n\n### মূল ধারণা:\n1. এটি সিস্টেমের কাঠামো ও কার্যপদ্ধতি বুঝতে সহায়তা করে।\n2. বাস্তব প্রজেক্ট ও সফটওয়্যার তৈরিতে এর সরাসরি প্রয়োগ রয়েছে।\n\nতোমার কোনো নির্দিষ্ট প্রশ্ন থাকলে সরাসরি জিজ্ঞাসা করতে পারো!`
-      : `**${questionTopic}** is a fundamental concept in Computer Science & Engineering.\n\n### Key Principles:\n1. It provides core architectural understanding.\n2. It has direct practical applications in real-world software engineering.\n\nFeel free to ask any specific question!`,
-    teaching_mode: 'explanation',
-    current_topic: questionTopic,
-    related_step_title: focusedStep?.title || null,
-    practice_question: isBangla ? `${questionTopic}-এর প্রধান সুবিধা কী?` : `What is the primary advantage of ${questionTopic}?`,
-    hint: isBangla ? 'মৌলিক বিষয়গুলো আগে পরিষ্কার করো, এরপর অ্যাডভান্সড অংশে যাও।' : 'Focus on the fundamentals before moving to advanced edge cases.',
-    code_snippet: null,
-    code_language: null,
-    visual: null,
-    suggested_followups: [
-      `Can you give a code example of ${questionTopic}?`,
-      `Explain ${questionTopic} with a simple real-world analogy.`,
-      `Give me a practice quiz on this.`
-    ]
-  };
+function sanitizeSupabaseKey(rawKey?: string): string {
+  if (!rawKey) return 'sb_publishable_juieP4oEwxQ-yU7lfpKXng_muEi53GK';
+  return rawKey.trim().replace(/^["']|["']$/g, '').trim();
+}
+
+const SUPABASE_URL = sanitizeSupabaseUrl(
+  process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL
+);
+const SUPABASE_ANON_KEY = sanitizeSupabaseKey(
+  process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+);
+
+function getServerSupabase(userToken?: string): SupabaseClient {
+  return createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+    },
+    ...(userToken
+      ? {
+          global: {
+            headers: {
+              Authorization: `Bearer ${userToken}`,
+            },
+          },
+        }
+      : {}),
+  });
+}
+
+function safeParseJson(rawText: string): any {
+  const cleaned = rawText
+    .trim()
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+  return JSON.parse(cleaned);
+}
+
+function isTransientGeminiError(err: any): boolean {
+  const status = Number(err?.status ?? err?.code ?? 0);
+  const msg = String(err?.message || err || '').toLowerCase();
+  return (
+    status === 429 ||
+    status === 500 ||
+    status === 502 ||
+    status === 503 ||
+    status === 504 ||
+    msg.includes('resource_exhausted') ||
+    msg.includes('unavailable') ||
+    msg.includes('deadline_exceeded') ||
+    msg.includes('429') ||
+    msg.includes('503') ||
+    msg.includes('500') ||
+    msg.includes('timeout') ||
+    msg.includes('econnreset')
+  );
+}
+
+function isAllowedCorsOrigin(origin: string, req: VercelRequest): boolean {
+  try {
+    const parsed = new URL(origin);
+    const hostHeader = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim();
+    if (hostHeader && parsed.host === hostHeader) return true;
+    const hostname = parsed.hostname.toLowerCase();
+    return (
+      hostname === 'localhost' ||
+      hostname === '127.0.0.1' ||
+      hostname.endsWith('.run.app') ||
+      hostname.endsWith('.vercel.app')
+    );
+  } catch {
+    return false;
+  }
+}
+
+function parseBodySafely(rawBody: unknown): Record<string, any> {
+  if (!rawBody) return {};
+  if (typeof rawBody === 'string') {
+    try {
+      const parsed = JSON.parse(rawBody);
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+  return typeof rawBody === 'object' ? (rawBody as Record<string, any>) : {};
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-  // Allow CORS
-  res.setHeader('Access-Control-Allow-Credentials', 'true');
-  res.setHeader('Access-Control-Allow-Origin', '*');
+  const origin = typeof req.headers.origin === 'string' ? req.headers.origin : '';
+  if (origin && isAllowedCorsOrigin(origin, req)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+  }
   res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS,PATCH,DELETE,POST,PUT');
   res.setHeader(
     'Access-Control-Allow-Headers',
@@ -63,7 +116,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   );
 
   if (req.method === 'OPTIONS') {
-    res.status(200).end();
+    res.status(204).end();
     return;
   }
 
@@ -73,15 +126,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   try {
+    const anonSupabase = getServerSupabase();
     let authenticatedUserId: string | null = null;
+    let userToken: string | undefined = undefined;
     const authHeader = req.headers.authorization;
     if (authHeader && authHeader.startsWith('Bearer ')) {
-      const token = authHeader.split(' ')[1];
+      const token = authHeader.split(' ')[1]?.trim();
       if (token && token !== 'undefined' && token !== 'null') {
         try {
-          const { data: authData, error: authError } = await supabase.auth.getUser(token);
+          const { data: authData, error: authError } = await anonSupabase.auth.getUser(token);
           if (!authError && authData?.user?.id) {
             authenticatedUserId = authData.user.id;
+            userToken = token;
           }
         } catch (e) {
           console.warn('[Vercel AI Teacher Auth notice]:', e);
@@ -89,70 +145,133 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       }
     }
 
-    const { skillId: rawSkillId, currentStepId, message, conversationHistory, quickAction, topic, language, userName: reqUserName } = req.body || {};
+    const body = parseBodySafely(req.body);
+    const { skillId: rawSkillId, currentStepId, message, conversationHistory, quickAction, topic, language, userName: reqUserName } = body;
 
     if (!message || typeof message !== 'string' || message.trim().length === 0) {
-      res.status(400).json({ error: 'Missing or empty message parameter.' });
+      res.status(400).json({ error: 'Missing or empty message parameter.', code: 'BAD_REQUEST' });
       return;
     }
 
     const trimmedMessage = message.trim().slice(0, 2500);
+    const dbClient = getServerSupabase(userToken);
 
-    let skillId = rawSkillId;
     let skill: any = null;
     let resolvedSkillId: string | null = null;
 
-    if (rawSkillId && rawSkillId !== 'All topics' && rawSkillId !== 'general') {
-      const { data: exactSkill } = await supabase
-        .from('skills')
-        .select('id, name, description, difficulty, avg_days')
-        .eq('id', rawSkillId)
-        .maybeSingle();
+    if (rawSkillId && typeof rawSkillId === 'string' && rawSkillId !== 'All topics' && rawSkillId !== 'general') {
+      try {
+        const { data: exactSkill } = await dbClient
+          .from('skills')
+          .select('id, name, description, difficulty, avg_days')
+          .eq('id', rawSkillId)
+          .maybeSingle();
 
-      if (exactSkill) {
-        skill = exactSkill;
-        resolvedSkillId = exactSkill.id;
+        if (exactSkill) {
+          skill = exactSkill;
+          resolvedSkillId = exactSkill.id;
+        } else {
+          const cleanName = String(rawSkillId)
+            .replace(/^skill[-_]?/i, '')
+            .replace(/[-_]/g, ' ')
+            .trim()
+            .toLowerCase();
+
+          const { data: allSkills } = await dbClient
+            .from('skills')
+            .select('id, name, description, difficulty, avg_days');
+
+          if (allSkills && allSkills.length > 0 && cleanName) {
+            const matched = allSkills.find(s => {
+              const sName = String(s.name || '').toLowerCase();
+              return sName === cleanName || sName.includes(cleanName) || cleanName.includes(sName);
+            });
+            if (matched) {
+              skill = matched;
+              resolvedSkillId = matched.id;
+            }
+          }
+        }
+      } catch (e) {
+        console.warn('[Vercel Supabase skills notice]:', e);
       }
     }
 
     let steps: any[] = [];
     if (resolvedSkillId) {
-      const { data: rawSteps } = await supabase
-        .from('roadmap_steps')
-        .select('*')
-        .eq('skill_id', resolvedSkillId)
-        .order('step_order', { ascending: true });
-      steps = rawSteps || [];
+      try {
+        const { data: rawSteps } = await dbClient
+          .from('roadmap_steps')
+          .select('*')
+          .eq('skill_id', resolvedSkillId)
+          .order('step_order', { ascending: true });
+
+        steps = (rawSteps || []).map((row: any) => {
+          let detailsObj: any = null;
+          if (row.details) {
+            try {
+              detailsObj = typeof row.details === 'string' ? JSON.parse(row.details) : row.details;
+            } catch {
+              if (typeof row.details === 'string' && (row.details.includes('drive.google.com') || row.details.startsWith('http'))) {
+                detailsObj = { drive_link: row.details };
+              }
+            }
+          }
+          return {
+            id: row.id,
+            skill_id: row.skill_id,
+            title: row.title,
+            description: row.description || '',
+            step_order: Number(row.step_order) || 1,
+            resource_link: row.resource_link || detailsObj?.resource_link || undefined,
+            drive_link: row.drive_link || detailsObj?.drive_link || undefined
+          };
+        });
+      } catch (e) {
+        console.warn('[Vercel Supabase roadmap_steps notice]:', e);
+      }
     }
 
     let resources: any[] = [];
     if (resolvedSkillId) {
-      const { data: rawResources } = await supabase
-        .from('skill_resources')
-        .select('id, title, type, format, url, description')
-        .eq('skill_id', resolvedSkillId);
-      resources = rawResources || [];
+      try {
+        const { data: rawResources } = await dbClient
+          .from('skill_resources')
+          .select('id, title, type, format, url')
+          .eq('skill_id', resolvedSkillId);
+        resources = rawResources || [];
+      } catch (e) {
+        console.warn('[Vercel Supabase skill_resources notice]:', e);
+      }
     }
 
     let userProgress: any = null;
     if (resolvedSkillId && authenticatedUserId) {
-      const { data: up } = await supabase
-        .from('user_progress')
-        .select('*')
-        .eq('user_id', authenticatedUserId)
-        .eq('skill_id', resolvedSkillId)
-        .maybeSingle();
-      userProgress = up;
+      try {
+        const { data: up } = await dbClient
+          .from('user_progress')
+          .select('*')
+          .eq('user_id', authenticatedUserId)
+          .eq('skill_id', resolvedSkillId)
+          .maybeSingle();
+        userProgress = up;
+      } catch (e) {
+        console.warn('[Vercel Supabase user_progress notice]:', e);
+      }
     }
 
     let profile: any = null;
     if (authenticatedUserId) {
-      const { data: p } = await supabase
-        .from('profiles')
-        .select('full_name, department')
-        .eq('id', authenticatedUserId)
-        .maybeSingle();
-      profile = p;
+      try {
+        const { data: p } = await dbClient
+          .from('profiles')
+          .select('full_name, department')
+          .eq('id', authenticatedUserId)
+          .maybeSingle();
+        profile = p;
+      } catch (e) {
+        console.warn('[Vercel Supabase profiles notice]:', e);
+      }
     }
 
     const studentFullName = profile?.full_name || (typeof reqUserName === 'string' && reqUserName.trim()) || 'Student';
@@ -167,16 +286,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     const completedSteps = steps.filter(s => completedStepOrders.includes(s.step_order));
     const incompleteSteps = steps.filter(s => !completedStepOrders.includes(s.step_order));
-    const matchPercentage = steps.length > 0
-      ? Math.min(100, Math.max(0, Math.round((completedSteps.length / steps.length) * 100)))
-      : 0;
-
-    let masteryLevel: 'Novice' | 'Beginner' | 'Developing' | 'Proficient' | 'Mastered' = 'Beginner';
-    if (matchPercentage === 100 || isCompleted) masteryLevel = 'Mastered';
-    else if (matchPercentage >= 75) masteryLevel = 'Proficient';
-    else if (matchPercentage >= 40) masteryLevel = 'Developing';
-    else if (matchPercentage > 0) masteryLevel = 'Beginner';
-    else masteryLevel = 'Novice';
 
     let focusedStep = null;
     if (steps.length > 0) {
@@ -188,35 +297,55 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       }
     }
 
+    const isValidHttpUrl = (urlStr?: string | null): boolean =>
+      Boolean(urlStr && typeof urlStr === 'string' && (urlStr.startsWith('http://') || urlStr.startsWith('https://')));
+
     const verifiedResourcesForStep: Array<{ title: string; url: string; format?: string; type?: string }> = [];
-    if (focusedStep?.drive_link && (focusedStep.drive_link.startsWith('http://') || focusedStep.drive_link.startsWith('https://'))) {
+    if (isValidHttpUrl(focusedStep?.drive_link)) {
       verifiedResourcesForStep.push({
-        title: `${focusedStep.title} (Lecture Notes / Google Drive PDF)`,
-        url: focusedStep.drive_link,
+        title: `${focusedStep!.title} (Lecture Notes / Google Drive PDF)`,
+        url: focusedStep!.drive_link!,
         format: 'drive',
         type: 'document'
       });
     }
-    if (focusedStep?.resource_link && (focusedStep.resource_link.startsWith('http://') || focusedStep.resource_link.startsWith('https://'))) {
+    if (isValidHttpUrl(focusedStep?.resource_link)) {
       verifiedResourcesForStep.push({
-        title: `${focusedStep.title} (Official Documentation / Reference)`,
-        url: focusedStep.resource_link,
+        title: `${focusedStep!.title} (Official Documentation / Reference)`,
+        url: focusedStep!.resource_link!,
         format: 'link',
         type: 'reference'
       });
+    }
+    for (const r of resources.slice(0, 3)) {
+      if (isValidHttpUrl(r.url) && !verifiedResourcesForStep.some(vr => vr.url === r.url)) {
+        verifiedResourcesForStep.push({
+          title: r.title,
+          url: r.url,
+          format: r.format || 'link',
+          type: r.type || 'reference'
+        });
+      }
     }
 
     const geminiApiKey = process.env.GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY;
     if (!geminiApiKey) {
       res.status(503).json({
         success: false,
-        error: 'AI Teacher service is temporarily unavailable (Gemini API key is not configured).',
+        error: 'AI Teacher service is temporarily unavailable (Gemini API key is not configured on the server).',
         code: 'API_KEY_MISSING'
       });
       return;
     }
 
-    const ai = new GoogleGenAI({ apiKey: geminiApiKey });
+    const ai = new GoogleGenAI({
+      apiKey: geminiApiKey,
+      httpOptions: {
+        headers: {
+          'User-Agent': 'aistudio-build',
+        }
+      }
+    });
 
     const sanitizedHistory: Array<{ role: 'user' | 'model'; text: string }> = [];
     if (Array.isArray(conversationHistory)) {
@@ -225,9 +354,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           const role = (turn.role === 'assistant' || turn.role === 'model') ? 'model' : 'user';
           const text = turn.text.trim().slice(0, 4000);
           if (!text || (role === 'user' && text === trimmedMessage)) continue;
-          sanitizedHistory.push({ role, text });
+
+          const lastTurn = sanitizedHistory[sanitizedHistory.length - 1];
+          if (!lastTurn || lastTurn.role !== role) {
+            sanitizedHistory.push({ role, text });
+          }
         }
       }
+    }
+    if (sanitizedHistory.length > 0 && sanitizedHistory[sanitizedHistory.length - 1].role === 'user') {
+      sanitizedHistory.pop();
     }
 
     const systemInstruction = `You are Pragati AI Teacher — an expert-level Computer Science educator, senior software engineer, technical mentor, and university academic instructor for CSE students.
@@ -277,6 +413,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const userPromptText = `<student_context>
 Name: ${studentFullName}
 Department: ${studentDept}
+Active Track: ${skill?.name || 'General CSE'}
 </student_context>
 
 ${quickAction ? `<requested_action>\n${quickAction}${modeInstruction}\n</requested_action>\n\n` : ''}${topic && topic !== 'All topics' ? `<topic_focus>\n${topic}\n</topic_focus>\n\n` : ''}${language ? `<preferred_language>\n${language}\n</preferred_language>\n\n` : ''}<current_question>
@@ -299,65 +436,71 @@ In the JSON response:
     contents.push({ role: 'user', parts: [{ text: userPromptText }] });
 
     let rawResult: any = null;
-    const candidateModels =
-      quickAction === 'deep_think'
-        ? ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite']
-        : ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash'];
+    const candidateModels = ['gemini-4-hydrogen', 'gemini-3.1-flash-lite'];
 
     for (const modelName of candidateModels) {
-      try {
-        const config: any = {
-          systemInstruction,
-          temperature: 0.2,
-          responseMimeType: 'application/json',
-          responseSchema: {
-            type: Type.OBJECT,
-            properties: {
-              answer: { type: Type.STRING },
-              teaching_mode: { type: Type.STRING },
-              current_topic: { type: Type.STRING },
-              related_step_title: { type: Type.STRING, nullable: true },
-              practice_question: { type: Type.STRING, nullable: true },
-              hint: { type: Type.STRING, nullable: true },
-              code_snippet: { type: Type.STRING, nullable: true },
-              code_language: { type: Type.STRING, nullable: true },
-              visual: {
-                type: Type.OBJECT,
-                nullable: true,
-                properties: {
-                  type: { type: Type.STRING },
-                  title: { type: Type.STRING, nullable: true },
-                  content: { type: Type.STRING, nullable: true }
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const config: any = {
+            systemInstruction,
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: Type.OBJECT,
+              properties: {
+                answer: { type: Type.STRING },
+                teaching_mode: { type: Type.STRING },
+                current_topic: { type: Type.STRING },
+                related_step_title: { type: Type.STRING, nullable: true },
+                practice_question: { type: Type.STRING, nullable: true },
+                hint: { type: Type.STRING, nullable: true },
+                code_snippet: { type: Type.STRING, nullable: true },
+                code_language: { type: Type.STRING, nullable: true },
+                visual: {
+                  type: Type.OBJECT,
+                  nullable: true,
+                  properties: {
+                    type: { type: Type.STRING },
+                    title: { type: Type.STRING, nullable: true },
+                    content: { type: Type.STRING, nullable: true }
+                  }
+                },
+                suggested_followups: {
+                  type: Type.ARRAY,
+                  items: { type: Type.STRING }
                 }
               },
-              suggested_followups: {
-                type: Type.ARRAY,
-                items: { type: Type.STRING }
-              }
-            },
-            required: ['answer', 'teaching_mode', 'current_topic']
-          }
-        };
-
-        if (modelName === 'gemini-3.8-flash') {
-          config.thinkingConfig = {
-            thinkingLevel: quickAction === 'deep_think' ? ThinkingLevel.HIGH : ThinkingLevel.MEDIUM
+              required: ['answer', 'teaching_mode', 'current_topic']
+            }
           };
-        }
 
-        const response = await ai.models.generateContent({
-          model: modelName,
-          contents,
-          config
-        });
+          if (modelName === 'gemini-4-hydrogen') {
+            config.thinkingConfig = {
+              thinkingLevel: quickAction === 'deep_think' ? ThinkingLevel.HIGH : ThinkingLevel.MEDIUM
+            };
+          } else {
+            config.temperature = 0.2;
+          }
 
-        if (response.text) {
-          rawResult = JSON.parse(response.text);
+          const response = await ai.models.generateContent({
+            model: modelName,
+            contents,
+            config
+          });
+
+          if (response.text) {
+            rawResult = safeParseJson(response.text);
+            break;
+          }
+        } catch (e: any) {
+          console.warn(`[Vercel API Model ${modelName} attempt ${attempt + 1} notice]:`, e?.message || e);
+          if (attempt === 0 && isTransientGeminiError(e)) {
+            await new Promise((r) => setTimeout(r, 450 + Math.random() * 250));
+            continue;
+          }
           break;
         }
-      } catch (e) {
-        console.warn(`[Vercel API Model ${modelName} notice]:`, e);
       }
+      if (rawResult) break;
     }
 
     if (!rawResult) {
@@ -373,7 +516,8 @@ In the JSON response:
     if (rawResult.related_step_title && steps.length > 0) {
       const found = steps.find(s =>
         s.title.toLowerCase().trim() === String(rawResult.related_step_title).toLowerCase().trim() ||
-        s.title.toLowerCase().includes(String(rawResult.related_step_title).toLowerCase())
+        s.title.toLowerCase().includes(String(rawResult.related_step_title).toLowerCase()) ||
+        String(rawResult.related_step_title).toLowerCase().includes(s.title.toLowerCase())
       );
       if (found) matchedStepTitle = found.title;
     }
@@ -382,9 +526,11 @@ In the JSON response:
       ? verifiedResourcesForStep
       : [];
 
+    const requestId = (typeof body.requestId === 'string' && body.requestId) ? body.requestId : crypto.randomUUID();
+
     res.status(200).json({
       success: true,
-      requestId: crypto.randomUUID(),
+      requestId,
       data: {
         ...rawResult,
         related_step_title: matchedStepTitle,
@@ -393,6 +539,10 @@ In the JSON response:
     });
   } catch (err: any) {
     console.error('[Vercel AI Teacher Handler error]:', err);
-    res.status(500).json({ error: err?.message || 'Internal Server Error' });
+    res.status(500).json({
+      success: false,
+      error: err?.message || 'Internal Server Error',
+      code: 'SERVER_ERROR'
+    });
   }
 }

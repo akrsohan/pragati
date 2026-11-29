@@ -99,35 +99,60 @@ export async function streamAnswer(p: StreamParams): Promise<void> {
   const requestId = p.requestId || uid();
 
   try {
-    // 1. Get Supabase auth token (if logged in)
-    const { data: sessionData } = await supabase.auth.getSession();
-    const token = sessionData?.session?.access_token;
+    // 1. Safely get a valid Supabase auth token (never fail or hang if session storage is quirky)
+    let token: string | undefined = undefined;
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const session = sessionData?.session;
+      if (session?.access_token) {
+        const expiresAtMs = (session.expires_at ?? 0) * 1000;
+        if (expiresAtMs && expiresAtMs < Date.now() + 30_000) {
+          const { data: refreshed } = await supabase.auth.refreshSession().catch(() => ({ data: { session: null } }));
+          token = refreshed?.session?.access_token || undefined;
+        } else {
+          token = session.access_token;
+        }
+      }
+    } catch {
+      token = undefined;
+    }
 
-    // 2. Call server-side /api/ai-teacher endpoint
-    const response = await fetch('/api/ai-teacher', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(token ? { 'Authorization': `Bearer ${token}` } : {})
-      },
-      body: JSON.stringify({
-        requestId,
-        system,
-        topic: p.topic,
-        language: p.language,
-        userName: p.userName,
-        skillId: p.skillId,
-        currentStepId: p.currentStepId,
-        quickAction: p.quickAction,
-        message: currentQuestion,
-        conversationHistory: usablePrior.map((m) => ({
-          role: m.role === 'user' ? 'user' : 'model',
-          text: messageText(m)
-        })),
-        stream: false
-      }),
-      signal: p.signal
+    const payload = JSON.stringify({
+      requestId,
+      system,
+      topic: p.topic,
+      language: p.language,
+      userName: p.userName,
+      skillId: p.skillId,
+      currentStepId: p.currentStepId,
+      quickAction: p.quickAction,
+      message: currentQuestion,
+      conversationHistory: usablePrior.map((m) => ({
+        role: m.role === 'user' ? 'user' : 'model',
+        text: messageText(m)
+      })),
+      stream: false
     });
+
+    const callTeacherApi = () =>
+      fetch('/api/ai-teacher', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+        },
+        body: payload,
+        signal: p.signal
+      });
+
+    // 2. Call server-side /api/ai-teacher endpoint (with 1 automatic retry on transient 5xx spikes)
+    let response = await callTeacherApi();
+    if (!response.ok && [500, 502, 503, 504].includes(response.status) && !p.signal?.aborted) {
+      await new Promise((r) => setTimeout(r, 650));
+      if (!p.signal?.aborted) {
+        response = await callTeacherApi();
+      }
+    }
 
     if (response.ok) {
       const data = await response.json();
@@ -150,7 +175,13 @@ export async function streamAnswer(p: StreamParams): Promise<void> {
       }
     }
 
-    const errJson = await response.json().catch(() => null);
+    const rawErrText = await response.text().catch(() => '');
+    let errJson: any = null;
+    try {
+      errJson = rawErrText ? JSON.parse(rawErrText) : null;
+    } catch {
+      errJson = null;
+    }
     const errorMsg = errJson?.error || `AI Teacher service responded with status ${response.status}`;
     p.onToken(`⚠️ **Service Notice:** ${errorMsg}. Please try asking your question again in a moment.`);
   } catch (err: any) {

@@ -1,7 +1,8 @@
-import express, { Request, Response } from 'express';
+import express, { Request, Response, NextFunction } from 'express';
 import { createServer as createViteServer } from 'vite';
 import { GoogleGenAI, Type, ThinkingLevel } from '@google/genai';
-import { supabase } from './src/lib/supabase';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import crypto from 'node:crypto';
 import dotenv from 'dotenv';
 import path from 'path';
 
@@ -10,13 +11,106 @@ dotenv.config();
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 
-// CORS and Preflight handler
+function sanitizeSupabaseUrl(rawUrl?: string): string {
+  if (!rawUrl) return 'https://widsraiveayakfturkdh.supabase.co';
+  let clean = rawUrl.trim().replace(/^["']|["']$/g, '').trim();
+  if (!clean.startsWith('http://') && !clean.startsWith('https://')) {
+    clean = `https://${clean}`;
+  }
+  clean = clean.replace(/\/+$/, '').replace(/\/(auth|rest)\/v\d+.*$/i, '').replace(/\/+$/, '');
+  return clean || 'https://widsraiveayakfturkdh.supabase.co';
+}
+
+function sanitizeSupabaseKey(rawKey?: string): string {
+  if (!rawKey) return 'sb_publishable_juieP4oEwxQ-yU7lfpKXng_muEi53GK';
+  return rawKey.trim().replace(/^["']|["']$/g, '').trim();
+}
+
+const SUPABASE_URL = sanitizeSupabaseUrl(
+  process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL
+);
+const SUPABASE_ANON_KEY = sanitizeSupabaseKey(
+  process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+);
+
+function getServerSupabase(userToken?: string): SupabaseClient {
+  return createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+    },
+    ...(userToken
+      ? {
+          global: {
+            headers: {
+              Authorization: `Bearer ${userToken}`,
+            },
+          },
+        }
+      : {}),
+  });
+}
+
+const supabase = getServerSupabase();
+
+function safeParseJson(rawText: string): any {
+  const cleaned = rawText
+    .trim()
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+  return JSON.parse(cleaned);
+}
+
+function isTransientGeminiError(err: any): boolean {
+  const status = Number(err?.status ?? err?.code ?? 0);
+  const msg = String(err?.message || err || '').toLowerCase();
+  return (
+    status === 429 ||
+    status === 500 ||
+    status === 502 ||
+    status === 503 ||
+    status === 504 ||
+    msg.includes('resource_exhausted') ||
+    msg.includes('unavailable') ||
+    msg.includes('deadline_exceeded') ||
+    msg.includes('429') ||
+    msg.includes('503') ||
+    msg.includes('500') ||
+    msg.includes('timeout') ||
+    msg.includes('econnreset')
+  );
+}
+
+function isAllowedCorsOrigin(origin: string, req: Request): boolean {
+  try {
+    const parsed = new URL(origin);
+    const hostHeader = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim();
+    if (hostHeader && parsed.host === hostHeader) return true;
+    const hostname = parsed.hostname.toLowerCase();
+    return (
+      hostname === 'localhost' ||
+      hostname === '127.0.0.1' ||
+      hostname.endsWith('.run.app') ||
+      hostname.endsWith('.vercel.app')
+    );
+  } catch {
+    return false;
+  }
+}
+
+// CORS and Preflight handler (origin-checked, no wildcard with credentials/auth)
 app.use((req, res, next) => {
-  res.header('Access-Control-Allow-Origin', '*');
+  const origin = typeof req.headers.origin === 'string' ? req.headers.origin : '';
+  if (origin && isAllowedCorsOrigin(origin, req)) {
+    res.header('Access-Control-Allow-Origin', origin);
+    res.header('Vary', 'Origin');
+  }
   res.header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS, PUT, PATCH, DELETE');
   res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization');
   if (req.method === 'OPTIONS') {
-    res.sendStatus(200);
+    res.sendStatus(204);
     return;
   }
   next();
@@ -229,16 +323,16 @@ app.post('/api/analyze-skill-gap', async (req: Request, res: Response): Promise<
 
     const resources = rawResources || [];
 
-    // 7. Fetch the authenticated user's progress on this skill
-    const { data: userProgress } = await supabase
+    // 7 & 8. Fetch user progress & student profile with user-scoped JWT client (graceful fallback)
+    const userSupabase = getServerSupabase(token);
+    const { data: userProgress } = await userSupabase
       .from('user_progress')
       .select('*')
       .eq('user_id', authenticatedUserId)
       .eq('skill_id', skillId)
       .maybeSingle();
 
-    // 8. Fetch student profile context
-    const { data: profile } = await supabase
+    const { data: profile } = await userSupabase
       .from('profiles')
       .select('full_name, department, batch_number, points, current_streak')
       .eq('id', authenticatedUserId)
@@ -350,25 +444,13 @@ STRICT GROUNDING & INTEGRITY RULES:
 7. Return strictly valid JSON adhering to the specified schema.`;
 
     let rawResult: any = null;
-    const candidateModels = ['gemini-3.8-flash', 'gemini-3.1-flash-lite', 'gemini-3.5-flash-lite'];
+    const candidateModels = ['gemini-4-hydrogen', 'gemini-3.1-flash-lite'];
 
     for (const modelName of candidateModels) {
-      try {
-        const response = await ai.models.generateContent({
-          model: modelName,
-          contents: [
-            {
-              role: 'user',
-              parts: [
-                {
-                  text: `Perform a skill gap analysis for student ${aiContext.student_progress.name} on the "${skill.name}" track.\n\nContext Data:\n${JSON.stringify(aiContext, null, 2)}`
-                }
-              ]
-            }
-          ],
-          config: {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const config: any = {
             systemInstruction,
-            temperature: 0.2,
             responseMimeType: 'application/json',
             responseSchema: {
               type: Type.OBJECT,
@@ -410,16 +492,43 @@ STRICT GROUNDING & INTEGRITY RULES:
                 'skill_gaps'
               ]
             }
-          }
-        });
+          };
 
-        if (response.text) {
-          rawResult = JSON.parse(response.text);
+          if (modelName === 'gemini-4-hydrogen') {
+            config.thinkingConfig = { thinkingLevel: ThinkingLevel.LOW };
+          } else {
+            config.temperature = 0.2;
+          }
+
+          const response = await ai.models.generateContent({
+            model: modelName,
+            contents: [
+              {
+                role: 'user',
+                parts: [
+                  {
+                    text: `Perform a skill gap analysis for student ${aiContext.student_progress.name} on the "${skill.name}" track.\n\nContext Data:\n${JSON.stringify(aiContext, null, 2)}`
+                  }
+                ]
+              }
+            ],
+            config
+          });
+
+          if (response.text) {
+            rawResult = safeParseJson(response.text);
+            break;
+          }
+        } catch (geminiErr: any) {
+          console.warn(`[Gemini model ${modelName} attempt ${attempt + 1} notice]:`, geminiErr?.message || geminiErr);
+          if (attempt === 0 && isTransientGeminiError(geminiErr)) {
+            await new Promise((r) => setTimeout(r, 450 + Math.random() * 250));
+            continue;
+          }
           break;
         }
-      } catch (geminiErr: any) {
-        console.warn(`[Gemini model ${modelName} notice]:`, geminiErr?.message || geminiErr);
       }
+      if (rawResult) break;
     }
 
     // If Gemini model was unavailable (e.g. temporary demand spike), gracefully use deterministic verified analyzer
@@ -619,14 +728,16 @@ app.post('/api/ai-teacher', async (req: Request, res: Response): Promise<void> =
   try {
     // 1. Resolve user identity from Authorization header (Optional/Graceful)
     let authenticatedUserId: string | null = null;
+    let userToken: string | undefined = undefined;
     const authHeader = req.headers.authorization;
     if (authHeader && authHeader.startsWith('Bearer ')) {
-      const token = authHeader.split(' ')[1];
+      const token = authHeader.split(' ')[1]?.trim();
       if (token && token !== 'undefined' && token !== 'null') {
         try {
           const { data: authData, error: authError } = await supabase.auth.getUser(token);
           if (!authError && authData?.user?.id) {
             authenticatedUserId = authData.user.id;
+            userToken = token;
           }
         } catch (authErr) {
           console.warn('[AI Teacher Auth notice]:', authErr);
@@ -634,8 +745,9 @@ app.post('/api/ai-teacher', async (req: Request, res: Response): Promise<void> =
       }
     }
 
-    // 2. Validate request parameters
-    const { skillId: rawSkillId, currentStepId, message, conversationHistory, quickAction, topic, language, userName: reqUserName } = req.body;
+    // 2. Validate request parameters safely
+    const body = req.body && typeof req.body === 'object' ? req.body : {};
+    const { skillId: rawSkillId, currentStepId, message, conversationHistory, quickAction, topic, language, userName: reqUserName } = body;
 
     if (!message || typeof message !== 'string' || message.trim().length === 0) {
       res.status(400).json({
@@ -646,45 +758,50 @@ app.post('/api/ai-teacher', async (req: Request, res: Response): Promise<void> =
     }
 
     const trimmedMessage = message.trim().slice(0, 2500);
+    const dbClient = getServerSupabase(userToken);
 
     // 3. Graceful Skill & Curriculum Lookup (Supporting Context, NEVER Blocking)
     let skillId = rawSkillId;
     let skill: any = null;
     let resolvedSkillId: string | null = null;
 
-    if (rawSkillId && rawSkillId !== 'All topics' && rawSkillId !== 'general') {
-      // 3a. Try exact ID match
-      const { data: exactSkill } = await supabase
-        .from('skills')
-        .select('id, name, description, difficulty, avg_days')
-        .eq('id', rawSkillId)
-        .maybeSingle();
-
-      if (exactSkill) {
-        skill = exactSkill;
-        resolvedSkillId = exactSkill.id;
-      } else {
-        // 3b. Try matching by name or slug (e.g. "skill-html" -> "html", "skill-python" -> "python")
-        const cleanName = String(rawSkillId)
-          .replace(/^skill[-_]?/i, '')
-          .replace(/[-_]/g, ' ')
-          .trim()
-          .toLowerCase();
-
-        const { data: allSkills } = await supabase
+    if (rawSkillId && typeof rawSkillId === 'string' && rawSkillId !== 'All topics' && rawSkillId !== 'general') {
+      try {
+        // 3a. Try exact ID match
+        const { data: exactSkill } = await dbClient
           .from('skills')
-          .select('id, name, description, difficulty, avg_days');
+          .select('id, name, description, difficulty, avg_days')
+          .eq('id', rawSkillId)
+          .maybeSingle();
 
-        if (allSkills && allSkills.length > 0) {
-          const matched = allSkills.find(s => {
-            const sName = s.name.toLowerCase();
-            return sName === cleanName || sName.includes(cleanName) || cleanName.includes(sName);
-          });
-          if (matched) {
-            skill = matched;
-            resolvedSkillId = matched.id;
+        if (exactSkill) {
+          skill = exactSkill;
+          resolvedSkillId = exactSkill.id;
+        } else {
+          // 3b. Try matching by name or slug (e.g. "skill-html" -> "html", "skill-python" -> "python")
+          const cleanName = String(rawSkillId)
+            .replace(/^skill[-_]?/i, '')
+            .replace(/[-_]/g, ' ')
+            .trim()
+            .toLowerCase();
+
+          const { data: allSkills } = await dbClient
+            .from('skills')
+            .select('id, name, description, difficulty, avg_days');
+
+          if (allSkills && allSkills.length > 0 && cleanName) {
+            const matched = allSkills.find(s => {
+              const sName = String(s.name || '').toLowerCase();
+              return sName === cleanName || sName.includes(cleanName) || cleanName.includes(sName);
+            });
+            if (matched) {
+              skill = matched;
+              resolvedSkillId = matched.id;
+            }
           }
         }
+      } catch (skillErr) {
+        console.warn('[Supabase skills notice]:', skillErr);
       }
     }
 
@@ -694,71 +811,87 @@ app.post('/api/ai-teacher', async (req: Request, res: Response): Promise<void> =
     // 4. Fetch Roadmap Steps for this Skill (if available)
     let steps: any[] = [];
     if (resolvedSkillId) {
-      const { data: rawSteps, error: stepsError } = await supabase
-        .from('roadmap_steps')
-        .select('*')
-        .eq('skill_id', resolvedSkillId)
-        .order('step_order', { ascending: true });
+      try {
+        const { data: rawSteps, error: stepsError } = await dbClient
+          .from('roadmap_steps')
+          .select('*')
+          .eq('skill_id', resolvedSkillId)
+          .order('step_order', { ascending: true });
 
-      if (stepsError) {
-        console.warn('[Supabase roadmap_steps notice]:', stepsError.message);
-      }
-
-      steps = (rawSteps || []).map((row: any) => {
-        let detailsObj: any = null;
-        if (row.details) {
-          try {
-            detailsObj = typeof row.details === 'string' ? JSON.parse(row.details) : row.details;
-          } catch (e) {
-            if (typeof row.details === 'string' && (row.details.includes('drive.google.com') || row.details.startsWith('http'))) {
-              detailsObj = { drive_link: row.details };
-            }
-          }
+        if (stepsError) {
+          console.warn('[Supabase roadmap_steps notice]:', stepsError.message);
         }
 
-        return {
-          id: row.id,
-          skill_id: row.skill_id,
-          title: row.title,
-          description: row.description || '',
-          step_order: Number(row.step_order) || 1,
-          resource_link: row.resource_link || detailsObj?.resource_link || undefined,
-          drive_link: row.drive_link || detailsObj?.drive_link || undefined
-        };
-      });
+        steps = (rawSteps || []).map((row: any) => {
+          let detailsObj: any = null;
+          if (row.details) {
+            try {
+              detailsObj = typeof row.details === 'string' ? JSON.parse(row.details) : row.details;
+            } catch {
+              if (typeof row.details === 'string' && (row.details.includes('drive.google.com') || row.details.startsWith('http'))) {
+                detailsObj = { drive_link: row.details };
+              }
+            }
+          }
+
+          return {
+            id: row.id,
+            skill_id: row.skill_id,
+            title: row.title,
+            description: row.description || '',
+            step_order: Number(row.step_order) || 1,
+            resource_link: row.resource_link || detailsObj?.resource_link || undefined,
+            drive_link: row.drive_link || detailsObj?.drive_link || undefined
+          };
+        });
+      } catch (stepsErr) {
+        console.warn('[Supabase roadmap_steps exception]:', stepsErr);
+      }
     }
 
     // 5. Fetch verified resources for this skill if available
     let resources: any[] = [];
     if (resolvedSkillId) {
-      const { data: rawResources } = await supabase
-        .from('skill_resources')
-        .select('id, title, type, format, url, description')
-        .eq('skill_id', resolvedSkillId);
-      resources = rawResources || [];
+      try {
+        const { data: rawResources } = await dbClient
+          .from('skill_resources')
+          .select('id, title, type, format, url')
+          .eq('skill_id', resolvedSkillId);
+        resources = rawResources || [];
+      } catch (resErr) {
+        console.warn('[Supabase skill_resources notice]:', resErr);
+      }
     }
 
     // 6. Fetch the authenticated user's progress on this skill (if logged in)
     let userProgress: any = null;
     if (resolvedSkillId && authenticatedUserId) {
-      const { data: up } = await supabase
-        .from('user_progress')
-        .select('*')
-        .eq('user_id', authenticatedUserId)
-        .eq('skill_id', resolvedSkillId)
-        .maybeSingle();
-      userProgress = up;
+      try {
+        const { data: up } = await dbClient
+          .from('user_progress')
+          .select('*')
+          .eq('user_id', authenticatedUserId)
+          .eq('skill_id', resolvedSkillId)
+          .maybeSingle();
+        userProgress = up;
+      } catch (upErr) {
+        console.warn('[Supabase user_progress notice]:', upErr);
+      }
     }
 
     // 7. Fetch student profile context (name & department)
     let profile: any = null;
     if (authenticatedUserId) {
-      const { data: p } = await supabase
-        .from('profiles')
-        .select('full_name, department')
-        .eq('id', authenticatedUserId)
-        .maybeSingle();
-      profile = p;
+      try {
+        const { data: p } = await dbClient
+          .from('profiles')
+          .select('full_name, department')
+          .eq('id', authenticatedUserId)
+          .maybeSingle();
+        profile = p;
+      } catch (profErr) {
+        console.warn('[Supabase profiles notice]:', profErr);
+      }
     }
 
     const studentFullName = profile?.full_name || (typeof reqUserName === 'string' && reqUserName.trim()) || 'Student';
@@ -1094,71 +1227,77 @@ In the JSON response:
     });
 
     let rawResult: any = null;
-    const candidateModels =
-      quickAction === 'deep_think'
-        ? ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite']
-        : ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash'];
+    const candidateModels = ['gemini-4-hydrogen', 'gemini-3.1-flash-lite'];
 
     for (const modelName of candidateModels) {
-      try {
-        const config: any = {
-          systemInstruction,
-          temperature: 0.2,
-          responseMimeType: 'application/json',
-          responseSchema: {
-            type: Type.OBJECT,
-            properties: {
-              answer: { type: Type.STRING },
-              teaching_mode: { type: Type.STRING },
-              current_topic: { type: Type.STRING },
-              related_step_title: { type: Type.STRING, nullable: true },
-              practice_question: { type: Type.STRING, nullable: true },
-              hint: { type: Type.STRING, nullable: true },
-              code_snippet: { type: Type.STRING, nullable: true },
-              code_language: { type: Type.STRING, nullable: true },
-              visual: {
-                type: Type.OBJECT,
-                nullable: true,
-                properties: {
-                  type: { type: Type.STRING },
-                  title: { type: Type.STRING, nullable: true },
-                  content: { type: Type.STRING, nullable: true }
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const config: any = {
+            systemInstruction,
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: Type.OBJECT,
+              properties: {
+                answer: { type: Type.STRING },
+                teaching_mode: { type: Type.STRING },
+                current_topic: { type: Type.STRING },
+                related_step_title: { type: Type.STRING, nullable: true },
+                practice_question: { type: Type.STRING, nullable: true },
+                hint: { type: Type.STRING, nullable: true },
+                code_snippet: { type: Type.STRING, nullable: true },
+                code_language: { type: Type.STRING, nullable: true },
+                visual: {
+                  type: Type.OBJECT,
+                  nullable: true,
+                  properties: {
+                    type: { type: Type.STRING },
+                    title: { type: Type.STRING, nullable: true },
+                    content: { type: Type.STRING, nullable: true }
+                  }
+                },
+                suggested_followups: {
+                  type: Type.ARRAY,
+                  items: { type: Type.STRING }
                 }
               },
-              suggested_followups: {
-                type: Type.ARRAY,
-                items: { type: Type.STRING }
-              }
-            },
-            required: ['answer', 'teaching_mode', 'current_topic']
-          }
-        };
-
-        if (modelName === 'gemini-3.8-flash') {
-          config.thinkingConfig = {
-            thinkingLevel: quickAction === 'deep_think' ? ThinkingLevel.HIGH : ThinkingLevel.MEDIUM
+              required: ['answer', 'teaching_mode', 'current_topic']
+            }
           };
-        }
 
-        const response = await ai.models.generateContent({
-          model: modelName,
-          contents,
-          config
-        });
+          if (modelName === 'gemini-4-hydrogen') {
+            config.thinkingConfig = {
+              thinkingLevel: quickAction === 'deep_think' ? ThinkingLevel.HIGH : ThinkingLevel.MEDIUM
+            };
+          } else {
+            config.temperature = 0.2;
+          }
 
-        if (response.text) {
-          rawResult = JSON.parse(response.text);
-          console.log(`[Gemini AI Teacher] Successfully generated response with model: ${modelName}`);
+          const response = await ai.models.generateContent({
+            model: modelName,
+            contents,
+            config
+          });
+
+          if (response.text) {
+            rawResult = safeParseJson(response.text);
+            console.log(`[Gemini AI Teacher] Successfully generated response with model: ${modelName}`);
+            break;
+          }
+        } catch (geminiErr: any) {
+          const isQuota = geminiErr?.status === 'RESOURCE_EXHAUSTED' || geminiErr?.message?.includes('429');
+          if (isQuota) {
+            console.warn(`[Gemini AI Teacher] Model ${modelName} quota limit reached (attempt ${attempt + 1}).`);
+          } else {
+            console.warn(`[Gemini AI Teacher] Model ${modelName} error (attempt ${attempt + 1}):`, geminiErr?.message || geminiErr);
+          }
+          if (attempt === 0 && isTransientGeminiError(geminiErr)) {
+            await new Promise((r) => setTimeout(r, 450 + Math.random() * 250));
+            continue;
+          }
           break;
         }
-      } catch (geminiErr: any) {
-        const isQuota = geminiErr?.status === 'RESOURCE_EXHAUSTED' || geminiErr?.message?.includes('429');
-        if (isQuota) {
-          console.warn(`[Gemini AI Teacher] Model ${modelName} quota limit reached. Trying next model...`);
-        } else {
-          console.warn(`[Gemini AI Teacher] Model ${modelName} error:`, geminiErr?.message || geminiErr);
-        }
       }
+      if (rawResult) break;
     }
 
     if (rawResult) {
@@ -1236,6 +1375,17 @@ In the JSON response:
       code: 'SERVER_ERROR'
     });
   }
+});
+
+// Ensure /api/* middleware errors (e.g. malformed JSON body) always return JSON, never HTML 500
+app.use('/api', (err: any, req: Request, res: Response, _next: NextFunction) => {
+  console.error('[API Middleware Error]:', err?.message || err);
+  const status = typeof err?.status === 'number' && err.status >= 400 && err.status < 600 ? err.status : 500;
+  res.status(status).json({
+    success: false,
+    error: err?.message || 'Unexpected server error while processing API request.',
+    code: status === 400 ? 'BAD_REQUEST' : 'SERVER_ERROR'
+  });
 });
 
 // Setup Vite development server middleware or production static files
