@@ -109,26 +109,28 @@ export function AiTeacher({
   );
   const openArtifact = artifacts.find((a) => a.id === openArtifactId) ?? null;
 
+  const keyStateRef = useRef({ activePanel, openArtifact, newChat: () => {} });
+
   // Esc closes explainer or utility panels; Cmd/Ctrl + N starts a new chat
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (activePanel !== 'none') {
+        if (keyStateRef.current.activePanel !== 'none') {
           setActivePanel('none');
           return;
         }
-        if (openArtifact) {
+        if (keyStateRef.current.openArtifact) {
           setOpenArtifactId(null);
         }
       }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'n') {
         e.preventDefault();
-        newChat();
+        keyStateRef.current.newChat();
       }
     };
     window.addEventListener('keydown', h);
     return () => window.removeEventListener('keydown', h);
-  });
+  }, []);
 
   const newChat = () => {
     abortRef.current?.abort();
@@ -141,6 +143,8 @@ export function AiTeacher({
     setSidebarOpen(false);
     setFocusTick((t) => t + 1);
   };
+
+  keyStateRef.current = { activePanel, openArtifact, newChat };
 
   const selectChat = (id: string) => {
     const chat = store.chats.find((c) => c.id === id);

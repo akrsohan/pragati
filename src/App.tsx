@@ -287,6 +287,12 @@ export default function App() {
     }
   });
 
+  // Live refs so long-lived auth listeners never read stale closures across tab switches / token refreshes
+  const pathnameRef = useRef<string>(location.pathname);
+  pathnameRef.current = location.pathname;
+  const currentUserIdRef = useRef<string | null>(currentUser?.id ?? null);
+  currentUserIdRef.current = currentUser?.id ?? null;
+
   // Memoized Completed Progress & Skill IDs for the Current Logged-in User
   const currentUserCompletedProgress = useMemo(() => {
     if (!currentUser?.id) return [];
@@ -808,8 +814,13 @@ export default function App() {
 
           if (isMounted) {
             setCurrentUser(profile);
+            currentUserIdRef.current = profile.id;
+            try {
+              localStorage.setItem('pragatii_current_user', JSON.stringify(profile));
+            } catch (e) {}
             await refreshAppData(uid);
 
+            const livePath = window.location.pathname || pathnameRef.current;
             const stored = sessionStorage.getItem('pragatii_intended_action');
             if (stored) {
               try {
@@ -826,14 +837,19 @@ export default function App() {
               } catch (e) {}
             }
 
-            if (location.pathname === '/login' || location.pathname === '/signup' || location.pathname === '/') {
+            if (livePath === '/login' || livePath === '/signup' || livePath === '/') {
               navigate('/discover', { replace: true });
             }
           }
         } else {
           if (isMounted) {
             setCurrentUser(null);
-            if (location.pathname === '/') {
+            currentUserIdRef.current = null;
+            try {
+              localStorage.removeItem('pragatii_current_user');
+            } catch (e) {}
+            const livePath = window.location.pathname || pathnameRef.current;
+            if (livePath === '/') {
               navigate('/discover', { replace: true });
             }
             await refreshAppData();
@@ -842,8 +858,8 @@ export default function App() {
       } catch (err) {
         console.error('[Supabase Auth Init] Exception:', err);
         if (isMounted) {
-          setCurrentUser(null);
-          if (location.pathname === '/') {
+          const livePath = window.location.pathname || pathnameRef.current;
+          if (livePath === '/') {
             navigate('/discover', { replace: true });
           }
         }
@@ -864,9 +880,28 @@ export default function App() {
         return;
       }
 
+      // Token refresh & initial session recovery happen silently in background / on tab focus:
+      // never disrupt active page state or redirect the user.
+      if (event === 'TOKEN_REFRESHED' || event === 'INITIAL_SESSION') {
+        return;
+      }
+
       if (event === 'SIGNED_IN' && session?.user) {
         const uid = session.user.id;
         const uemail = session.user.email;
+        const alreadySignedInSameUser = currentUserIdRef.current === uid;
+
+        // Supabase v2 can emit SIGNED_IN when a background tab regains focus or recovers session.
+        // If this same user is already active in the UI, keep their current page & work untouched!
+        if (alreadySignedInSameUser) {
+          const livePath = window.location.pathname || pathnameRef.current;
+          if (livePath === '/login' || livePath === '/signup' || livePath === '/') {
+            navigate('/discover', { replace: true });
+          }
+          setIsAuthLoading(false);
+          return;
+        }
+
         let profile = await getProfile(uid);
         if (!profile) {
           profile = await ensureProfile({
@@ -883,11 +918,13 @@ export default function App() {
         }
         if (isMounted) {
           setCurrentUser(profile);
+          currentUserIdRef.current = profile.id;
           try {
             localStorage.setItem('pragatii_current_user', JSON.stringify(profile));
           } catch (e) {}
           await refreshAppData(uid);
 
+          const livePath = window.location.pathname || pathnameRef.current;
           const stored = sessionStorage.getItem('pragatii_intended_action');
           if (stored) {
             try {
@@ -898,7 +935,7 @@ export default function App() {
                   setIsAuthLoading(false);
                   return;
                 } else {
-                  navigate('/profile-setup');
+                  navigate('/profile-setup', { replace: true });
                   setIsAuthLoading(false);
                   return;
                 }
@@ -906,23 +943,33 @@ export default function App() {
             } catch (e) {}
           }
 
-          if (location.pathname === '/login' || location.pathname === '/signup' || location.pathname === '/') {
-            navigate('/discover');
+          if (livePath === '/login' || livePath === '/signup' || livePath === '/') {
+            navigate('/discover', { replace: true });
           }
           setIsAuthLoading(false);
         }
       } else if (event === 'SIGNED_OUT') {
         if (isMounted) {
           setCurrentUser(null);
+          currentUserIdRef.current = null;
           try {
             localStorage.removeItem('pragatii_current_user');
           } catch (e) {}
           setActiveProgress(null);
           setUserBadgeIds([]);
-          navigate('/discover');
           try {
             localStorage.removeItem('pragatii_active_page');
           } catch (e) {}
+          // Only redirect away from strictly authenticated routes; keep guest-accessible pages like /ai-teacher open
+          const livePath = window.location.pathname || pathnameRef.current;
+          if (
+            livePath.startsWith('/dashboard') ||
+            livePath === '/profile' ||
+            livePath === '/profile-setup' ||
+            livePath.startsWith('/admin')
+          ) {
+            navigate('/discover', { replace: true });
+          }
           setIsAuthLoading(false);
         }
       }
@@ -1011,8 +1058,14 @@ export default function App() {
       }
     });
 
-    // 3. Periodic & visibility-based background re-sync
+    // 3. Periodic & visibility-based background re-sync (throttled to avoid redundant work on tab switch)
+    let lastSyncAt = 0;
     const syncCurriculum = () => {
+      if (document.visibilityState === 'hidden') return;
+      const now = Date.now();
+      if (now - lastSyncAt < 20000) return;
+      lastSyncAt = now;
+
       fetchAllRoadmapSteps().then(liveSteps => {
         if (liveSteps) setRoadmapSteps(liveSteps);
       });

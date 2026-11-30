@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Chat, ChatMessage, TopicFilter } from '../types';
 import { uid } from '../lib/utils';
 
@@ -17,9 +17,48 @@ function load(key: string): Chat[] {
   }
 }
 
+function loadActiveId(key: string): string | null {
+  try {
+    return sessionStorage.getItem(`${key}:activeId`) || null;
+  } catch {
+    return null;
+  }
+}
+
 export function useChats(storageKey: string) {
   const [chats, setChats] = useState<Chat[]>(() => load(storageKey));
-  const [activeId, setActiveId] = useState<string | null>(null);
+  const [activeId, setActiveIdState] = useState<string | null>(() => loadActiveId(storageKey));
+  const chatsRef = useRef<Chat[]>(chats);
+  chatsRef.current = chats;
+  const storageKeyRef = useRef<string>(storageKey);
+
+  const setActiveId = useCallback(
+    (updater: string | null | ((prev: string | null) => string | null)) => {
+      setActiveIdState((prev) => {
+        const next = typeof updater === 'function' ? updater(prev) : updater;
+        try {
+          if (next) {
+            sessionStorage.setItem(`${storageKeyRef.current}:activeId`, next);
+          } else {
+            sessionStorage.removeItem(`${storageKeyRef.current}:activeId`);
+          }
+        } catch {
+          /* ignore storage errors */
+        }
+        return next;
+      });
+    },
+    [],
+  );
+
+  // Sync if storageKey changes (e.g., auth hydration transitions guest -> user)
+  useEffect(() => {
+    if (storageKeyRef.current !== storageKey) {
+      storageKeyRef.current = storageKey;
+      setChats(load(storageKey));
+      setActiveIdState(loadActiveId(storageKey));
+    }
+  }, [storageKey]);
 
   // persist (debounced so streaming tokens don't hammer localStorage)
   useEffect(() => {
@@ -33,15 +72,38 @@ export function useChats(storageKey: string) {
     return () => clearTimeout(t);
   }, [chats, storageKey]);
 
+  // Flush latest chats immediately when switching tabs / minimizing / closing
+  useEffect(() => {
+    const flush = () => {
+      try {
+        localStorage.setItem(storageKeyRef.current, JSON.stringify(chatsRef.current.slice(0, 100)));
+      } catch {
+        /* ignore */
+      }
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') flush();
+    };
+    window.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('pagehide', flush);
+    return () => {
+      window.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('pagehide', flush);
+    };
+  }, []);
+
   const activeChat = useMemo(() => chats.find((c) => c.id === activeId) ?? null, [chats, activeId]);
 
-  const createChat = useCallback((topic: TopicFilter, title: string): string => {
-    const id = uid();
-    const now = Date.now();
-    setChats((prev) => [{ id, title, topic, createdAt: now, updatedAt: now, messages: [] }, ...prev]);
-    setActiveId(id);
-    return id;
-  }, []);
+  const createChat = useCallback(
+    (topic: TopicFilter, title: string): string => {
+      const id = uid();
+      const now = Date.now();
+      setChats((prev) => [{ id, title, topic, createdAt: now, updatedAt: now, messages: [] }, ...prev]);
+      setActiveId(id);
+      return id;
+    },
+    [setActiveId],
+  );
 
   const renameChat = useCallback((id: string, newTitle: string) => {
     const clean = newTitle.trim();

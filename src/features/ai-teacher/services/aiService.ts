@@ -186,6 +186,9 @@ export async function streamAnswer(p: StreamParams): Promise<void> {
                 p.onToken(evt.token);
               } else if (evt.error) {
                 p.onToken(`⚠️ **Service Notice:** ${evt.error}`);
+              } else if (evt.done) {
+                await reader.cancel().catch(() => {});
+                return;
               }
             } catch {
               // ignore partial/non-JSON SSE lines
