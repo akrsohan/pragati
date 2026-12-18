@@ -94,13 +94,9 @@ Pragati includes an AI-assisted learning feature called **AI Teacher**.
 
 It is designed to help students understand technical topics, ask questions, and receive learning assistance through an AI-powered interface.
 
-### 5. AI Skill Gap Analysis
+### 5. AI Skill Gap Analysis (Unavailable)
 
-The platform includes an AI-assisted Skill Gap Analysis feature.
-
-It aims to help students understand potential gaps between their current skills and their learning goals, providing additional insight into areas they may need to improve.
-
-AI-generated suggestions should be treated as guidance rather than guaranteed assessments.
+An AI Skill Gap Analysis module exists in the project, but it is currently not working reliably and is not presented as an available feature in the live platform. It is excluded from the current learning experience and this submission's core feature claims.
 
 ### 6. Challenges & Achievements
 
@@ -131,9 +127,8 @@ AI is used in Pragati to support students during their learning journey.
 The platform includes:
 
 - **AI Teacher:** AI-assisted explanations and learning support.
-- **AI Skill Gap Analysis:** AI-assisted analysis of potential skill gaps.
 
-The project uses the Google GenAI SDK and Gemini API integration.
+The project uses the Google GenAI SDK and Gemini API integration. The AI Skill Gap Analysis module is currently unavailable and is excluded from the working feature set.
 
 AI-generated responses and analysis may not always be fully accurate. Students should use them as supplementary learning assistance and verify important information when necessary.
 
@@ -150,7 +145,6 @@ Pragati is designed to make technical skill development more structured and mana
 | Difficult to measure progress | Progress tracking makes learning progress visible |
 | Lose motivation | Challenges and achievements encourage consistency |
 | Want additional learning support | AI Teacher provides AI-assisted guidance |
-| Unsure about skill gaps | AI Skill Gap Analysis offers additional insights |
 | Need motivation through competition | Leaderboard encourages healthy competition |
 
 ---
@@ -289,55 +283,38 @@ The structure above provides a high-level overview. Individual modules may conta
 
 ---
 
-# 🏆 STEM2Connect AI Hackathon 2026
+# 🏆 AccessED Hacks
 
-## Hackathon Information
+## Project Focus
 
-**Event:** STEM2Connect AI Hackathon 2026  
-**Primary Track:** Education  
-**Project:** Pragati — CSE Skill Development & Progress Tracking Platform
+**Project:** Pragati — Learn Technical Skills in Your Language  
+**Category:** Understand  
+**Submission format:** Individual project
 
-### Problem Statement
+Pragati is presented for the Understand category because its AI Teacher is designed to help beginner CSE students ask questions and explore technical concepts with Bangla and English learning support. Structured roadmaps help learners identify what to study next, while progress tracking helps them monitor completed learning steps.
 
-CSE students often struggle to identify the right technical skills to learn, follow structured learning paths, measure their progress, and stay motivated throughout their learning journey.
+## Learning Barrier
 
-Pragati addresses these challenges by bringing skill exploration, structured roadmaps, progress tracking, gamification, and AI-assisted learning support into one platform.
+Beginner CSE students may find English-heavy technical explanations difficult to follow. They may also struggle to identify a clear starting point and navigate scattered learning resources.
 
-### Proposed Approach
+Pragati brings AI-assisted learning support together with structured skill roadmaps and progress tracking to make the learning journey more guided.
 
-Pragati aims to make technical skill development more organized and accessible through a unified learning environment.
+## Existing Work and Contribution Disclosure
 
-Students can explore available skills, follow learning roadmaps, track completed steps, participate in challenges, and use AI-assisted learning features.
+**Pragati is an existing project developed before this AccessED Hacks submission.** Its core platform, AI Teacher, skill exploration, learning roadmaps, progress tracking, challenges, and related functionality are pre-existing work.
 
-## Existing Project Disclosure
+This README documents the existing project and its relevance to the learning-access challenge. It does not claim that these pre-existing features were newly developed during AccessED Hacks. Any event-period changes or contributions must be separately identified in the Devpost submission, with their actual dates and scope.
 
-**Pragati is an existing project that was developed before STEM2Connect AI Hackathon 2026.**
+## AI Usage Disclosure
 
-The project is being submitted in its existing state. No new features or major development changes have been added specifically for this hackathon submission.
+Pragati uses the Google GenAI SDK and Gemini API for its AI-assisted Teacher experience. AI-generated explanations may contain errors and should be treated as supplementary learning support, not as authoritative educational or assessment material.
 
-The existing platform, its features, and its development work are presented transparently as prior work.
+The AI Skill Gap Analysis module is currently unavailable and is not claimed as a working feature.
 
-## AI Usage & Disclosure
+## Demo and Source Code
 
-AI is part of Pragati's learning support system.
-
-### AI Features in the Project
-
-- AI Teacher — provides AI-assisted learning support.
-- AI Skill Gap Analysis — offers AI-assisted insights into potential skill gaps.
-
-### AI Technology
-
-- Google GenAI SDK
-- Gemini API
-
-AI-powered features are intended to support students, not replace independent learning or guarantee the accuracy of every generated response.
-
-### AI Development Assistance
-
-AI-assisted development tools may be used during software development for tasks such as coding assistance, debugging, and problem-solving. AI-generated suggestions are reviewed and incorporated as part of the development workflow.
-
-The project is submitted as an existing project; this disclosure does not imply that new AI features were developed specifically for the hackathon.
+- **Live Demo:** https://pragatii.vercel.app/
+- **Source Code:** https://github.com/akrsohan/pragati
 
 ---
 
