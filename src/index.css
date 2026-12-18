@@ -6,8 +6,21 @@
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: 'Plus Jakarta Sans', 'Noto Sans Bengali', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   }
+}
+
+html.lang-bn,
+html.lang-bn * {
+  font-family: 'Noto Sans Bengali', 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+html.lang-bn body {
+  line-height: 1.65;
+}
+
+html.lang-bn .uppercase {
+  letter-spacing: 0.01em !important;
 }
 
 .font-ai-reading {
@@ -21,7 +34,7 @@ html, body {
   color: #1a1c2e;
   width: 100%;
   max-width: 100vw;
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -55,7 +68,7 @@ html, body {
   background: #f4f5f7;
   position: relative;
   min-height: 100vh;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 @media (max-width: 767px) {
@@ -1274,6 +1287,9 @@ html, body {
   text-transform: uppercase;
   letter-spacing: 0.4px;
   margin-top: 2px;
+  line-height: 1.2;
+  overflow-wrap: break-word;
+  max-width: 100%;
 }
 
 @media (min-width: 640px) {
@@ -2889,7 +2905,16 @@ body.dark-mode .lb-rank-badge.rank-other {
   letter-spacing: 0.5px;
   opacity: 0.9;
   margin-top: 3px;
-  white-space: nowrap;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: break-word;
+  max-width: 100%;
+}
+
+@media (min-width: 640px) {
+  .profile-stat-3d span {
+    white-space: nowrap;
+  }
 }
 
 /* Profile Grid */

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, Send, MessageSquare, AlertCircle, Loader2 } from 'lucide-react';
 import { submitFeedback } from '../lib/supabaseService';
+import { useLanguage } from '../lib/i18n';
 
 interface FeedbackModalProps {
   isOpen: boolean;
@@ -13,6 +14,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
   onClose,
   onSuccess
 }) => {
+  const { t, td, fmtNum } = useLanguage();
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -34,7 +36,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
     try {
       const result = await submitFeedback(message);
       if (!result.success) {
-        setError(result.error || 'Failed to send feedback. Please try again.');
+        setError(result.error || t('Failed to send feedback. Please try again.', 'মতামত পাঠানো যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।'));
         setLoading(false);
         return;
       }
@@ -42,9 +44,9 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
       setMessage('');
       setLoading(false);
       onClose();
-      onSuccess('Thank you! Your feedback has been sent successfully.');
+      onSuccess(t('Thank you! Your feedback has been sent successfully.', 'ধন্যবাদ! আপনার মতামত সফলভাবে পাঠানো হয়েছে।'));
     } catch (err: any) {
-      setError(err?.message || 'An unexpected error occurred.');
+      setError(err?.message || t('An unexpected error occurred.', 'একটি অপ্রত্যাশিত ত্রুটি ঘটেছে।'));
       setLoading(false);
     }
   };
@@ -63,7 +65,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
           onClick={onClose}
           disabled={loading}
           className="absolute top-4 right-4 w-8 h-8 rounded-lg bg-slate-100 dark:bg-[#181c30] hover:bg-slate-200 dark:hover:bg-[#1e223d] text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50"
-          title="Close"
+          title={t('Close', 'বন্ধ করুন')}
           id="btn-close-feedback-modal"
         >
           <X className="w-4 h-4" />
@@ -76,20 +78,20 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
           </div>
           <div>
             <h2 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-              Send Feedback
+              {t('Send Feedback', 'মতামত পাঠান')}
             </h2>
           </div>
         </div>
 
         <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mb-5 leading-relaxed">
-          Help us improve DIU CSE Skill Tracker by sharing your thoughts.
+          {t('Help us improve DIU CSE Skill Tracker by sharing your thoughts.', 'আপনার মতামত শেয়ার করে DIU CSE Skill Tracker-কে আরও উন্নত করতে সাহায্য করুন।')}
         </p>
 
         {/* Error Alert */}
         {error && (
           <div className="mb-4 p-3 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800/40 text-red-700 dark:text-red-300 text-xs flex items-start gap-2">
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-            <span>{error}</span>
+            <span>{td(error)}</span>
           </div>
         )}
 
@@ -99,7 +101,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
             <textarea
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              placeholder="Write your feedback here..."
+              placeholder={t('Write your feedback here...', 'আপনার মতামত এখানে লিখুন...')}
               rows={5}
               maxLength={MAX_CHARS + 50}
               disabled={loading}
@@ -116,10 +118,10 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
           {/* Character counter */}
           <div className="flex items-center justify-between text-xs mb-6">
             <span className="text-slate-500 dark:text-slate-400">
-              Maximum 1000 characters
+              {t('Maximum 1000 characters', 'সর্বোচ্চ ১০০০ অক্ষর')}
             </span>
             <span className={`font-mono font-medium ${isTooLong ? 'text-red-500 font-bold' : 'text-slate-500 dark:text-slate-400'}`}>
-              {message.length} / {MAX_CHARS}
+              {fmtNum(message.length)} / {fmtNum(MAX_CHARS)}
             </span>
           </div>
 
@@ -132,7 +134,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
               className="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-slate-300 dark:border-[#262b47] hover:bg-slate-50 dark:hover:bg-[#181c30] text-slate-700 dark:text-slate-300 font-semibold text-xs sm:text-sm transition-all cursor-pointer disabled:opacity-50"
               id="btn-cancel-feedback"
             >
-              Cancel
+              {t('Cancel', 'বাতিল')}
             </button>
             <button
               type="submit"
@@ -143,12 +145,12 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
               {loading ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Sending...</span>
+                  <span>{t('Sending...', 'পাঠানো হচ্ছে...')}</span>
                 </>
               ) : (
                 <>
                   <Send className="w-4 h-4" />
-                  <span>Send Feedback</span>
+                  <span>{t('Send Feedback', 'মতামত পাঠান')}</span>
                 </>
               )}
             </button>

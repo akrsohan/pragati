@@ -1,5 +1,6 @@
 import React from 'react';
 import { AlertTriangle, X, Trash2, ShieldAlert } from 'lucide-react';
+import { useLanguage } from '../lib/i18n';
 
 interface CancelChallengeModalProps {
   isOpen: boolean;
@@ -14,6 +15,7 @@ export const CancelChallengeModal: React.FC<CancelChallengeModalProps> = ({
   onConfirm,
   skillName
 }) => {
+  const { t, td } = useLanguage();
   if (!isOpen) return null;
 
   return (
@@ -36,7 +38,7 @@ export const CancelChallengeModal: React.FC<CancelChallengeModalProps> = ({
         <button 
           onClick={onClose}
           className="absolute top-4 right-4 sm:top-5 sm:right-5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-[#181c30] transition-colors cursor-pointer"
-          title="Close dialog"
+          title={t('Close dialog', 'বন্ধ করুন')}
         >
           <X className="w-5 h-5" />
         </button>
@@ -49,14 +51,14 @@ export const CancelChallengeModal: React.FC<CancelChallengeModalProps> = ({
           <div>
             <div className="flex items-center gap-2 mb-1">
               <span className="text-[11px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-500/20 flex items-center gap-1">
-                <ShieldAlert className="w-3 h-3 text-rose-600 dark:text-rose-400" /> Action Required
+                <ShieldAlert className="w-3 h-3 text-rose-600 dark:text-rose-400" /> {t('Action Required', 'নিশ্চিতকরণ প্রয়োজন')}
               </span>
             </div>
             <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white leading-tight">
-              Cancel Challenge?
+              {t('Cancel Challenge?', 'চ্যালেঞ্জ বাতিল করবেন?')}
             </h3>
             <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium">
-              For skill: <b className="text-rose-600 dark:text-rose-400 font-bold">{skillName}</b>
+              {t('For skill:', 'দক্ষতা:')} <b className="text-rose-600 dark:text-rose-400 font-bold">{td(skillName)}</b>
             </p>
           </div>
         </div>
@@ -64,10 +66,13 @@ export const CancelChallengeModal: React.FC<CancelChallengeModalProps> = ({
         {/* Description & Note */}
         <div className="bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/40 rounded-xl p-4 text-rose-950 dark:text-rose-200 shadow-xs">
           <p className="text-sm font-black leading-snug mb-1 text-rose-900 dark:text-rose-200">
-            Are you sure you want to cancel this challenge?
+            {t('Are you sure you want to cancel this challenge?', 'আপনি কি নিশ্চিত যে এই চ্যালেঞ্জটি বাতিল করতে চান?')}
           </p>
           <p className="text-xs text-rose-700 dark:text-rose-400 leading-relaxed font-medium">
-            Cancelling will delete your progress for this skill and allow you to pick a new one anytime. No points will be lost.
+            {t(
+              'Cancelling will delete your progress for this skill and allow you to pick a new one anytime. No points will be lost.',
+              'বাতিল করলে এই দক্ষতার আপনার অগ্রগতি মুছে যাবে এবং আপনি যেকোনো সময় নতুন একটি দক্ষতা বেছে নিতে পারবেন। কোনো পয়েন্ট কাটা হবে না।'
+            )}
           </p>
         </div>
 
@@ -79,7 +84,7 @@ export const CancelChallengeModal: React.FC<CancelChallengeModalProps> = ({
             className="w-full sm:flex-1 py-2.5 sm:py-3 px-4 bg-white dark:bg-[#181c30] border border-slate-200 dark:border-[#262b47] rounded-xl font-bold text-xs sm:text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#1e223d] transition-colors cursor-pointer"
             id="btn-keep-challenge"
           >
-            Keep Challenge
+            {t('Keep Challenge', 'চালিয়ে যান')}
           </button>
           <button
             type="button"
@@ -88,7 +93,7 @@ export const CancelChallengeModal: React.FC<CancelChallengeModalProps> = ({
             id="btn-confirm-cancel-challenge"
           >
             <Trash2 className="w-4 h-4" />
-            Yes, Cancel Challenge
+            {t('Yes, Cancel Challenge', 'হ্যাঁ, বাতিল করুন')}
           </button>
         </div>
       </div>

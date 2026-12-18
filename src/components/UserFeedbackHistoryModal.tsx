@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { FeedbackItem } from '../types';
 import { getUserFeedback } from '../lib/supabaseService';
 import { X, MessageSquare, Plus, Clock, RefreshCw } from 'lucide-react';
+import { useLanguage } from '../lib/i18n';
 
 interface UserFeedbackHistoryModalProps {
   isOpen: boolean;
@@ -16,6 +17,7 @@ export const UserFeedbackHistoryModal: React.FC<UserFeedbackHistoryModalProps> =
   userId,
   onOpenSendFeedback
 }) => {
+  const { t, fmtNum, fmtDate } = useLanguage();
   const [feedbackList, setFeedbackList] = useState<FeedbackItem[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
 
@@ -41,10 +43,10 @@ export const UserFeedbackHistoryModal: React.FC<UserFeedbackHistoryModalProps> =
   if (!isOpen) return null;
 
   const formatDate = (isoString: string) => {
-    if (!isoString) return 'Just now';
+    if (!isoString) return t('Just now', 'এইমাত্র');
     try {
       const date = new Date(isoString);
-      return date.toLocaleDateString('en-US', {
+      return fmtDate(date, {
         month: 'short',
         day: 'numeric',
         year: 'numeric'
@@ -67,7 +69,7 @@ export const UserFeedbackHistoryModal: React.FC<UserFeedbackHistoryModalProps> =
         <button
           onClick={onClose}
           className="absolute top-4 right-4 w-8 h-8 rounded-lg bg-slate-100 dark:bg-[#181c30] hover:bg-slate-200 dark:hover:bg-[#1e223d] text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 flex items-center justify-center transition-colors cursor-pointer"
-          title="Close"
+          title={t('Close', 'বন্ধ করুন')}
         >
           <X className="w-4 h-4" />
         </button>
@@ -79,19 +81,19 @@ export const UserFeedbackHistoryModal: React.FC<UserFeedbackHistoryModalProps> =
           </div>
           <div>
             <h2 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-              My Feedback History
+              {t('My Feedback History', 'আমার মতামতের ইতিহাস')}
             </h2>
           </div>
         </div>
 
         <p className="text-xs text-slate-600 dark:text-slate-400 mb-4">
-          View your submitted suggestions and inquiries.
+          {t('View your submitted suggestions and inquiries.', 'আপনার জমা দেওয়া পরামর্শ ও প্রশ্নগুলো দেখুন।')}
         </p>
 
         {/* Action Row */}
         <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-200 dark:border-[#23273e]">
           <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">
-            Total Submitted: {feedbackList.length}
+            {t('Total Submitted:', 'মোট জমা:')} {fmtNum(feedbackList.length)}
           </span>
           <button
             type="button"
@@ -102,7 +104,7 @@ export const UserFeedbackHistoryModal: React.FC<UserFeedbackHistoryModalProps> =
             className="px-3 py-1.5 rounded-lg bg-[#6c5ce7] hover:bg-[#5b4bc4] text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-xs cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
-            Send New Feedback
+            {t('Send New Feedback', 'নতুন মতামত পাঠান')}
           </button>
         </div>
 
@@ -111,14 +113,14 @@ export const UserFeedbackHistoryModal: React.FC<UserFeedbackHistoryModalProps> =
           {loading ? (
             <div className="py-12 text-center text-slate-400 dark:text-slate-500 text-xs flex flex-col items-center gap-2">
               <RefreshCw className="w-5 h-5 animate-spin text-[#6c5ce7]" />
-              <span>Loading your feedback...</span>
+              <span>{t('Loading your feedback...', 'আপনার মতামত লোড হচ্ছে...')}</span>
             </div>
           ) : feedbackList.length === 0 ? (
             <div className="py-10 text-center border-2 border-dashed border-slate-200 dark:border-[#23273e] rounded-xl">
               <MessageSquare className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto mb-2" />
-              <p className="text-xs font-bold text-slate-600 dark:text-slate-400">No feedback submitted yet</p>
+              <p className="text-xs font-bold text-slate-600 dark:text-slate-400">{t('No feedback submitted yet', 'এখনো কোনো মতামত জমা দেওয়া হয়নি')}</p>
               <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1 max-w-xs mx-auto">
-                Have an idea or spotted a bug? Share your thoughts to help us improve.
+                {t('Have an idea or spotted a bug? Share your thoughts to help us improve.', 'কোনো আইডিয়া আছে বা কোনো সমস্যা দেখেছেন? আমাদের উন্নত করতে মতামত জানান।')}
               </p>
             </div>
           ) : (
@@ -137,7 +139,7 @@ export const UserFeedbackHistoryModal: React.FC<UserFeedbackHistoryModalProps> =
                       ? 'bg-amber-100 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-500/30' 
                       : 'bg-emerald-100 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/30'
                   }`}>
-                    {item.status === 'unread' ? 'Submitted' : 'Reviewed'}
+                    {item.status === 'unread' ? t('Submitted', 'জমা হয়েছে') : t('Reviewed', 'পর্যালোচিত')}
                   </span>
                 </div>
                 <p className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed whitespace-pre-wrap">
@@ -155,7 +157,7 @@ export const UserFeedbackHistoryModal: React.FC<UserFeedbackHistoryModalProps> =
             onClick={onClose}
             className="px-5 py-2 rounded-xl bg-slate-100 dark:bg-[#181c30] hover:bg-slate-200 dark:hover:bg-[#1e223d] text-slate-700 dark:text-slate-300 font-bold text-xs transition-colors cursor-pointer border border-slate-200 dark:border-[#262b47]"
           >
-            Close
+            {t('Close', 'বন্ধ করুন')}
           </button>
         </div>
       </div>

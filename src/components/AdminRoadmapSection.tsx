@@ -22,6 +22,7 @@ import {
   Video,
   GraduationCap
 } from 'lucide-react';
+import { useLanguage } from '../lib/i18n';
 
 export function resolveResourceFormat(r: { format?: string; url?: string; title?: string; type?: string }): 'pdf' | 'drive' | 'youtube' | 'github' | 'article' | 'link' {
   if (r.format === 'pdf' || r.format === 'drive' || r.format === 'youtube' || r.format === 'github' || r.format === 'article') {
@@ -87,6 +88,7 @@ export const AdminRoadmapSection: React.FC<AdminRoadmapSectionProps> = ({
   onDeleteStep,
   onDeleteResource
 }) => {
+  const { t, td, fmtNum, isBn } = useLanguage();
   const [resourceFilter, setResourceFilter] = useState<'all' | 'documents' | 'references'>('all');
 
   const currentSkill = skills.find(s => s.id === selectedSkillId) || skills[0] || {
@@ -122,42 +124,42 @@ export const AdminRoadmapSection: React.FC<AdminRoadmapSectionProps> = ({
         return (
           <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-1 rounded-md bg-rose-50 text-rose-600 border border-rose-200">
             <FileText className="w-3.5 h-3.5 text-rose-500" />
-            PDF Material
+            {t('PDF Material', 'PDF উপকরণ')}
           </span>
         );
       case 'drive':
         return (
           <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-1 rounded-md bg-amber-50 text-amber-800 border border-amber-200">
             <FolderOpen className="w-3.5 h-3.5 text-amber-600" />
-            Google Drive Notes
+            {t('Google Drive Notes', 'Google Drive নোট')}
           </span>
         );
       case 'youtube':
         return (
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-1 rounded-md bg-red-50 text-red-600 border border-red-200 shadow-2xs animate-pulse">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-1 rounded-md bg-red-50 text-red-600 border border-red-200 shadow-2xs">
             <Youtube className="w-3.5 h-3.5 fill-current text-red-600 shrink-0" />
-            <span>Video Class / Lecture</span>
+            <span>{t('Video Class / Lecture', 'ভিডিও ক্লাস / লেকচার')}</span>
           </span>
         );
       case 'github':
         return (
           <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-1 rounded-md bg-slate-100 text-slate-800 border border-slate-300">
             <Github className="w-3.5 h-3.5" />
-            GitHub Repo
+            {t('GitHub Repo', 'GitHub রিপো')}
           </span>
         );
       case 'article':
         return (
           <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200">
             <BookOpen className="w-3.5 h-3.5" />
-            Article / Blog
+            {t('Article / Blog', 'আর্টিকেল / ব্লগ')}
           </span>
         );
       default:
         return (
           <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-1 rounded-md bg-purple-50 text-[#6c5ce7] border border-purple-200">
             <Globe className="w-3.5 h-3.5" />
-            Official Documentation
+            {t('Official Documentation', 'অফিশিয়াল ডকুমেন্টেশন')}
           </span>
         );
     }
@@ -167,17 +169,17 @@ export const AdminRoadmapSection: React.FC<AdminRoadmapSectionProps> = ({
     const fmt = resolveResourceFormat(r);
     switch (fmt) {
       case 'pdf':
-        return 'Open PDF File';
+        return t('Open PDF File', 'PDF ফাইল খুলুন');
       case 'drive':
-        return 'Open Drive Folder';
+        return t('Open Drive Folder', 'Drive ফোল্ডার খুলুন');
       case 'youtube':
-        return 'Watch Video Class';
+        return t('Watch Video Class', 'ভিডিও ক্লাস দেখুন');
       case 'github':
-        return 'View Repository';
+        return t('View Repository', 'রিপোজিটরি দেখুন');
       case 'article':
-        return 'Read Article';
+        return t('Read Article', 'আর্টিকেল পড়ুন');
       default:
-        return 'Open Reference';
+        return t('Open Reference', 'রেফারেন্স খুলুন');
     }
   };
 
@@ -190,7 +192,7 @@ export const AdminRoadmapSection: React.FC<AdminRoadmapSectionProps> = ({
           {/* Skill Selector with styled dropdown and info pill */}
           <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 min-w-0 w-full lg:w-auto">
             <span className="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider whitespace-nowrap">
-              Skill Track:
+              {t('Skill Track:', 'স্কিল ট্র্যাক:')}
             </span>
             
             <div className="relative w-full sm:w-auto sm:min-w-[260px]">
@@ -201,10 +203,10 @@ export const AdminRoadmapSection: React.FC<AdminRoadmapSectionProps> = ({
               >
                 {skills.map(s => {
                   const assigned = fields.filter(f => skillBelongsToField(s, f.id));
-                  const fieldsText = assigned.map(f => f.name).join(', ') || 'General';
+                  const fieldsText = assigned.map(f => td(f.name)).join(', ') || t('General', 'সাধারণ');
                   return (
                     <option key={s.id} value={s.id}>
-                      {s.name} ({fieldsText})
+                      {td(s.name)} ({fieldsText})
                     </option>
                   );
                 })}
@@ -222,9 +224,9 @@ export const AdminRoadmapSection: React.FC<AdminRoadmapSectionProps> = ({
                 >
                   {currentSkill.icon}
                 </span>
-                <span className="text-xs font-black text-slate-800 dark:text-white">{currentSkill.name}</span>
+                <span className="text-xs font-black text-slate-800 dark:text-white">{td(currentSkill.name)}</span>
                 <span className="text-[11px] font-bold text-[#6c5ce7] dark:text-purple-300 sm:border-l sm:border-purple-200 dark:sm:border-purple-800/60 sm:pl-2">
-                  {currentSteps.length} Steps · {currentResources.length} Materials
+                  {fmtNum(currentSteps.length)} {t('Steps', 'ধাপ')} · {fmtNum(currentResources.length)} {t('Materials', 'উপকরণ')}
                 </span>
               </div>
             )}
@@ -237,7 +239,7 @@ export const AdminRoadmapSection: React.FC<AdminRoadmapSectionProps> = ({
               className="px-3.5 py-2.5 bg-[#6c5ce7] hover:bg-[#5b4bc4] text-white text-xs font-bold rounded-xl transition-all flex items-center gap-1.5 shadow-2xs hover:shadow-xs cursor-pointer"
             >
               <Plus className="w-4 h-4" />
-              <span>Add Step</span>
+              <span>{t('Add Step', 'ধাপ যোগ করুন')}</span>
             </button>
 
             <button
@@ -245,7 +247,7 @@ export const AdminRoadmapSection: React.FC<AdminRoadmapSectionProps> = ({
               className="px-3.5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-all flex items-center gap-1.5 shadow-2xs hover:shadow-xs cursor-pointer"
             >
               <Plus className="w-4 h-4" />
-              <span>Add Document / PDF</span>
+              <span>{t('Add Document / PDF', 'ডকুমেন্ট / PDF যোগ করুন')}</span>
             </button>
           </div>
 
@@ -266,20 +268,19 @@ export const AdminRoadmapSection: React.FC<AdminRoadmapSectionProps> = ({
                 </div>
                 <div className="min-w-0">
                   <h4 className="text-sm sm:text-base font-black text-slate-800 dark:text-white tracking-tight">
-                    Roadmap Curriculum Steps
+                    {t('Roadmap Curriculum Steps', 'রোডম্যাপ কারিকুলামের ধাপসমূহ')}
                   </h4>
                   <p className="text-xs text-slate-400 dark:text-slate-400">
-                    Milestones learners complete during timed challenge
+                    {t('Milestones learners complete during timed challenge', 'সময়সীমার চ্যালেঞ্জে শিক্ষার্থীরা যে ধাপগুলো সম্পন্ন করবে')}
                   </p>
                 </div>
               </div>
             <div className="flex flex-wrap items-center gap-2 shrink-0">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/40 shadow-2xs" title="Changes to Drive PDF notes and topic steps broadcast live to all users">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span>Real-time Sync Active</span>
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/40 shadow-2xs" title={t('Changes to Drive PDF notes and topic steps broadcast live to all users', 'Drive PDF নোট ও ধাপের পরিবর্তন সাথে সাথে সবার কাছে আপডেট হয়')}>
+                <span>{t('Real-time Sync Active', 'রিয়েলটাইম সিঙ্ক সক্রিয়')}</span>
               </span>
               <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-purple-50 dark:bg-purple-950/60 text-[#6c5ce7] dark:text-purple-300 border border-purple-100 dark:border-purple-800/40">
-                {currentSteps.length} {currentSteps.length === 1 ? 'Step' : 'Steps'}
+                {fmtNum(currentSteps.length)} {isBn ? 'টি ধাপ' : currentSteps.length === 1 ? 'Step' : 'Steps'}
               </span>
             </div>
             </div>
@@ -288,13 +289,13 @@ export const AdminRoadmapSection: React.FC<AdminRoadmapSectionProps> = ({
             {currentSteps.length === 0 ? (
               <div className="py-12 px-4 text-center border-2 border-dashed border-slate-200 dark:border-[#23273e] rounded-2xl my-3 bg-slate-50/50 dark:bg-[#101321]">
                 <Layers className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto mb-2" />
-                <div className="text-xs font-bold text-slate-700 dark:text-slate-200">No curriculum steps for this track</div>
-                <p className="text-[11px] text-slate-400 dark:text-slate-400 mt-1">Add step-by-step milestones for learners to complete.</p>
+                <div className="text-xs font-bold text-slate-700 dark:text-slate-200">{t('No curriculum steps for this track', 'এই ট্র্যাকে এখনো কোনো ধাপ নেই')}</div>
+                <p className="text-[11px] text-slate-400 dark:text-slate-400 mt-1">{t('Add step-by-step milestones for learners to complete.', 'শিক্ষার্থীদের জন্য ধাপে ধাপে মাইলস্টোন যোগ করুন।')}</p>
                 <button
                   onClick={onOpenAddStep}
                   className="mt-3 px-3.5 py-2 bg-[#6c5ce7] text-white text-xs font-bold rounded-xl shadow-2xs hover:bg-[#5848c2] cursor-pointer"
                 >
-                  + Add First Step
+                  {t('+ Add First Step', '+ প্রথম ধাপ যোগ করুন')}
                 </button>
               </div>
             ) : (
@@ -307,15 +308,15 @@ export const AdminRoadmapSection: React.FC<AdminRoadmapSectionProps> = ({
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-start gap-3 min-w-0 flex-1">
                         <div className="w-7 h-7 rounded-lg bg-[#6c5ce7] text-white font-extrabold text-xs flex items-center justify-center shrink-0 shadow-2xs mt-0.5">
-                          {idx + 1}
+                          {fmtNum(idx + 1)}
                         </div>
                         <div className="min-w-0 flex-1">
                           <h5 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-slate-100 group-hover:text-[#6c5ce7] dark:group-hover:text-purple-300 transition-colors leading-snug">
-                            {st.title}
+                            {td(st.title)}
                           </h5>
                           {st.description && (
                             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                              {st.description}
+                              {td(st.description)}
                             </p>
                           )}
                           {(st.resource_link || st.drive_link) && (
@@ -328,7 +329,7 @@ export const AdminRoadmapSection: React.FC<AdminRoadmapSectionProps> = ({
                                   className="inline-flex items-center gap-1.5 text-xs font-bold text-[#6c5ce7] dark:text-purple-300 hover:text-[#5848c2] dark:hover:text-purple-200 bg-purple-50 dark:bg-purple-950/60 hover:bg-purple-100 dark:hover:bg-purple-900/60 px-2.5 py-1 rounded-md transition-colors"
                                 >
                                   <Link2 className="w-3 h-3" />
-                                  <span>Guide Reference</span>
+                                  <span>{t('Guide Reference', 'গাইড রেফারেন্স')}</span>
                                   <ExternalLink className="w-2.5 h-2.5 ml-0.5" />
                                 </a>
                               )}
@@ -353,14 +354,14 @@ export const AdminRoadmapSection: React.FC<AdminRoadmapSectionProps> = ({
                         <button 
                           onClick={() => onOpenEditStep(st)}
                           className="text-slate-400 dark:text-slate-400 hover:text-[#6c5ce7] dark:hover:text-purple-300 p-1.5 rounded-lg hover:bg-purple-50 dark:hover:bg-purple-950/60 transition-colors cursor-pointer"
-                          title="Edit Step"
+                          title={t('Edit Step', 'ধাপ সম্পাদনা')}
                         >
                           <Edit2 className="w-4 h-4" />
                         </button>
                         <button 
                           onClick={() => onDeleteStep(currentSkill.id, st.id)}
                           className="text-slate-400 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 p-1.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors cursor-pointer"
-                          title="Delete Step"
+                          title={t('Delete Step', 'ধাপ মুছুন')}
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -379,7 +380,7 @@ export const AdminRoadmapSection: React.FC<AdminRoadmapSectionProps> = ({
               className="w-full py-2.5 bg-slate-50 dark:bg-[#101321] hover:bg-purple-50 dark:hover:bg-[#1e2238] border border-slate-200 dark:border-[#23273e] hover:border-purple-200 dark:hover:border-purple-800 text-[#6c5ce7] dark:text-purple-300 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
             >
               <Plus className="w-4 h-4" />
-              <span>Add Next Step (#{currentSteps.length + 1})</span>
+              <span>{isBn ? `পরবর্তী ধাপ যোগ করুন (#${fmtNum(currentSteps.length + 1)})` : `Add Next Step (#${currentSteps.length + 1})`}</span>
             </button>
           </div>
         </div>
@@ -395,15 +396,15 @@ export const AdminRoadmapSection: React.FC<AdminRoadmapSectionProps> = ({
                 </div>
                 <div className="min-w-0">
                   <h4 className="text-sm sm:text-base font-black text-slate-800 dark:text-white tracking-tight">
-                    Official Documentation &amp; References
+                    {t('Official Documentation & References', 'অফিশিয়াল ডকুমেন্টেশন ও রেফারেন্স')}
                   </h4>
                   <p className="text-xs text-slate-400 dark:text-slate-400">
-                    PDFs, Google Drive, web docs &amp; YouTube tutorials
+                    {t('PDFs, Google Drive, web docs & YouTube tutorials', 'PDF, Google Drive, ওয়েব ডক্স ও YouTube টিউটোরিয়াল')}
                   </p>
                 </div>
               </div>
               <span className="self-start sm:self-auto text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-100 dark:border-emerald-800/40 shrink-0">
-                {currentResources.length} {currentResources.length === 1 ? 'Material' : 'Materials'}
+                {fmtNum(currentResources.length)} {isBn ? 'টি উপকরণ' : currentResources.length === 1 ? 'Material' : 'Materials'}
               </span>
             </div>
 
@@ -412,35 +413,35 @@ export const AdminRoadmapSection: React.FC<AdminRoadmapSectionProps> = ({
               <div className="flex items-center gap-1.5 mb-4 overflow-x-auto no-scrollbar pb-1">
                 <button
                   onClick={() => setResourceFilter('all')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                     resourceFilter === 'all' 
                       ? 'bg-[#6c5ce7] text-white shadow-2xs' 
                       : 'bg-slate-100 dark:bg-[#101321] text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-[#1e2238]'
                   }`}
                 >
-                  All ({currentResources.length})
+                  {t('All', 'সকল')} ({fmtNum(currentResources.length)})
                 </button>
                 <button
                   onClick={() => setResourceFilter('documents')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                     resourceFilter === 'documents' 
                       ? 'bg-[#6c5ce7] text-white shadow-2xs' 
                       : 'bg-slate-100 dark:bg-[#101321] text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-[#1e2238]'
                   }`}
                 >
                   <FileText className="w-3.5 h-3.5" />
-                  <span>Docs &amp; PDFs ({docs.length})</span>
+                  <span>{t('Docs & PDFs', 'ডক্স ও PDF')} ({fmtNum(docs.length)})</span>
                 </button>
                 <button
                   onClick={() => setResourceFilter('references')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                     resourceFilter === 'references' 
                       ? 'bg-[#6c5ce7] text-white shadow-2xs' 
                       : 'bg-slate-100 dark:bg-[#101321] text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-[#1e2238]'
                   }`}
                 >
                   <Youtube className="w-3.5 h-3.5 text-red-500" />
-                  <span>References ({refs.length})</span>
+                  <span>{t('References', 'রেফারেন্স')} ({fmtNum(refs.length)})</span>
                 </button>
               </div>
             )}
@@ -449,13 +450,13 @@ export const AdminRoadmapSection: React.FC<AdminRoadmapSectionProps> = ({
             {displayedResources.length === 0 ? (
               <div className="py-12 px-4 text-center border-2 border-dashed border-slate-200 dark:border-[#23273e] rounded-2xl my-3 bg-slate-50/50 dark:bg-[#101321]">
                 <BookOpen className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto mb-2" />
-                <div className="text-xs font-bold text-slate-700 dark:text-slate-200">No documents or references uploaded</div>
-                <p className="text-[11px] text-slate-400 dark:text-slate-400 mt-1">Upload lecture slide PDFs, Drive links, or tutorial videos.</p>
+                <div className="text-xs font-bold text-slate-700 dark:text-slate-200">{t('No documents or references uploaded', 'কোনো ডকুমেন্ট বা রেফারেন্স আপলোড করা হয়নি')}</div>
+                <p className="text-[11px] text-slate-400 dark:text-slate-400 mt-1">{t('Upload lecture slide PDFs, Drive links, or tutorial videos.', 'লেকচার স্লাইড PDF, Drive লিঙ্ক বা টিউটোরিয়াল ভিডিও আপলোড করুন।')}</p>
                 <button
                   onClick={onOpenAddResource}
                   className="mt-3 px-3.5 py-2 bg-emerald-600 text-white text-xs font-bold rounded-xl shadow-2xs hover:bg-emerald-700 cursor-pointer"
                 >
-                  + Add First Resource
+                  {t('+ Add First Resource', '+ প্রথম রিসোর্স যোগ করুন')}
                 </button>
               </div>
             ) : (
@@ -473,14 +474,14 @@ export const AdminRoadmapSection: React.FC<AdminRoadmapSectionProps> = ({
                           <button 
                             onClick={() => onOpenEditResource(res)}
                             className="text-slate-400 dark:text-slate-400 hover:text-emerald-700 dark:hover:text-emerald-400 p-1.5 rounded-lg hover:bg-emerald-50 dark:hover:bg-emerald-950/60 transition-colors cursor-pointer"
-                            title="Edit Resource"
+                            title={t('Edit Resource', 'রিসোর্স সম্পাদনা')}
                           >
                             <Edit2 className="w-4 h-4" />
                           </button>
                           <button 
                             onClick={() => onDeleteResource(res.id, currentSkill.id)}
                             className="text-slate-400 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 p-1.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors cursor-pointer"
-                            title="Delete Resource"
+                            title={t('Delete Resource', 'রিসোর্স মুছুন')}
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -489,13 +490,13 @@ export const AdminRoadmapSection: React.FC<AdminRoadmapSectionProps> = ({
 
                       {/* Title */}
                       <h5 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-slate-100 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors leading-snug">
-                        {res.title}
+                        {td(res.title)}
                       </h5>
                       
                       {/* Description */}
                       {res.description && (
                         <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed line-clamp-2">
-                          {res.description}
+                          {td(res.description)}
                         </p>
                       )}
                     </div>
@@ -529,7 +530,7 @@ export const AdminRoadmapSection: React.FC<AdminRoadmapSectionProps> = ({
               className="w-full py-2.5 bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100/80 dark:hover:bg-emerald-900/60 border border-emerald-200 dark:border-emerald-800/40 text-emerald-700 dark:text-emerald-300 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
             >
               <Plus className="w-4 h-4" />
-              <span>Upload PDF or Add Reference Link</span>
+              <span>{t('Upload PDF or Add Reference Link', 'PDF আপলোড বা রেফারেন্স লিঙ্ক যোগ করুন')}</span>
             </button>
           </div>
         </div>

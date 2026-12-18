@@ -1,6 +1,7 @@
 import React from 'react';
 import { PageType, Profile, UserProgress } from '../types';
-import { Compass, LayoutDashboard, Trophy, User, Shield, Flame, Settings } from 'lucide-react';
+import { Compass, LayoutDashboard, Trophy, User, Shield } from 'lucide-react';
+import { useLanguage } from '../lib/i18n';
 
 interface BottomNavProps {
   currentPage: PageType;
@@ -15,6 +16,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   currentUser,
   activeProgress
 }) => {
+  const { t } = useLanguage();
+
   // Hide on login/signup/ai-teacher pages
   if (currentPage === 'login' || currentPage === 'signup' || currentPage === 'ai-teacher') {
     return null;
@@ -22,38 +25,36 @@ export const BottomNav: React.FC<BottomNavProps> = ({
 
   const hasActiveChallenge = activeProgress && activeProgress.status === 'in_progress';
 
-  const getInitials = (name: string) => {
-    if (!name) return 'U';
-    const parts = name.trim().split(' ');
-    if (parts.length >= 2) {
-      return (parts[0][0] + parts[1][0]).toUpperCase();
-    }
-    return name.slice(0, 2).toUpperCase();
-  };
-
-  const navItems = [
+  const navItems: {
+    id: PageType;
+    label: string;
+    icon: typeof Compass;
+    badge: string | null;
+    isPulse?: boolean;
+    isAvatar?: boolean;
+  }[] = [
     {
       id: 'discover' as PageType,
-      label: 'Discover',
+      label: t('Discover', 'খুঁজুন'),
       icon: Compass,
       badge: null
     },
     {
       id: 'dashboard' as PageType,
-      label: 'Challenge',
+      label: t('Challenge', 'চ্যালেঞ্জ'),
       icon: LayoutDashboard,
-      badge: hasActiveChallenge ? 'Active' : null,
-      isPulse: hasActiveChallenge
+      badge: hasActiveChallenge ? t('Active', 'সক্রিয়') : null,
+      isPulse: Boolean(hasActiveChallenge)
     },
     {
       id: 'leaderboard' as PageType,
-      label: 'Leaderboard',
+      label: t('Leaderboard', 'লিডারবোর্ড'),
       icon: Trophy,
       badge: null
     },
     {
       id: 'profile' as PageType,
-      label: currentUser ? 'My Profile' : 'Profile',
+      label: currentUser ? t('My Profile', 'প্রোফাইল') : t('Profile', 'প্রোফাইল'),
       icon: User,
       badge: null,
       isAvatar: Boolean(currentUser)
@@ -63,9 +64,9 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   if (currentUser?.is_admin) {
     navItems.push({
       id: 'admin' as PageType,
-      label: 'Admin',
+      label: t('Admin', 'অ্যাডমিন'),
       icon: Shield,
-      badge: 'Admin'
+      badge: t('Admin', 'অ্যাডমিন')
     });
   }
 
@@ -118,12 +119,9 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                   />
                 )}
 
-                {/* Pulse Notification dot for Active Sprint */}
+                {/* Active sprint indicator dot */}
                 {item.isPulse && (
-                  <span className="absolute -top-1 -right-1 flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500 ring-1.5 ring-white dark:ring-[#141726]" />
-                  </span>
+                  <span className="absolute -top-0.5 -right-0.5 inline-flex rounded-full h-2 w-2 bg-emerald-500 ring-1.5 ring-white dark:ring-[#141726]" />
                 )}
               </div>
 

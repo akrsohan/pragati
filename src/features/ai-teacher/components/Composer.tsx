@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { Attachment, Language, TopicFilter } from '../types';
-import { GROUNDED_TEXT, LANGUAGES, TOPICS, type ComposerModeId } from '../constants';
+import { LANGUAGES, TOPICS, type ComposerModeId } from '../constants';
+import { useLanguage } from '../../../lib/i18n';
 import type { WorkspacePanelId } from './WorkspaceHeader';
 import { Icon } from './Icons';
 import { cn } from '../lib/utils';
@@ -27,10 +28,22 @@ interface Props {
   hideGroundingNote?: boolean;
 }
 
-const MODE_PLACEHOLDER: Record<ComposerModeId, string> = {
+const MODE_PLACEHOLDER_EN: Record<ComposerModeId, string> = {
   explain: 'Explain Simply mode active — ask anything for a detailed, step-by-step explanation...',
   code: 'Code mode active — ask for code or describe what to implement...',
   deep_think: 'Deep Thinking mode active — ask a complex reasoning, architecture, or debugging question...',
+};
+
+const MODE_PLACEHOLDER_BN: Record<ComposerModeId, string> = {
+  explain: 'সহজ ব্যাখ্যা মোড চালু — ধাপে ধাপে বিস্তারিত জানতে যেকোনো প্রশ্ন করুন...',
+  code: 'কোড মোড চালু — কোন কোড বা ইমপ্লিমেন্টেশন চাই তা লিখুন...',
+  deep_think: 'গভীর বিশ্লেষণ মোড চালু — জটিল লজিক, আর্কিটেকচার বা ডিবাগিং প্রশ্ন করুন...',
+};
+
+const REPLY_LANG_BN: Record<Language, string> = {
+  'Bangla + English': 'বাংলা + ইংরেজি',
+  English: 'ইংরেজি',
+  Bangla: 'বাংলা',
 };
 
 export function Composer({
@@ -54,6 +67,7 @@ export function Composer({
   showTrackStrip = false,
   hideGroundingNote = false,
 }: Props) {
+  const { t, isBn, fmtNum } = useLanguage();
   const ref = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -83,7 +97,13 @@ export function Composer({
 
   const resolvedPlaceholder =
     placeholder ??
-    (activeMode ? MODE_PLACEHOLDER[activeMode] : 'Ask any CSE question — DSA, OS, DBMS...');
+    (activeMode
+      ? isBn
+        ? MODE_PLACEHOLDER_BN[activeMode]
+        : MODE_PLACEHOLDER_EN[activeMode]
+      : t('Ask any CSE question — DSA, OS, DBMS...', 'যেকোনো CSE প্রশ্ন করুন — DSA, OS, DBMS...'));
+
+  const langLabel = isBn ? REPLY_LANG_BN[language] : language;
 
   return (
     <div className="w-full">
@@ -102,7 +122,7 @@ export function Composer({
                 <button
                   type="button"
                   onClick={() => onRemoveAttachment(a.name)}
-                  aria-label={`Remove ${a.name}`}
+                  aria-label={t(`Remove ${a.name}`, `${a.name} সরান`)}
                   className="ml-0.5 hover:opacity-75 cursor-pointer"
                 >
                   <Icon name="close" className="h-3 w-3" />
@@ -145,8 +165,8 @@ export function Composer({
 
         {/* Internal Bottom Toolbar */}
         <div className="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 px-2.5 pb-2.5 pt-1 sm:px-3.5 sm:pb-3">
-          {/* Left: 3 Mutually Exclusive Mode Toggles (None selected by default) */}
-          <div className="flex items-center gap-1 sm:gap-1.5" role="group" aria-label="Response mode">
+          {/* Left: 3 Mutually Exclusive Mode Toggles */}
+          <div className="flex items-center gap-1 sm:gap-1.5" role="group" aria-label={t('Response mode', 'উত্তরের মোড')}>
             {/* 1. Explain Simply Mode */}
             <button
               type="button"
@@ -154,8 +174,8 @@ export function Composer({
               aria-pressed={activeMode === 'explain'}
               title={
                 activeMode === 'explain'
-                  ? 'Explain Simply is ON (click to turn off)'
-                  : 'Explain Simply — Detailed, step-by-step beginner-friendly explanation'
+                  ? t('Explain Simply is ON (click to turn off)', 'সহজ ব্যাখ্যা মোড চালু আছে (বন্ধ করতে ক্লিক করুন)')
+                  : t('Explain Simply — Detailed, step-by-step beginner-friendly explanation', 'সহজ ব্যাখ্যা — নতুনদের জন্য ধাপে ধাপে বিস্তারিত ব্যাখ্যা')
               }
               className={cn(
                 'flex h-8 items-center gap-1 sm:gap-1.5 rounded-lg border px-2 sm:px-2.5 text-[11.5px] sm:text-[12px] font-semibold transition cursor-pointer whitespace-nowrap',
@@ -165,7 +185,7 @@ export function Composer({
               )}
             >
               <Icon name="sparkles" className="h-3.5 w-3.5 shrink-0" />
-              <span>Explain Simply</span>
+              <span>{t('Explain Simply', 'সহজ ব্যাখ্যা')}</span>
             </button>
 
             {/* 2. Code Focus Mode */}
@@ -173,11 +193,11 @@ export function Composer({
               type="button"
               onClick={() => onToggleMode('code')}
               aria-pressed={activeMode === 'code'}
-              aria-label="Code Mode"
+              aria-label={t('Code Mode', 'কোড মোড')}
               title={
                 activeMode === 'code'
-                  ? 'Code Mode is ON (click to turn off)'
-                  : 'Code Mode — Focus mainly on complete runnable code with brief explanation'
+                  ? t('Code Mode is ON (click to turn off)', 'কোড মোড চালু আছে (বন্ধ করতে ক্লিক করুন)')
+                  : t('Code Mode — Focus mainly on complete runnable code with brief explanation', 'কোড মোড — সংক্ষিপ্ত ব্যাখ্যাসহ পূর্ণাঙ্গ কোড')
               }
               className={cn(
                 'flex h-8 w-8 items-center justify-center rounded-lg border transition cursor-pointer',
@@ -194,11 +214,11 @@ export function Composer({
               type="button"
               onClick={() => onToggleMode('deep_think')}
               aria-pressed={activeMode === 'deep_think'}
-              aria-label="Deep Thinking Mode"
+              aria-label={t('Deep Thinking Mode', 'গভীর বিশ্লেষণ মোড')}
               title={
                 activeMode === 'deep_think'
-                  ? 'Deep Thinking is ON (click to turn off)'
-                  : 'Deep Thinking — Deeper reasoning, edge cases & complexity analysis'
+                  ? t('Deep Thinking is ON (click to turn off)', 'গভীর বিশ্লেষণ চালু আছে (বন্ধ করতে ক্লিক করুন)')
+                  : t('Deep Thinking — Deeper reasoning, edge cases & complexity analysis', 'গভীর বিশ্লেষণ — এজ কেস ও কমপ্লেক্সিটি বিশ্লেষণ')
               }
               className={cn(
                 'flex h-8 w-8 items-center justify-center rounded-lg border transition cursor-pointer',
@@ -217,8 +237,8 @@ export function Composer({
               <button
                 type="button"
                 onClick={onRequestHint}
-                title="Get a quick hint"
-                aria-label="Get hint"
+                title={t('Get a quick hint', 'দ্রুত হিন্ট নিন')}
+                aria-label={t('Get hint', 'হিন্ট নিন')}
                 className="flex h-8 w-8 items-center justify-center rounded-lg text-[#646482] dark:text-[#9A98BD] hover:bg-[#F4F3FA] dark:hover:bg-[#23243E] hover:text-[#F97316] transition cursor-pointer"
               >
                 <Icon name="box" className="h-4 w-4" />
@@ -229,8 +249,8 @@ export function Composer({
               <button
                 type="button"
                 onClick={() => onOpenPanel('topics')}
-                title="Browse CSE Topics"
-                aria-label="Browse CSE Topics"
+                title={t('Browse CSE Topics', 'CSE বিষয়সমূহ দেখুন')}
+                aria-label={t('Browse CSE Topics', 'CSE বিষয়সমূহ দেখুন')}
                 className="flex h-8 w-8 items-center justify-center rounded-lg text-[#646482] dark:text-[#9A98BD] hover:bg-[#F4F3FA] dark:hover:bg-[#23243E] hover:text-[#6E5CF6] transition cursor-pointer"
               >
                 <Icon name="globe" className="h-4 w-4" />
@@ -240,8 +260,8 @@ export function Composer({
             <button
               type="button"
               onClick={() => fileRef.current?.click()}
-              title="Attach code or text file"
-              aria-label="Attach file"
+              title={t('Attach code or text file', 'কোড বা টেক্সট ফাইল যুক্ত করুন')}
+              aria-label={t('Attach file', 'ফাইল যুক্ত করুন')}
               className="flex h-8 w-8 items-center justify-center rounded-lg text-[#646482] dark:text-[#9A98BD] hover:bg-[#F4F3FA] dark:hover:bg-[#23243E] hover:text-[#6E5CF6] transition cursor-pointer"
             >
               <Icon name="paperclip" className="h-4 w-4" />
@@ -251,8 +271,8 @@ export function Composer({
               <button
                 type="button"
                 onClick={cycleLanguage}
-                title={`Language: ${language} (click to switch)`}
-                aria-label="Switch response language"
+                title={t(`Language: ${langLabel} (click to switch)`, `উত্তরের ভাষা: ${langLabel} (বদল করতে ক্লিক করুন)`)}
+                aria-label={t('Switch response language', 'উত্তরের ভাষা পরিবর্তন করুন')}
                 className="hidden sm:flex h-8 items-center gap-1 rounded-lg px-2 text-[11px] font-semibold text-[#646482] dark:text-[#9A98BD] hover:bg-[#F4F3FA] dark:hover:bg-[#23243E] hover:text-[#6E5CF6] transition cursor-pointer"
               >
                 <Icon name="languages" className="h-3.5 w-3.5" />
@@ -266,8 +286,8 @@ export function Composer({
               <button
                 type="button"
                 onClick={onStop}
-                title="Stop generating"
-                aria-label="Stop generating"
+                title={t('Stop generating', 'থামান')}
+                aria-label={t('Stop generating', 'থামান')}
                 className="ml-1 flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-full bg-[#18182E] dark:bg-white text-white dark:text-[#18182E] transition hover:opacity-90 cursor-pointer shadow-xs"
               >
                 <Icon name="stop" className="h-3.5 w-3.5" />
@@ -277,8 +297,8 @@ export function Composer({
                 type="button"
                 onClick={onSend}
                 disabled={!canSend}
-                title="Send question"
-                aria-label="Send question"
+                title={t('Send question', 'প্রশ্ন পাঠান')}
+                aria-label={t('Send question', 'প্রশ্ন পাঠান')}
                 className="ml-1 flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-[#6E5CF6] via-[#7C6CFF] to-[#F97316] text-white transition enabled:hover:opacity-95 enabled:active:scale-95 disabled:opacity-35 cursor-pointer shadow-xs"
               >
                 <Icon name="send" className="h-3.5 w-3.5" />
@@ -296,18 +316,24 @@ export function Composer({
           >
             <span className="truncate text-[12px] sm:text-[12.5px] font-medium text-[#52526E] dark:text-[#B4B3CE]">
               {topic === 'All topics'
-                ? 'Explore all 8 CSE tracks & verified study roadmaps'
-                : `Active track: ${topic} · Connected to Pragati CSE roadmaps`}
+                ? t(
+                    'Explore all 8 CSE tracks & verified study roadmaps',
+                    `সব ${fmtNum(8)}টি CSE ট্র্যাক ও যাচাইকৃত স্টাডি রোডম্যাপ দেখুন`
+                  )
+                : t(
+                    `Active track: ${topic} · Connected to Pragati CSE roadmaps`,
+                    `সক্রিয় ট্র্যাক: ${topic} · প্রগতি CSE রোডম্যাপের সাথে যুক্ত`
+                  )}
             </span>
             <div className="flex shrink-0 items-center gap-2">
               <div className="flex items-center -space-x-1.5">
-                {TOPICS.slice(0, 4).map((t) => (
+                {TOPICS.slice(0, 4).map((tItem) => (
                   <span
-                    key={t.id}
+                    key={tItem.id}
                     className="flex h-5 w-5 items-center justify-center rounded-full border-2 border-white dark:border-[#151629] text-[9px] font-bold text-white"
-                    style={{ backgroundColor: t.color }}
+                    style={{ backgroundColor: tItem.color }}
                   >
-                    {t.id.charAt(0)}
+                    {tItem.id.charAt(0)}
                   </span>
                 ))}
               </div>
@@ -320,7 +346,12 @@ export function Composer({
       {!hideGroundingNote && (
         <p className="mt-2 flex items-center justify-center gap-1.5 text-[11px] text-[#8C8AA8] dark:text-[#7A789A] sm:justify-start sm:pl-1">
           <span className="h-1.5 w-1.5 rounded-full bg-[#10B981] shrink-0" />
-          <span className="truncate">{GROUNDED_TEXT}</span>
+          <span className="truncate">
+            {t(
+              "Grounded in Pragati's verified guidelines · Zero hallucinated links",
+              'প্রগতির যাচাইকৃত গাইডলাইনের ওপর ভিত্তি করে উত্তর · কোনো ভুয়া লিংক নেই'
+            )}
+          </span>
         </p>
       )}
     </div>

@@ -34,6 +34,7 @@ interface Props {
   onMenu: () => void;
   menuClass: string;
   onClose?: () => void;
+  theme?: 'light' | 'dark';
 }
 
 export function ChatView(p: Props) {
@@ -53,6 +54,7 @@ export function ChatView(p: Props) {
         onClose={p.onClose}
         artifactCount={p.artifactCount}
         onToggleLatestArtifact={p.onToggleLatestArtifact}
+        theme={p.theme}
       />
 
       {/* Scrollable Message Stream */}

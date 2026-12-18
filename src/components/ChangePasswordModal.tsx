@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { KeyRound, Eye, EyeOff, X, AlertCircle, Loader2, Check } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { useLanguage } from '../lib/i18n';
 
 interface ChangePasswordModalProps {
   isOpen: boolean;
@@ -15,6 +16,7 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
   userEmail,
   onSuccessToast
 }) => {
+  const { t, td } = useLanguage();
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showNewPassword, setShowNewPassword] = useState(false);
@@ -30,12 +32,12 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
     setError(null);
 
     if (newPassword.length < 6) {
-      setError('Password must be at least 6 characters.');
+      setError(t('Password must be at least 6 characters.', 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।'));
       return;
     }
 
     if (newPassword !== confirmPassword) {
-      setError('Passwords do not match. Please check again.');
+      setError(t('Passwords do not match. Please check again.', 'পাসওয়ার্ড মিলছে না। অনুগ্রহ করে আবার দেখুন।'));
       return;
     }
 
@@ -51,7 +53,7 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
       }
 
       setSuccess(true);
-      onSuccessToast('Password changed successfully!');
+      onSuccessToast(t('Password changed successfully!', 'পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে!'));
       setTimeout(() => {
         setNewPassword('');
         setConfirmPassword('');
@@ -60,7 +62,7 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
       }, 1000);
     } catch (err: any) {
       console.error('Password update error:', err);
-      setError(err?.message || 'Failed to update password. Please try again.');
+      setError(err?.message || t('Failed to update password. Please try again.', 'পাসওয়ার্ড আপডেট করা যায়নি। আবার চেষ্টা করুন।'));
     } finally {
       setLoading(false);
     }
@@ -93,7 +95,7 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
           onClick={handleModalClose}
           disabled={loading}
           className="absolute top-4 right-4 w-8 h-8 rounded-lg bg-slate-100 dark:bg-[#181c30] hover:bg-slate-200 dark:hover:bg-[#1e223d] text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50"
-          title="Close"
+          title={t('Close', 'বন্ধ করুন')}
           id="btn-close-password-modal"
         >
           <X className="w-4 h-4" />
@@ -106,7 +108,7 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
           </div>
           <div className="min-w-0 flex-1">
             <h2 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight leading-tight">
-              Change Password
+              {t('Change Password', 'পাসওয়ার্ড পরিবর্তন করুন')}
             </h2>
             {userEmail && (
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate max-w-full">
@@ -120,7 +122,7 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
         {error && (
           <div className="mb-4 p-3 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800/40 text-red-700 dark:text-red-300 text-xs flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0" />
-            <span>{error}</span>
+            <span>{td(error)}</span>
           </div>
         )}
 
@@ -128,7 +130,7 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
         {success && (
           <div className="mb-4 p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/40 text-emerald-700 dark:text-emerald-300 text-xs font-semibold flex items-center gap-2">
             <Check className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-            <span>Password updated successfully!</span>
+            <span>{t('Password updated successfully!', 'পাসওয়ার্ড সফলভাবে আপডেট হয়েছে!')}</span>
           </div>
         )}
 
@@ -137,14 +139,14 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
           {/* New Password Field */}
           <div>
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-              New Password
+              {t('New Password', 'নতুন পাসওয়ার্ড')}
             </label>
             <div className="relative">
               <input 
                 type={showNewPassword ? 'text' : 'password'}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                placeholder="Enter new password (min. 6 characters)"
+                placeholder={t('Enter new password (min. 6 characters)', 'নতুন পাসওয়ার্ড লিখুন (কমপক্ষে ৬ অক্ষর)')}
                 disabled={loading || success}
                 className="w-full h-11 px-3.5 pr-10 bg-slate-50 dark:bg-[#101320] focus:bg-white dark:focus:bg-[#151829] border border-slate-300 dark:border-[#2a2f4c] focus:border-[#6c5ce7] rounded-xl text-slate-900 dark:text-white text-sm outline-none transition-all placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 focus:ring-[#6c5ce7]/15"
                 required
@@ -156,7 +158,7 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
                 tabIndex={-1}
                 onClick={() => setShowNewPassword(!showNewPassword)}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1.5 rounded-lg transition-colors cursor-pointer"
-                title={showNewPassword ? 'Hide password' : 'Show password'}
+                title={showNewPassword ? t('Hide password', 'পাসওয়ার্ড লুকান') : t('Show password', 'পাসওয়ার্ড দেখুন')}
               >
                 {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -166,14 +168,14 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
           {/* Confirm Password Field */}
           <div>
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-              Confirm New Password
+              {t('Confirm New Password', 'নতুন পাসওয়ার্ড নিশ্চিত করুন')}
             </label>
             <div className="relative">
               <input 
                 type={showConfirmPassword ? 'text' : 'password'}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="Re-type new password"
+                placeholder={t('Re-type new password', 'নতুন পাসওয়ার্ড আবার লিখুন')}
                 disabled={loading || success}
                 className="w-full h-11 px-3.5 pr-10 bg-slate-50 dark:bg-[#101320] focus:bg-white dark:focus:bg-[#151829] border border-slate-300 dark:border-[#2a2f4c] focus:border-[#6c5ce7] rounded-xl text-slate-900 dark:text-white text-sm outline-none transition-all placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 focus:ring-[#6c5ce7]/15"
                 required
@@ -185,7 +187,7 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
                 tabIndex={-1}
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1.5 rounded-lg transition-colors cursor-pointer"
-                title={showConfirmPassword ? 'Hide password' : 'Show password'}
+                title={showConfirmPassword ? t('Hide password', 'পাসওয়ার্ড লুকান') : t('Show password', 'পাসওয়ার্ড দেখুন')}
               >
                 {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -194,7 +196,7 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
             {/* Live mismatch hint */}
             {confirmPassword.length > 0 && newPassword !== confirmPassword && (
               <p className="text-[11px] text-red-500 dark:text-red-400 mt-1 font-medium">
-                Passwords do not match
+                {t('Passwords do not match', 'পাসওয়ার্ড মিলছে না')}
               </p>
             )}
           </div>
@@ -207,7 +209,7 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
               disabled={loading}
               className="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-slate-200 dark:border-[#262b47] hover:bg-slate-100 dark:hover:bg-[#181c30] text-slate-700 dark:text-slate-300 font-semibold text-sm transition-colors cursor-pointer disabled:opacity-50"
             >
-              Cancel
+              {t('Cancel', 'বাতিল')}
             </button>
             <button 
               type="submit"
@@ -222,10 +224,10 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
               {loading ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Updating...</span>
+                  <span>{t('Updating...', 'আপডেট হচ্ছে...')}</span>
                 </>
               ) : (
-                <span>Update Password</span>
+                <span>{t('Update Password', 'পাসওয়ার্ড আপডেট করুন')}</span>
               )}
             </button>
           </div>

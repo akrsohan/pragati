@@ -3,8 +3,16 @@ import type { Chat } from '../types';
 import { topicColor } from '../constants';
 import { groupChats, cn } from '../lib/utils';
 import type { WorkspacePanelId } from './WorkspaceHeader';
+import { useLanguage } from '../../../lib/i18n';
 import { BotAvatar } from './BotAvatar';
 import { Icon } from './Icons';
+
+const GROUP_LABEL_BN: Record<string, string> = {
+  Today: 'আজ',
+  Yesterday: 'গতকাল',
+  'Previous 7 Days': 'গত ৭ দিন',
+  Older: 'পুরোনো',
+};
 
 interface Props {
   chats: Chat[];
@@ -37,6 +45,7 @@ export function Sidebar({
   onCloseMobile,
   onExitWorkspace,
 }: Props) {
+  const { t, isBn } = useLanguage();
   const [q, setQ] = useState('');
   const [menuOpenChatId, setMenuOpenChatId] = useState<string | null>(null);
   const [editingChatId, setEditingChatId] = useState<string | null>(null);
@@ -125,7 +134,7 @@ export function Sidebar({
           <button
             type="button"
             onClick={onNew}
-            title="Pragatii AI Teacher"
+            title={t('Pragatii AI Teacher', 'প্রগতি AI টিচার')}
             className="p-0.5 cursor-pointer"
           >
             <BotAvatar size={36} />
@@ -135,8 +144,8 @@ export function Sidebar({
             <button
               type="button"
               onClick={onToggleCollapse}
-              aria-label="Expand sidebar"
-              title="Expand sidebar"
+              aria-label={t('Expand sidebar', 'সাইডবার বড় করুন')}
+              title={t('Expand sidebar', 'সাইডবার বড় করুন')}
               className="flex h-8.5 w-8.5 items-center justify-center rounded-lg border border-[#E2E0EC] dark:border-[#2A2B45] bg-white dark:bg-[#17182B] text-[#646482] dark:text-[#9A98BD] hover:border-[#6E5CF6] hover:text-[#6E5CF6] transition cursor-pointer"
             >
               <Icon name="sidebarExpand" className="h-4 w-4" />
@@ -146,8 +155,8 @@ export function Sidebar({
           <button
             type="button"
             onClick={onNew}
-            aria-label="New Chat"
-            title="New Chat (Ctrl/Cmd + N)"
+            aria-label={t('New Chat', 'নতুন চ্যাট')}
+            title={t('New Chat (Ctrl/Cmd + N)', 'নতুন চ্যাট (Ctrl/Cmd + N)')}
             className="mt-1 flex h-9.5 w-9.5 items-center justify-center rounded-xl bg-gradient-to-r from-[#6E5CF6] to-[#7C6CFF] text-white shadow-xs hover:opacity-95 active:scale-95 transition cursor-pointer"
           >
             <Icon name="plus" className="h-4.5 w-4.5" />
@@ -182,8 +191,8 @@ export function Sidebar({
           <button
             type="button"
             onClick={() => handleNavAction('preferences')}
-            title="Preferences"
-            aria-label="Preferences"
+            title={t('Preferences', 'পছন্দসমূহ')}
+            aria-label={t('Preferences', 'পছন্দসমূহ')}
             className="flex h-8.5 w-8.5 items-center justify-center rounded-lg text-[#646482] dark:text-[#9A98BD] hover:bg-white dark:hover:bg-[#18192C] hover:text-[#6E5CF6] transition cursor-pointer"
           >
             <Icon name="settings" className="h-4 w-4" />
@@ -192,7 +201,7 @@ export function Sidebar({
             type="button"
             onClick={() => handleNavAction('preferences')}
             className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-tr from-[#6E5CF6] to-[#F97316] text-[13px] font-bold text-white shadow-xs cursor-pointer"
-            title={`${userName} · DIU CSE Student`}
+            title={`${userName} · ${t('DIU CSE Student', 'DIU CSE শিক্ষার্থী')}`}
           >
             {userName.charAt(0).toUpperCase()}
           </button>
@@ -211,7 +220,7 @@ export function Sidebar({
         <div className="flex min-w-0 items-center gap-2.5">
           <BotAvatar size={36} />
           <span className="truncate text-[16px] font-bold tracking-tight text-[#18182E] dark:text-white">
-            Pragatii AI
+            {t('Pragatii AI', 'প্রগতি AI')}
           </span>
         </div>
 
@@ -220,8 +229,8 @@ export function Sidebar({
             <button
               type="button"
               onClick={onToggleCollapse}
-              aria-label="Collapse sidebar"
-              title="Collapse sidebar"
+              aria-label={t('Collapse sidebar', 'সাইডবার ছোট করুন')}
+              title={t('Collapse sidebar', 'সাইডবার ছোট করুন')}
               className="hidden lg:flex h-8 w-8 items-center justify-center rounded-lg border border-[#E2E0EC] dark:border-[#2A2B45] bg-white dark:bg-[#17182B] text-[#646482] dark:text-[#9A98BD] hover:border-[#6E5CF6] hover:text-[#18182E] dark:hover:text-white transition cursor-pointer shadow-2xs"
             >
               <Icon name="sidebarCollapse" className="h-4 w-4" />
@@ -231,7 +240,7 @@ export function Sidebar({
             <button
               type="button"
               onClick={onCloseMobile}
-              aria-label="Close sidebar"
+              aria-label={t('Close sidebar', 'সাইডবার বন্ধ করুন')}
               className="flex lg:hidden h-8 w-8 items-center justify-center rounded-lg border border-[#E2E0EC] dark:border-[#2A2B45] bg-white dark:bg-[#17182B] text-[#646482] dark:text-[#9A98BD] transition cursor-pointer"
             >
               <Icon name="close" className="h-4 w-4" />
@@ -249,7 +258,7 @@ export function Sidebar({
         >
           <span className="flex items-center gap-2">
             <Icon name="plus" className="h-4 w-4 shrink-0 text-white" />
-            <span>New Chat</span>
+            <span>{t('New Chat', 'নতুন চ্যাট')}</span>
           </span>
           <span className="rounded-md bg-white/20 px-1.5 py-0.5 font-mono text-[10.5px] font-semibold tracking-tight text-white/95">
             ⌘ N
@@ -264,14 +273,14 @@ export function Sidebar({
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Search chats..."
+            placeholder={t('Search chats...', 'চ্যাট খুঁজুন...')}
             className="w-full bg-transparent p-0 text-[12.5px] text-[#18182E] dark:text-white placeholder:text-[#9A98B8] outline-none border-none"
           />
           {q && (
             <button
               type="button"
               onClick={() => setQ('')}
-              aria-label="Clear search"
+              aria-label={t('Clear search', 'সার্চ মুছুন')}
               className="text-[11px] text-[#9A98B8] hover:text-[#18182E] dark:hover:text-white cursor-pointer"
             >
               ✕
@@ -286,13 +295,15 @@ export function Sidebar({
           <div className="px-3 pt-6 text-center">
             {q ? (
               <p className="text-[12px] text-[#7A78A0] dark:text-[#8E8CB0]">
-                No chats matching &ldquo;{q}&rdquo;
+                {t(`No chats matching “${q}”`, `“${q}” এর সাথে মেলে এমন কোনো চ্যাট নেই`)}
               </p>
             ) : (
               <div className="space-y-1.5 py-5">
-                <p className="text-[12.5px] font-semibold text-[#52526E] dark:text-[#C5C4DC]">No conversations yet</p>
+                <p className="text-[12.5px] font-semibold text-[#52526E] dark:text-[#C5C4DC]">
+                  {t('No conversations yet', 'এখনও কোনো আলোচনা নেই')}
+                </p>
                 <p className="text-[11.5px] text-[#8C8AA8] dark:text-[#7C7A9E]">
-                  Start asking any CSE question to save history here.
+                  {t('Start asking any CSE question to save history here.', 'যেকোনো CSE প্রশ্ন করলে হিস্ট্রি এখানে সংরক্ষিত থাকবে।')}
                 </p>
               </div>
             )}
@@ -301,7 +312,7 @@ export function Sidebar({
           groups.map((g) => (
             <div key={g.label} className="mb-4">
               <div className="px-3 pt-2.5 pb-1.5 text-[10.5px] font-semibold uppercase tracking-wider text-[#9290AC] dark:text-[#6E6C8E]">
-                {g.label}
+                {isBn ? GROUP_LABEL_BN[g.label] ?? g.label : g.label}
               </div>
               <div className="space-y-0.5">
                 {g.items.map((c) => {
@@ -336,7 +347,7 @@ export function Sidebar({
                           <button
                             type="button"
                             onClick={() => handleSaveRename(c.id)}
-                            aria-label="Save title"
+                            aria-label={t('Save title', 'শিরোনাম সেভ করুন')}
                             className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#6E5CF6] text-white cursor-pointer"
                           >
                             <Icon name="check" className="h-3 w-3" />
@@ -344,7 +355,7 @@ export function Sidebar({
                           <button
                             type="button"
                             onClick={handleCancelRename}
-                            aria-label="Cancel rename"
+                            aria-label={t('Cancel rename', 'রিনেম বাতিল করুন')}
                             className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#EAE7F8] dark:bg-[#2C2A48] text-[#555] dark:text-[#BBB] cursor-pointer"
                           >
                             <Icon name="close" className="h-3 w-3" />
@@ -382,7 +393,7 @@ export function Sidebar({
                                 e.stopPropagation();
                                 setMenuOpenChatId(isMenuOpen ? null : c.id);
                               }}
-                              aria-label="Chat actions"
+                              aria-label={t('Chat actions', 'চ্যাট অপশন')}
                               className={cn(
                                 'h-7 w-7 items-center justify-center rounded-lg text-[#9A98B8] hover:bg-[#EFEFFB] dark:hover:bg-[#262744] hover:text-[#18182E] dark:hover:text-white transition cursor-pointer',
                                 isMenuOpen ? 'flex' : 'flex lg:hidden lg:group-hover:flex',
@@ -394,7 +405,7 @@ export function Sidebar({
                             {isMenuOpen && (
                               <div
                                 ref={menuRef}
-                                className="absolute right-0 top-8 z-50 w-32 rounded-xl border border-[#E3E1EE] dark:border-[#2C2D47] bg-white dark:bg-[#1A1B2F] p-1 shadow-lg text-[12px] font-medium"
+                                className="absolute right-0 top-8 z-50 w-36 rounded-xl border border-[#E3E1EE] dark:border-[#2C2D47] bg-white dark:bg-[#1A1B2F] p-1 shadow-lg text-[12px] font-medium"
                               >
                                 <button
                                   type="button"
@@ -402,7 +413,7 @@ export function Sidebar({
                                   className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-[#3A3A54] dark:text-[#D1D0E4] hover:bg-[#F3F1FF] dark:hover:bg-[#262744] hover:text-[#6E5CF6] transition cursor-pointer"
                                 >
                                   <Icon name="edit" className="h-3.5 w-3.5" />
-                                  <span>Rename</span>
+                                  <span>{t('Rename', 'নাম বদলান')}</span>
                                 </button>
                                 <button
                                   type="button"
@@ -410,7 +421,7 @@ export function Sidebar({
                                   className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-[#E11D48] hover:bg-[#FFEAEF] dark:hover:bg-[#3D1A25] transition cursor-pointer"
                                 >
                                   <Icon name="trash" className="h-3.5 w-3.5" />
-                                  <span>Delete</span>
+                                  <span>{t('Delete', 'মুছে ফেলুন')}</span>
                                 </button>
                               </div>
                             )}
@@ -439,7 +450,7 @@ export function Sidebar({
           )}
         >
           <Icon name="settings" className="h-4 w-4 shrink-0 text-[#646482] dark:text-[#9A98BD]" />
-          <span>Preferences</span>
+          <span>{t('Preferences', 'পছন্দসমূহ')}</span>
         </button>
 
         <div ref={profileRef} className="relative">
@@ -456,7 +467,7 @@ export function Sidebar({
                 {userName}
               </div>
               <div className="truncate text-[11px] text-[#7A789A] dark:text-[#9A98BD] mt-0.5 font-medium">
-                DIU CSE Student
+                {t('DIU CSE Student', 'DIU CSE শিক্ষার্থী')}
               </div>
             </div>
             <Icon name="chevronsUpDown" className="h-3.5 w-3.5 shrink-0 text-[#8C8AA8]" />
@@ -473,7 +484,7 @@ export function Sidebar({
                 className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 font-medium text-[#2A2A42] dark:text-[#E2E1F2] hover:bg-[#F5F4FB] dark:hover:bg-[#23243E] cursor-pointer"
               >
                 <Icon name="settings" className="h-4 w-4 text-[#6E5CF6]" />
-                <span>Theme & Language</span>
+                <span>{t('Theme & Language', 'থিম ও ভাষা')}</span>
               </button>
               <button
                 type="button"
@@ -484,7 +495,7 @@ export function Sidebar({
                 className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 font-medium text-[#2A2A42] dark:text-[#E2E1F2] hover:bg-[#F5F4FB] dark:hover:bg-[#23243E] cursor-pointer"
               >
                 <Icon name="helpCircle" className="h-4 w-4 text-[#F97316]" />
-                <span>Shortcuts & Tips</span>
+                <span>{t('Shortcuts & Tips', 'শর্টকাট ও টিপস')}</span>
               </button>
               {onExitWorkspace && (
                 <>
@@ -498,7 +509,7 @@ export function Sidebar({
                     className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 font-medium text-[#52526E] dark:text-[#C5C4DC] hover:bg-[#F5F4FB] dark:hover:bg-[#23243E] cursor-pointer"
                   >
                     <Icon name="arrowLeft" className="h-4 w-4" />
-                    <span>Back to Pragati</span>
+                    <span>{t('Back to Pragati', 'প্রগতিতে ফিরে যান')}</span>
                   </button>
                 </>
               )}
@@ -511,9 +522,14 @@ export function Sidebar({
       {confirmDeleteId && (
         <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/45 p-4 backdrop-blur-xs">
           <div className="w-full max-w-sm rounded-2xl border border-[#E3E1EE] dark:border-[#2C2D47] bg-white dark:bg-[#17182B] p-5 shadow-2xl">
-            <h3 className="text-[15px] font-bold text-[#18182E] dark:text-white">Delete conversation?</h3>
+            <h3 className="text-[15px] font-bold text-[#18182E] dark:text-white">
+              {t('Delete conversation?', 'আলোচনা মুছে ফেলবেন?')}
+            </h3>
             <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#6A6888] dark:text-[#9A98BD]">
-              This conversation and all its messages will be removed permanently.
+              {t(
+                'This conversation and all its messages will be removed permanently.',
+                'এই আলোচনা এবং এর সব মেসেজ স্থায়ীভাবে মুছে যাবে।'
+              )}
             </p>
             <div className="mt-5 flex items-center justify-end gap-2.5">
               <button
@@ -521,14 +537,14 @@ export function Sidebar({
                 onClick={() => setConfirmDeleteId(null)}
                 className="h-8.5 rounded-lg border border-[#E3E1EE] dark:border-[#2C2D47] bg-white dark:bg-[#1D1E34] px-3.5 text-[12px] font-semibold text-[#42425A] dark:text-[#C5C4DC] hover:bg-[#F5F4FA] transition cursor-pointer"
               >
-                Cancel
+                {t('Cancel', 'বাতিল')}
               </button>
               <button
                 type="button"
                 onClick={handleConfirmDelete}
                 className="h-8.5 rounded-lg bg-[#E11D48] px-3.5 text-[12px] font-semibold text-white shadow-xs hover:bg-[#D01740] active:scale-95 transition cursor-pointer"
               >
-                Delete
+                {t('Delete', 'মুছে ফেলুন')}
               </button>
             </div>
           </div>

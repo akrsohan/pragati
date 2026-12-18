@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Field, Skill, RoadmapStep, SkillResource } from '../types';
 import { X, Plus, Trash2, Edit2, Check, Save, FileText, Link, Youtube, Github, Globe, UploadCloud, Copy, Database, ExternalLink, BookOpen, FileCheck, Video, GraduationCap, PlayCircle } from 'lucide-react';
 import { uploadResourcePdf } from '../lib/supabaseService';
+import { useLanguage } from '../lib/i18n';
 
 interface SkillModalProps {
   isOpen: boolean;
@@ -18,6 +19,7 @@ export const SkillModal: React.FC<SkillModalProps> = ({
   fields,
   initialData
 }) => {
+  const { t, td, fmtNum, isBn } = useLanguage();
   const [name, setName] = useState(initialData?.name || '');
   const [description, setDescription] = useState(initialData?.description || '');
   const [selectedFieldIds, setSelectedFieldIds] = useState<string[]>(() => {
@@ -92,16 +94,16 @@ export const SkillModal: React.FC<SkillModalProps> = ({
         </button>
 
         <h3 className="text-lg sm:text-xl font-extrabold text-[#1a1c2e] dark:text-white mb-4 sm:mb-6 pr-8">
-          {initialData ? 'Edit Skill Track' : 'Add New Skill Track'}
+          {initialData ? t('Edit Skill Track', 'স্কিল ট্র্যাক সম্পাদনা করুন') : t('Add New Skill Track', 'নতুন স্কিল ট্র্যাক যোগ করুন')}
         </h3>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="field-label">Skill Name</label>
+            <label className="field-label">{t('Skill Name', 'স্কিলের নাম')}</label>
             <input 
               type="text" 
               className="field-input" 
-              placeholder="e.g. TypeScript, Docker, Flutter"
+              placeholder={t('e.g. TypeScript, Docker, Flutter', 'যেমন: TypeScript, Docker, Flutter')}
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
@@ -109,10 +111,10 @@ export const SkillModal: React.FC<SkillModalProps> = ({
           </div>
 
           <div>
-            <label className="field-label">Short Description</label>
+            <label className="field-label">{t('Short Description', 'সংক্ষিপ্ত বিবরণ')}</label>
             <textarea 
               className="field-input min-h-[70px]" 
-              placeholder="Brief description of this roadmap..."
+              placeholder={t('Brief description of this roadmap...', 'এই রোডম্যাপের সংক্ষিপ্ত বিবরণ...')}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
             />
@@ -123,11 +125,11 @@ export const SkillModal: React.FC<SkillModalProps> = ({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 mb-2.5">
               <div>
                 <label className="text-xs font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
-                  <span>Assigned Fields / Categories</span>
+                  <span>{t('Assigned Fields / Categories', 'নির্ধারিত ক্ষেত্র / বিভাগ')}</span>
                   <span className="text-rose-500 font-bold">*</span>
                 </label>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                  Select one or more fields where this skill will appear
+                  {t('Select one or more fields where this skill will appear', 'এই স্কিলটি কোন ক্ষেত্রগুলোতে দেখাবে তা নির্বাচন করুন')}
                 </p>
               </div>
 
@@ -137,12 +139,14 @@ export const SkillModal: React.FC<SkillModalProps> = ({
                   onClick={selectedFieldIds.length === fields.length ? () => setSelectedFieldIds([fields[0]?.id || 'field-1']) : selectAllFields}
                   className="text-[11px] font-bold text-[#6c5ce7] dark:text-[#a29bfe] hover:underline cursor-pointer px-2 py-0.5 rounded-md hover:bg-purple-50 dark:hover:bg-purple-950/30 transition-colors"
                 >
-                  {selectedFieldIds.length === fields.length ? 'Reset' : 'Select All'}
+                  {selectedFieldIds.length === fields.length ? t('Reset', 'রিসেট') : t('Select All', 'সব নির্বাচন')}
                 </button>
                 <span className="text-slate-300 dark:text-slate-700">|</span>
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-black px-2.5 py-1 rounded-lg bg-purple-100/80 dark:bg-purple-950/60 text-[#6c5ce7] dark:text-purple-300 border border-purple-200 dark:border-purple-800/60 shrink-0">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#6c5ce7] dark:bg-purple-400"></span>
-                  {selectedFieldIds.length} {selectedFieldIds.length === 1 ? 'Field' : 'Fields'} Selected
+                  {isBn
+                    ? `${fmtNum(selectedFieldIds.length)}টি ক্ষেত্র নির্বাচিত`
+                    : `${selectedFieldIds.length} ${selectedFieldIds.length === 1 ? 'Field' : 'Fields'} Selected`}
                 </span>
               </div>
             </div>
@@ -176,10 +180,10 @@ export const SkillModal: React.FC<SkillModalProps> = ({
                               ? 'text-[#6c5ce7] dark:text-purple-300'
                               : 'text-slate-800 dark:text-slate-200 group-hover:text-[#6c5ce7] dark:group-hover:text-purple-300'
                           }`}>
-                            {f.name}
+                            {td(f.name)}
                           </div>
                           <div className="text-[10px] text-slate-600 dark:text-slate-300 truncate">
-                            {isSelected ? '✓ Associated' : 'Click to add'}
+                            {isSelected ? t('✓ Associated', '✓ যুক্ত আছে') : t('Click to add', 'যোগ করতে ক্লিক করুন')}
                           </div>
                         </div>
                       </div>
@@ -200,7 +204,7 @@ export const SkillModal: React.FC<SkillModalProps> = ({
               {selectedFieldIds.length > 0 && (
                 <div className="mt-3 pt-2.5 border-t border-slate-200/80 dark:border-[#1e233d] flex flex-wrap items-center gap-1.5">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mr-1">
-                    Active in:
+                    {t('Active in:', 'সক্রিয় আছে:')}
                   </span>
                   {selectedFieldIds.map(fid => {
                     const fieldObj = fields.find(f => f.id === fid);
@@ -211,7 +215,7 @@ export const SkillModal: React.FC<SkillModalProps> = ({
                         className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/50 text-[#6c5ce7] dark:text-purple-300 border border-purple-200 dark:border-purple-800/40"
                       >
                         <span className="text-xs">{fieldObj.icon}</span>
-                        <span>{fieldObj.name}</span>
+                        <span>{td(fieldObj.name)}</span>
                         {selectedFieldIds.length > 1 && (
                           <button
                             type="button"
@@ -220,7 +224,7 @@ export const SkillModal: React.FC<SkillModalProps> = ({
                               toggleField(fid);
                             }}
                             className="ml-0.5 hover:text-red-500 transition-colors cursor-pointer"
-                            title={`Remove from ${fieldObj.name}`}
+                            title={isBn ? `${td(fieldObj.name)} থেকে সরান` : `Remove from ${fieldObj.name}`}
                           >
                             <X className="w-3 h-3" />
                           </button>
@@ -234,31 +238,31 @@ export const SkillModal: React.FC<SkillModalProps> = ({
 
             {selectedFieldIds.length === 0 && (
               <p className="text-[11px] text-red-500 mt-1.5 font-medium">
-                Please select at least one field for this skill.
+                {t('Please select at least one field for this skill.', 'এই স্কিলের জন্য অন্তত একটি ক্ষেত্র নির্বাচন করুন।')}
               </p>
             )}
           </div>
 
           <div className="row2">
             <div>
-              <label className="field-label">Difficulty Level</label>
+              <label className="field-label">{t('Difficulty Level', 'কঠিনতার স্তর')}</label>
               <select 
                 className="field-input"
                 value={difficulty}
                 onChange={(e) => setDifficulty(e.target.value)}
               >
-                <option value="Beginner">Beginner</option>
-                <option value="Intermediate">Intermediate</option>
-                <option value="Advanced">Advanced</option>
+                <option value="Beginner">{t('Beginner', 'প্রাথমিক')}</option>
+                <option value="Intermediate">{t('Intermediate', 'মধ্যম')}</option>
+                <option value="Advanced">{t('Advanced', 'উন্নত')}</option>
               </select>
             </div>
             <div>
-              <label className="field-label">Icon Badge (1-2 chars)</label>
+              <label className="field-label">{t('Icon Badge (1-2 chars)', 'আইকন ব্যাজ (১-২ অক্ষর)')}</label>
               <input 
                 type="text" 
                 className="field-input" 
                 maxLength={3}
-                placeholder="e.g. TS, PY"
+                placeholder={t('e.g. TS, PY', 'যেমন: TS, PY')}
                 value={icon}
                 onChange={(e) => setIcon(e.target.value)}
               />
@@ -266,7 +270,7 @@ export const SkillModal: React.FC<SkillModalProps> = ({
           </div>
 
           <div>
-            <label className="field-label">Badge Color</label>
+            <label className="field-label">{t('Badge Color', 'ব্যাজের রঙ')}</label>
             <input 
               type="color" 
               className="field-input h-[46px] p-1 cursor-pointer" 
@@ -281,14 +285,14 @@ export const SkillModal: React.FC<SkillModalProps> = ({
               onClick={onClose} 
               className="btn-ghost"
             >
-              Cancel
+              {t('Cancel', 'বাতিল')}
             </button>
             <button 
               type="submit" 
               className="btn-primary flex1 flex items-center justify-center gap-2"
             >
               <Save className="w-4 h-4" />
-              {initialData ? 'Update Skill' : 'Create Skill'}
+              {initialData ? t('Update Skill', 'স্কিল আপডেট করুন') : t('Create Skill', 'স্কিল তৈরি করুন')}
             </button>
           </div>
         </form>
@@ -310,6 +314,7 @@ export const FieldModal: React.FC<FieldModalProps> = ({
   onSave,
   initialData
 }) => {
+  const { t } = useLanguage();
   const [name, setName] = useState(initialData?.name || '');
   const [description, setDescription] = useState(initialData?.description || '');
   const [icon, setIcon] = useState(initialData?.icon || '💻');
@@ -346,16 +351,16 @@ export const FieldModal: React.FC<FieldModalProps> = ({
         </button>
 
         <h3 className="text-lg sm:text-xl font-extrabold text-[#1a1c2e] dark:text-white mb-4 pr-8">
-          {initialData ? 'Edit Field / Category' : 'Add New Field / Category'}
+          {initialData ? t('Edit Field / Category', 'ক্ষেত্র / বিভাগ সম্পাদনা করুন') : t('Add New Field / Category', 'নতুন ক্ষেত্র / বিভাগ যোগ করুন')}
         </h3>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="field-label">Field Name</label>
+            <label className="field-label">{t('Field Name', 'ক্ষেত্রের নাম')}</label>
             <input 
               type="text" 
               className="field-input" 
-              placeholder="e.g. Artificial Intelligence, Mobile Apps"
+              placeholder={t('e.g. Artificial Intelligence, Mobile Apps', 'যেমন: কৃত্রিম বুদ্ধিমত্তা, মোবাইল অ্যাপ')}
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
@@ -363,22 +368,22 @@ export const FieldModal: React.FC<FieldModalProps> = ({
           </div>
 
           <div>
-            <label className="field-label">Description</label>
+            <label className="field-label">{t('Description', 'বিবরণ')}</label>
             <textarea 
               className="field-input min-h-[70px]" 
-              placeholder="Brief overview of this field..."
+              placeholder={t('Brief overview of this field...', 'এই ক্ষেত্রের সংক্ষিপ্ত বিবরণ...')}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
             />
           </div>
 
           <div>
-            <label className="field-label">Icon / Emoji</label>
+            <label className="field-label">{t('Icon / Emoji', 'আইকন / ইমোজি')}</label>
             <input 
               type="text" 
               className="field-input" 
               maxLength={4}
-              placeholder="e.g. 🤖, 📱"
+              placeholder={t('e.g. 🤖, 📱', 'যেমন: 🤖, 📱')}
               value={icon}
               onChange={(e) => setIcon(e.target.value)}
             />
@@ -390,14 +395,14 @@ export const FieldModal: React.FC<FieldModalProps> = ({
               onClick={onClose} 
               className="btn-ghost"
             >
-              Cancel
+              {t('Cancel', 'বাতিল')}
             </button>
             <button 
               type="submit" 
               className="btn-primary flex1 flex items-center justify-center gap-2"
             >
               <Save className="w-4 h-4" />
-              {initialData ? 'Update Field' : 'Create Field'}
+              {initialData ? t('Update Field', 'ক্ষেত্র আপডেট করুন') : t('Create Field', 'ক্ষেত্র তৈরি করুন')}
             </button>
           </div>
         </form>
@@ -425,6 +430,7 @@ export const StepModal: React.FC<StepModalProps> = ({
   nextOrder,
   initialData
 }) => {
+  const { t, td, fmtNum, isBn } = useLanguage();
   const [title, setTitle] = useState(initialData?.title || '');
   const [description, setDescription] = useState(initialData?.description || '');
   const [resourceLink, setResourceLink] = useState(initialData?.resource_link || '');
@@ -477,19 +483,21 @@ export const StepModal: React.FC<StepModalProps> = ({
         </button>
 
         <h3 className="text-lg sm:text-xl font-extrabold text-[#1a1c2e] dark:text-white mb-1 pr-8">
-          {initialData ? 'Edit Roadmap Step' : 'Add Roadmap Step'}
+          {initialData ? t('Edit Roadmap Step', 'রোডম্যাপ ধাপ সম্পাদনা করুন') : t('Add Roadmap Step', 'রোডম্যাপ ধাপ যোগ করুন')}
         </h3>
         <p className="text-xs text-[#8a8ca3] dark:text-slate-400 mb-6">
-          For {skillName} (Step #{initialData?.step_order || nextOrder})
+          {isBn
+            ? `${td(skillName)} এর জন্য (ধাপ #${fmtNum(initialData?.step_order || nextOrder)})`
+            : `For ${skillName} (Step #${initialData?.step_order || nextOrder})`}
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="field-label">Step Title</label>
+            <label className="field-label">{t('Step Title', 'ধাপের শিরোনাম')}</label>
             <input 
               type="text" 
               className="field-input" 
-              placeholder="e.g. Learn Semantic HTML"
+              placeholder={t('e.g. Learn Semantic HTML', 'যেমন: Semantic HTML শিখুন')}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               required
@@ -497,10 +505,10 @@ export const StepModal: React.FC<StepModalProps> = ({
           </div>
 
           <div>
-            <label className="field-label">Topics / Concepts</label>
+            <label className="field-label">{t('Topics / Concepts', 'বিষয় / ধারণা')}</label>
             <textarea 
               className="field-input min-h-[80px]" 
-              placeholder="e.g. header, nav, main, footer, article tags..."
+              placeholder={t('e.g. header, nav, main, footer, article tags...', 'যেমন: header, nav, main, footer, article ট্যাগ...')}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               required
@@ -509,7 +517,7 @@ export const StepModal: React.FC<StepModalProps> = ({
 
           <div>
             <label className="field-label flex flex-wrap items-center justify-between gap-1.5">
-              <span>Documentation / Guide URL (Optional)</span>
+              <span>{t('Documentation / Guide URL (Optional)', 'ডকুমেন্টেশন / গাইড URL (ঐচ্ছিক)')}</span>
               {resourceLink && (
                 <a
                   href={resourceLink}
@@ -517,7 +525,7 @@ export const StepModal: React.FC<StepModalProps> = ({
                   rel="noreferrer"
                   className="text-[11px] font-bold text-[#6c5ce7] hover:underline inline-flex items-center gap-1"
                 >
-                  <span>Test Link</span>
+                  <span>{t('Test Link', 'লিংক পরীক্ষা করুন')}</span>
                   <ExternalLink className="w-3 h-3" />
                 </a>
               )}
@@ -530,7 +538,7 @@ export const StepModal: React.FC<StepModalProps> = ({
               onChange={(e) => setResourceLink(e.target.value)}
             />
             <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-              Link to official documentation, tutorial, or web reference.
+              {t('Link to official documentation, tutorial, or web reference.', 'অফিসিয়াল ডকুমেন্টেশন, টিউটোরিয়াল বা ওয়েব রেফারেন্সের লিংক দিন।')}
             </p>
           </div>
 
@@ -538,7 +546,7 @@ export const StepModal: React.FC<StepModalProps> = ({
             <label className="field-label flex flex-wrap items-center justify-between gap-1.5 !mb-1 text-amber-950 dark:text-amber-200">
               <span className="flex items-center gap-1.5 font-bold">
                 <FileText className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
-                <span>Google Drive / PDF Resource Link (Optional)</span>
+                <span>{t('Google Drive / PDF Resource Link (Optional)', 'Google Drive / PDF রিসোর্স লিংক (ঐচ্ছিক)')}</span>
               </span>
               {driveLink && (
                 <a
@@ -547,7 +555,7 @@ export const StepModal: React.FC<StepModalProps> = ({
                   rel="noreferrer"
                   className="text-[11px] font-bold text-amber-700 dark:text-amber-300 hover:underline inline-flex items-center gap-1"
                 >
-                  <span>Open Drive Link</span>
+                  <span>{t('Open Drive Link', 'Drive লিংক খুলুন')}</span>
                   <ExternalLink className="w-3 h-3" />
                 </a>
               )}
@@ -555,17 +563,17 @@ export const StepModal: React.FC<StepModalProps> = ({
             <input 
               type="url" 
               className="field-input !bg-white dark:!bg-[#101321] !border-amber-200 dark:!border-amber-800/60 focus:!ring-amber-500" 
-              placeholder="https://drive.google.com/file/d/... or PDF URL"
+              placeholder={t('https://drive.google.com/file/d/... or PDF URL', 'https://drive.google.com/file/d/... বা PDF লিংক')}
               value={driveLink}
               onChange={(e) => setDriveLink(e.target.value)}
             />
             <div className="flex items-center justify-between flex-wrap gap-2 mt-1.5">
               <p className="text-[11px] text-amber-900/80 dark:text-amber-300/80 leading-tight">
-                Share custom lecture notes, slide decks, cheatsheets, or topic PDF from Google Drive.
+                {t('Share custom lecture notes, slide decks, cheatsheets, or topic PDF from Google Drive.', 'Google Drive থেকে লেকচার নোট, স্লাইড, চিটশিট বা PDF শেয়ার করুন।')}
               </p>
               {driveLink && (
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-200/60 dark:bg-amber-900/60 text-amber-900 dark:text-amber-200">
-                  {isGoogleDriveUrl(driveLink) ? '✓ Google Drive link' : isPdfUrl(driveLink) ? '✓ PDF file link' : '✓ Resource link'}
+                  {isGoogleDriveUrl(driveLink) ? t('✓ Google Drive link', '✓ Google Drive লিংক') : isPdfUrl(driveLink) ? t('✓ PDF file link', '✓ PDF ফাইল লিংক') : t('✓ Resource link', '✓ রিসোর্স লিংক')}
                 </span>
               )}
             </div>
@@ -577,14 +585,14 @@ export const StepModal: React.FC<StepModalProps> = ({
               onClick={onClose} 
               className="btn-ghost"
             >
-              Cancel
+              {t('Cancel', 'বাতিল')}
             </button>
             <button 
               type="submit" 
               className="btn-primary flex1 flex items-center justify-center gap-2"
             >
               {initialData ? <Save className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-              {initialData ? 'Update Step' : 'Add Step'}
+              {initialData ? t('Update Step', 'ধাপ আপডেট করুন') : t('Add Step', 'ধাপ যোগ করুন')}
             </button>
           </div>
         </form>
@@ -610,6 +618,7 @@ export const ResourceModal: React.FC<ResourceModalProps> = ({
   skillName,
   initialData
 }) => {
+  const { t, td, isBn } = useLanguage();
   const [type, setType] = useState<'document' | 'reference'>(initialData?.type || 'document');
   const [format, setFormat] = useState<'pdf' | 'drive' | 'link' | 'youtube' | 'github' | 'article'>(initialData?.format || 'link');
   const [title, setTitle] = useState(initialData?.title || '');
@@ -638,7 +647,7 @@ export const ResourceModal: React.FC<ResourceModalProps> = ({
     if (!file) return;
 
     if (!file.name.toLowerCase().endsWith('.pdf') && file.type !== 'application/pdf') {
-      alert('Please upload a valid PDF document.');
+      alert(t('Please upload a valid PDF document.', 'অনুগ্রহ করে একটি বৈধ PDF ফাইল আপলোড করুন।'));
       return;
     }
 
@@ -654,7 +663,7 @@ export const ResourceModal: React.FC<ResourceModalProps> = ({
         setTitle(`${cleanName} (PDF)`);
       }
     } catch (err: any) {
-      alert('Failed to process PDF: ' + (err?.message || 'Unknown error'));
+      alert(t('Failed to process PDF: ', 'PDF প্রসেস করতে ব্যর্থ: ') + (err?.message || t('Unknown error', 'অজানা ত্রুটি')));
     } finally {
       setUploadingPdf(false);
     }
@@ -692,16 +701,18 @@ export const ResourceModal: React.FC<ResourceModalProps> = ({
           </div>
           <div className="min-w-0">
             <h3 className="text-base sm:text-lg font-black text-[#1a1c2e] dark:text-white leading-tight">
-              {initialData ? 'Edit Resource & Material' : 'Add Resource & Material'}
+              {initialData ? t('Edit Resource & Material', 'রিসোর্স ও ম্যাটেরিয়াল সম্পাদনা করুন') : t('Add Resource & Material', 'রিসোর্স ও ম্যাটেরিয়াল যোগ করুন')}
             </h3>
-            <p className="text-xs text-[#8a8ca3] dark:text-slate-400 truncate">For {skillName} roadmap</p>
+            <p className="text-xs text-[#8a8ca3] dark:text-slate-400 truncate">
+              {isBn ? `${td(skillName)} রোডম্যাপের জন্য` : `For ${skillName} roadmap`}
+            </p>
           </div>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4 mt-5">
           {/* Category Tabs: Document vs Reference */}
           <div>
-            <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1.5">Resource Category</label>
+            <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1.5">{t('Resource Category', 'রিসোর্সের বিভাগ')}</label>
             <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-2 p-1 bg-slate-100 dark:bg-[#101321] rounded-xl border border-slate-200 dark:border-[#23273e]">
               <button
                 type="button"
@@ -718,7 +729,7 @@ export const ResourceModal: React.FC<ResourceModalProps> = ({
                 }`}
               >
                 <FileText className="w-3.5 h-3.5" />
-                <span>Document / PDF / Drive</span>
+                <span>{t('Document / PDF / Drive', 'ডকুমেন্ট / PDF / Drive')}</span>
               </button>
               <button
                 type="button"
@@ -735,14 +746,14 @@ export const ResourceModal: React.FC<ResourceModalProps> = ({
                 }`}
               >
                 <Youtube className="w-3.5 h-3.5 text-red-500 fill-current" />
-                <span>Video Class &amp; References</span>
+                <span>{t('Video Class & References', 'ভিডিও ক্লাস ও রেফারেন্স')}</span>
               </button>
             </div>
           </div>
 
           {/* Format Selector */}
           <div>
-            <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1.5">Format Type</label>
+            <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1.5">{t('Format Type', 'ফরম্যাটের ধরন')}</label>
             <div className="flex flex-wrap gap-1.5">
               {type === 'document' ? (
                 <>
@@ -753,7 +764,7 @@ export const ResourceModal: React.FC<ResourceModalProps> = ({
                       format === 'link' ? 'bg-[#6c5ce7] text-white border-[#6c5ce7]' : 'bg-white dark:bg-[#101321] border-slate-200 dark:border-[#23273e] text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#1e2238]'
                     }`}
                   >
-                    <Globe className="w-3.5 h-3.5" /> Web Docs / Page
+                    <Globe className="w-3.5 h-3.5" /> {t('Web Docs / Page', 'ওয়েব ডক / পেজ')}
                   </button>
                   <button
                     type="button"
@@ -762,7 +773,7 @@ export const ResourceModal: React.FC<ResourceModalProps> = ({
                       format === 'pdf' ? 'bg-[#6c5ce7] text-white border-[#6c5ce7]' : 'bg-white dark:bg-[#101321] border-slate-200 dark:border-[#23273e] text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#1e2238]'
                     }`}
                   >
-                    <FileText className="w-3.5 h-3.5 text-red-400" /> Direct PDF Note
+                    <FileText className="w-3.5 h-3.5 text-red-400" /> {t('Direct PDF Note', 'সরাসরি PDF নোট')}
                   </button>
                   <button
                     type="button"
@@ -771,7 +782,7 @@ export const ResourceModal: React.FC<ResourceModalProps> = ({
                       format === 'drive' ? 'bg-[#6c5ce7] text-white border-[#6c5ce7]' : 'bg-white dark:bg-[#101321] border-slate-200 dark:border-[#23273e] text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#1e2238]'
                     }`}
                   >
-                    <Link className="w-3.5 h-3.5 text-amber-500" /> Google Drive Notes
+                    <Link className="w-3.5 h-3.5 text-amber-500" /> {t('Google Drive Notes', 'Google Drive নোট')}
                   </button>
                 </>
               ) : (
@@ -784,7 +795,7 @@ export const ResourceModal: React.FC<ResourceModalProps> = ({
                     }`}
                   >
                     <Youtube className="w-3.5 h-3.5 fill-current" />
-                    <span>Video Class / Lecture</span>
+                    <span>{t('Video Class / Lecture', 'ভিডিও ক্লাস / লেকচার')}</span>
                   </button>
                   <button
                     type="button"
@@ -793,7 +804,7 @@ export const ResourceModal: React.FC<ResourceModalProps> = ({
                       format === 'article' ? 'bg-[#6c5ce7] text-white border-[#6c5ce7]' : 'bg-white dark:bg-[#101321] border-slate-200 dark:border-[#23273e] text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#1e2238]'
                     }`}
                   >
-                    <BookOpen className="w-3.5 h-3.5 text-emerald-500" /> Article / Blog
+                    <BookOpen className="w-3.5 h-3.5 text-emerald-500" /> {t('Article / Blog', 'আর্টিকেল / ব্লগ')}
                   </button>
                   <button
                     type="button"
@@ -802,7 +813,7 @@ export const ResourceModal: React.FC<ResourceModalProps> = ({
                       format === 'github' ? 'bg-[#6c5ce7] text-white border-[#6c5ce7]' : 'bg-white dark:bg-[#101321] border-slate-200 dark:border-[#23273e] text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#1e2238]'
                     }`}
                   >
-                    <Github className="w-3.5 h-3.5 text-slate-800 dark:text-slate-200" /> GitHub Repository
+                    <Github className="w-3.5 h-3.5 text-slate-800 dark:text-slate-200" /> {t('GitHub Repository', 'GitHub রিপোজিটরি')}
                   </button>
                   <button
                     type="button"
@@ -811,7 +822,7 @@ export const ResourceModal: React.FC<ResourceModalProps> = ({
                       format === 'link' ? 'bg-[#6c5ce7] text-white border-[#6c5ce7]' : 'bg-white dark:bg-[#101321] border-slate-200 dark:border-[#23273e] text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#1e2238]'
                     }`}
                   >
-                    <Globe className="w-3.5 h-3.5 text-sky-500" /> External Tool / Site
+                    <Globe className="w-3.5 h-3.5 text-sky-500" /> {t('External Tool / Site', 'এক্সটার্নাল টুল / সাইট')}
                   </button>
                 </>
               )}
@@ -835,10 +846,10 @@ export const ResourceModal: React.FC<ResourceModalProps> = ({
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">
-                      {uploadedFileName || 'Upload PDF Document directly'}
+                      {uploadedFileName || t('Upload PDF Document directly', 'সরাসরি PDF ডকুমেন্ট আপলোড করুন')}
                     </div>
                     <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                      {uploadingPdf ? 'Uploading file...' : uploadedFileName ? 'PDF linked successfully' : 'Supports books, lecture slides & cheat sheets'}
+                      {uploadingPdf ? t('Uploading file...', 'ফাইল আপলোড হচ্ছে...') : uploadedFileName ? t('PDF linked successfully', 'PDF সফলভাবে যুক্ত হয়েছে') : t('Supports books, lecture slides & cheat sheets', 'বই, লেকচার স্লাইড ও চিটশিট সাপোর্ট করে')}
                     </div>
                   </div>
                 </div>
@@ -849,7 +860,7 @@ export const ResourceModal: React.FC<ResourceModalProps> = ({
                   className="w-full sm:w-auto justify-center px-3 py-2 sm:py-1.5 bg-white dark:bg-[#1e2238] border border-slate-300 dark:border-[#2e3452] hover:border-[#6c5ce7] text-[#6c5ce7] dark:text-purple-300 text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs shrink-0"
                 >
                   <UploadCloud className="w-3.5 h-3.5" />
-                  {uploadingPdf ? 'Processing...' : uploadedFileName ? 'Change PDF' : 'Select PDF File'}
+                  {uploadingPdf ? t('Processing...', 'প্রসেস হচ্ছে...') : uploadedFileName ? t('Change PDF', 'PDF পরিবর্তন করুন') : t('Select PDF File', 'PDF ফাইল নির্বাচন করুন')}
                 </button>
               </div>
             </div>
@@ -858,16 +869,16 @@ export const ResourceModal: React.FC<ResourceModalProps> = ({
           {/* Resource Title */}
           <div>
             <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">
-              Resource Title <span className="text-red-500">*</span>
+              {t('Resource Title', 'রিসোর্সের শিরোনাম')} <span className="text-red-500">*</span>
             </label>
             <input 
               type="text" 
               className="field-input" 
               placeholder={
-                format === 'youtube' ? 'e.g. Traversy Media — Complete Crash Course' :
-                format === 'drive' ? 'e.g. Official Lecture Notes & Cheatsheets (Drive)' :
-                format === 'pdf' ? 'e.g. Master Guide to Clean Code (PDF)' :
-                'e.g. MDN Web Docs — Official Reference'
+                format === 'youtube' ? t('e.g. Traversy Media — Complete Crash Course', 'যেমন: Traversy Media — সম্পূর্ণ ক্র্যাশ কোর্স') :
+                format === 'drive' ? t('e.g. Official Lecture Notes & Cheatsheets (Drive)', 'যেমন: অফিসিয়াল লেকচার নোট ও চিটশিট (Drive)') :
+                format === 'pdf' ? t('e.g. Master Guide to Clean Code (PDF)', 'যেমন: ক্লিন কোড মাস্টার গাইড (PDF)') :
+                t('e.g. MDN Web Docs — Official Reference', 'যেমন: MDN Web Docs — অফিসিয়াল রেফারেন্স')
               }
               value={title}
               onChange={(e) => setTitle(e.target.value)}
@@ -878,7 +889,7 @@ export const ResourceModal: React.FC<ResourceModalProps> = ({
           {/* Resource URL */}
           <div>
             <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">
-              URL / Link <span className="text-red-500">*</span>
+              {t('URL / Link', 'URL / লিংক')} <span className="text-red-500">*</span>
             </label>
             <input 
               type="url" 
@@ -914,11 +925,11 @@ export const ResourceModal: React.FC<ResourceModalProps> = ({
           {/* Description */}
           <div>
             <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">
-              Short Note or Description (Optional)
+              {t('Short Note or Description (Optional)', 'সংক্ষিপ্ত নোট বা বিবরণ (ঐচ্ছিক)')}
             </label>
             <textarea 
               className="field-input min-h-[60px]" 
-              placeholder="What will learners gain from this material?"
+              placeholder={t('What will learners gain from this material?', 'শিক্ষার্থীরা এই ম্যাটেরিয়াল থেকে কী শিখবে?')}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
             />
@@ -931,7 +942,7 @@ export const ResourceModal: React.FC<ResourceModalProps> = ({
               onClick={onClose} 
               className="btn-ghost"
             >
-              Cancel
+              {t('Cancel', 'বাতিল')}
             </button>
             <button 
               type="submit" 
@@ -939,7 +950,7 @@ export const ResourceModal: React.FC<ResourceModalProps> = ({
               className="btn-primary flex1 flex items-center justify-center gap-2"
             >
               <Save className="w-4 h-4" />
-              {initialData ? 'Update Material' : 'Save Material'}
+              {initialData ? t('Update Material', 'ম্যাটেরিয়াল আপডেট করুন') : t('Save Material', 'ম্যাটেরিয়াল সংরক্ষণ করুন')}
             </button>
           </div>
         </form>
@@ -954,6 +965,7 @@ interface SqlCodeModalProps {
 }
 
 export const SqlCodeModal: React.FC<SqlCodeModalProps> = ({ isOpen, onClose }) => {
+  const { t } = useLanguage();
   const [copied, setCopied] = useState(false);
 
   if (!isOpen) return null;
@@ -1206,10 +1218,10 @@ WITH CHECK (auth.role() = 'authenticated');
           </div>
           <div className="min-w-0">
             <h3 className="text-base sm:text-lg font-black text-[#1a1c2e] dark:text-white">
-              Supabase SQL Schema Script
+              {t('Supabase SQL Schema Script', 'Supabase SQL স্কিমা স্ক্রিপ্ট')}
             </h3>
             <p className="text-xs text-[#8a8ca3] dark:text-slate-400">
-              Copy &amp; run this SQL in your Supabase SQL Editor to support persistent Roadmaps &amp; Resources.
+              {t('Copy & run this SQL in your Supabase SQL Editor to support persistent Roadmaps & Resources.', 'রোডম্যাপ ও রিসোর্স সংরক্ষণের জন্য এই SQL আপনার Supabase SQL Editor-এ কপি করে রান করুন।')}
             </p>
           </div>
         </div>
@@ -1226,12 +1238,12 @@ WITH CHECK (auth.role() = 'authenticated');
               {copied ? (
                 <>
                   <Check className="w-3.5 h-3.5" />
-                  <span>Copied!</span>
+                  <span>{t('Copied!', 'কপি হয়েছে!')}</span>
                 </>
               ) : (
                 <>
                   <Copy className="w-3.5 h-3.5" />
-                  <span>Copy SQL Code</span>
+                  <span>{t('Copy SQL Code', 'SQL কোড কপি করুন')}</span>
                 </>
               )}
             </button>
@@ -1242,9 +1254,12 @@ WITH CHECK (auth.role() = 'authenticated');
         </div>
 
         <div className="p-3 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/40 rounded-xl flex items-start gap-2.5 text-xs text-amber-900 dark:text-amber-200">
-          <span className="font-bold text-amber-700 dark:text-amber-300 mt-0.5">ℹ️ Storage Note:</span>
+          <span className="font-bold text-amber-700 dark:text-amber-300 mt-0.5">{t('ℹ️ Storage Note:', 'ℹ️ স্টোরেজ নোট:')}</span>
           <div>
-            For direct PDF uploads to work smoothly with Supabase Storage, make sure to create a Public bucket named <b>"skill-materials"</b> in your Supabase project under <b>Storage &gt; New Bucket</b>.
+            {t(
+              'For direct PDF uploads to work smoothly with Supabase Storage, make sure to create a Public bucket named "skill-materials" in your Supabase project under Storage > New Bucket.',
+              'সরাসরি PDF আপলোডের জন্য আপনার Supabase প্রজেক্টে Storage > New Bucket-এ গিয়ে "skill-materials" নামে একটি Public bucket তৈরি করুন।'
+            )}
           </div>
         </div>
 
@@ -1254,7 +1269,7 @@ WITH CHECK (auth.role() = 'authenticated');
             onClick={onClose}
             className="px-5 py-2.5 bg-slate-100 dark:bg-[#1e2238] hover:bg-slate-200 dark:hover:bg-[#282e4b] text-[#1a1c2e] dark:text-white font-bold text-xs rounded-xl transition-colors cursor-pointer"
           >
-            Close
+            {t('Close', 'বন্ধ করুন')}
           </button>
         </div>
       </div>
@@ -1279,8 +1294,9 @@ export const DeleteConfirmModal: React.FC<DeleteConfirmModalProps> = ({
   title,
   message,
   itemTitle,
-  confirmLabel = 'Delete'
+  confirmLabel
 }) => {
+  const { t, td } = useLanguage();
   if (!isOpen) return null;
   return (
     <div 
@@ -1305,13 +1321,13 @@ export const DeleteConfirmModal: React.FC<DeleteConfirmModalProps> = ({
             <Trash2 className="w-5 h-5" />
           </div>
           <div className="min-w-0 flex-1">
-            <h3 className="text-base sm:text-lg font-bold text-[#1a1c2e] dark:text-white">{title}</h3>
-            {itemTitle && <p className="text-xs text-rose-600 dark:text-rose-400 font-semibold truncate max-w-full">{itemTitle}</p>}
+            <h3 className="text-base sm:text-lg font-bold text-[#1a1c2e] dark:text-white">{td(title)}</h3>
+            {itemTitle && <p className="text-xs text-rose-600 dark:text-rose-400 font-semibold truncate max-w-full">{td(itemTitle)}</p>}
           </div>
         </div>
 
         <p className="text-xs sm:text-sm text-[#5a5c73] dark:text-slate-300 mb-6 leading-relaxed">
-          {message}
+          {td(message)}
         </p>
 
         <div className="flex flex-col-reverse min-[380px]:flex-row gap-2.5 sm:gap-3">
@@ -1320,7 +1336,7 @@ export const DeleteConfirmModal: React.FC<DeleteConfirmModalProps> = ({
             onClick={onClose}
             className="flex-1 py-2.5 px-4 bg-slate-100 dark:bg-[#1e2238] hover:bg-slate-200 dark:hover:bg-[#282e4b] text-[#1a1c2e] dark:text-white text-xs sm:text-sm font-semibold rounded-xl transition-colors cursor-pointer"
           >
-            Cancel
+            {t('Cancel', 'বাতিল')}
           </button>
           <button
             type="button"
@@ -1331,7 +1347,7 @@ export const DeleteConfirmModal: React.FC<DeleteConfirmModalProps> = ({
             className="flex-1 py-2.5 px-4 bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold rounded-xl transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
           >
             <Trash2 className="w-4 h-4" />
-            {confirmLabel}
+            {confirmLabel ? td(confirmLabel) : t('Delete', 'মুছুন')}
           </button>
         </div>
       </div>

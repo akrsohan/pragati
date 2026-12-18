@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Skill } from '../types';
 import { Clock, Check, X, Calendar, Sparkles, Plus, Minus, Trophy, Flame } from 'lucide-react';
+import { useLanguage } from '../lib/i18n';
 
 interface DeadlineModalProps {
   skill: Skill;
@@ -17,6 +18,7 @@ export const DeadlineModal: React.FC<DeadlineModalProps> = ({
   onConfirm,
   isCompleted = false
 }) => {
+  const { t, td, fmtNum, fmtDate, isBn } = useLanguage();
   const [deadlineDays, setDeadlineDays] = useState<number>(0);
   const [deadlineHours, setDeadlineHours] = useState<number>(0);
 
@@ -35,7 +37,7 @@ export const DeadlineModal: React.FC<DeadlineModalProps> = ({
   const isValidDuration = totalHours > 0;
 
   const estimatedEndDate = new Date(Date.now() + totalHours * 60 * 60 * 1000);
-  const formattedEndDate = estimatedEndDate.toLocaleDateString('en-US', {
+  const formattedEndDate = fmtDate(estimatedEndDate, {
     weekday: 'short',
     month: 'short',
     day: 'numeric',
@@ -58,12 +60,12 @@ export const DeadlineModal: React.FC<DeadlineModalProps> = ({
 
   // Colorful Presets with large, clear buttons
   const presets = [
-    { label: '12 Hours', d: 0, h: 12, color: 'from-cyan-500 to-blue-500', bg: 'bg-cyan-50 border-cyan-300 text-cyan-800 hover:bg-cyan-100' },
-    { label: '1 Day', d: 1, h: 0, color: 'from-emerald-500 to-teal-500', bg: 'bg-emerald-50 border-emerald-300 text-emerald-800 hover:bg-emerald-100' },
-    { label: '2 Days', d: 2, h: 0, color: 'from-indigo-500 to-blue-600', bg: 'bg-indigo-50 border-indigo-300 text-indigo-800 hover:bg-indigo-100' },
-    { label: '3 Days', d: 3, h: 0, color: 'from-purple-500 to-pink-500', bg: 'bg-purple-50 border-purple-300 text-purple-800 hover:bg-purple-100' },
-    { label: '5 Days', d: 5, h: 0, color: 'from-rose-500 to-amber-500', bg: 'bg-rose-50 border-rose-300 text-rose-800 hover:bg-rose-100' },
-    { label: '7 Days', d: 7, h: 0, color: 'from-amber-500 to-orange-500', bg: 'bg-amber-50 border-amber-300 text-amber-800 hover:bg-amber-100' }
+    { label: t('12 Hours', '১২ ঘণ্টা'), d: 0, h: 12, color: 'from-cyan-500 to-blue-500', bg: 'bg-cyan-50 border-cyan-300 text-cyan-800 hover:bg-cyan-100' },
+    { label: t('1 Day', '১ দিন'), d: 1, h: 0, color: 'from-emerald-500 to-teal-500', bg: 'bg-emerald-50 border-emerald-300 text-emerald-800 hover:bg-emerald-100' },
+    { label: t('2 Days', '২ দিন'), d: 2, h: 0, color: 'from-indigo-500 to-blue-600', bg: 'bg-indigo-50 border-indigo-300 text-indigo-800 hover:bg-indigo-100' },
+    { label: t('3 Days', '৩ দিন'), d: 3, h: 0, color: 'from-purple-500 to-pink-500', bg: 'bg-purple-50 border-purple-300 text-purple-800 hover:bg-purple-100' },
+    { label: t('5 Days', '৫ দিন'), d: 5, h: 0, color: 'from-rose-500 to-amber-500', bg: 'bg-rose-50 border-rose-300 text-rose-800 hover:bg-rose-100' },
+    { label: t('7 Days', '৭ দিন'), d: 7, h: 0, color: 'from-amber-500 to-orange-500', bg: 'bg-amber-50 border-amber-300 text-amber-800 hover:bg-amber-100' }
   ];
 
   return (
@@ -86,7 +88,7 @@ export const DeadlineModal: React.FC<DeadlineModalProps> = ({
           onClick={onClose}
           className="absolute top-3.5 right-3.5 sm:top-5 sm:right-5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-[#181c30] transition-colors cursor-pointer z-10"
           id="deadline-modal-close-btn"
-          title="Close dialog"
+          title={t('Close dialog', 'বন্ধ করুন')}
         >
           <X className="w-5 h-5" />
         </button>
@@ -103,24 +105,24 @@ export const DeadlineModal: React.FC<DeadlineModalProps> = ({
             <div className="flex items-center gap-2 flex-wrap mb-1">
               {isCompleted ? (
                 <span className="text-[11px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/20 inline-flex items-center gap-1 shadow-xs">
-                  <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" /> Skill Mastered
+                  <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" /> {t('Skill Mastered', 'দক্ষতা অর্জিত')}
                 </span>
               ) : (
                 <>
                   <span className="text-[11px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/20 inline-flex items-center gap-1 shadow-xs">
-                    <Sparkles className="w-3 h-3 text-indigo-600 dark:text-indigo-400" /> Challenge Target
+                    <Sparkles className="w-3 h-3 text-indigo-600 dark:text-indigo-400" /> {t('Challenge Target', 'চ্যালেঞ্জের লক্ষ্য')}
                   </span>
                   <span className="text-[11px] font-bold text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-500/10 px-2.5 py-0.5 rounded-md border border-amber-200 dark:border-amber-500/20 inline-flex items-center gap-1 shadow-xs">
-                    <Trophy className="w-3 h-3 text-amber-500" /> +10 Points Reward
+                    <Trophy className="w-3 h-3 text-amber-500" /> {t('+10 Points Reward', '+১০ পয়েন্ট পুরস্কার')}
                   </span>
                 </>
               )}
             </div>
             <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white leading-tight tracking-tight">
-              {isCompleted ? 'Skill Already Completed' : 'Set Your Deadline'}
+              {isCompleted ? t('Skill Already Completed', 'দক্ষতাটি ইতিমধ্যে সম্পন্ন') : t('Set Your Deadline', 'আপনার সময়সীমা নির্ধারণ করুন')}
             </h2>
             <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium mt-0.5">
-              Target for <b className="text-indigo-600 dark:text-indigo-400 font-bold">{skill.name}</b>
+              {t('Target for', 'লক্ষ্য:')} <b className="text-indigo-600 dark:text-indigo-400 font-bold">{td(skill.name)}</b>
             </p>
           </div>
         </div>
@@ -129,9 +131,16 @@ export const DeadlineModal: React.FC<DeadlineModalProps> = ({
           <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/50 text-emerald-900 dark:text-emerald-200 text-xs sm:text-sm flex items-start gap-3">
             <Trophy className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
             <div>
-              <p className="font-bold">You have already completed the {skill.name} challenge!</p>
+              <p className="font-bold">
+                {isBn
+                  ? `আপনি ইতিমধ্যে ${td(skill.name)} চ্যালেঞ্জটি সম্পন্ন করেছেন!`
+                  : `You have already completed the ${skill.name} challenge!`}
+              </p>
               <p className="text-emerald-700 dark:text-emerald-400 text-xs mt-0.5">
-                You earned +10 points for completing this curriculum. You cannot take this challenge again or add extra time to it. Please pick another roadmap!
+                {t(
+                  'You earned +10 points for completing this curriculum. You cannot take this challenge again or add extra time to it. Please pick another roadmap!',
+                  'এই কারিকুলাম সম্পন্ন করার জন্য আপনি +১০ পয়েন্ট অর্জন করেছেন। আপনি এই চ্যালেঞ্জটি পুনরায় নিতে বা অতিরিক্ত সময় যোগ করতে পারবেন না। অনুগ্রহ করে অন্য একটি রোডম্যাপ বেছে নিন!'
+                )}
               </p>
             </div>
           </div>
@@ -144,9 +153,9 @@ export const DeadlineModal: React.FC<DeadlineModalProps> = ({
           <div className="bg-indigo-50/60 dark:bg-indigo-950/30 p-4 sm:p-5 border border-indigo-200/80 dark:border-indigo-800/40 rounded-xl flex flex-col justify-between shadow-xs">
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-black uppercase tracking-wider text-indigo-800 dark:text-indigo-300 bg-indigo-100 dark:bg-indigo-900/60 px-2.5 py-1 rounded-md">
-                DAYS
+                {t('DAYS', 'দিন')}
               </span>
-              <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400">24 hrs / day</span>
+              <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400">{t('24 hrs / day', '২৪ ঘণ্টা / দিন')}</span>
             </div>
 
             <div className="flex items-center justify-between gap-3">
@@ -154,7 +163,7 @@ export const DeadlineModal: React.FC<DeadlineModalProps> = ({
                 type="button"
                 onClick={() => setDeadlineDays(Math.max(0, validDays - 1))}
                 className="w-10 h-10 sm:w-11 sm:h-11 rounded-lg bg-white dark:bg-[#181c30] border border-indigo-200 dark:border-indigo-800/60 text-indigo-700 dark:text-indigo-300 font-black flex items-center justify-center hover:bg-indigo-600 hover:text-white dark:hover:bg-indigo-600 dark:hover:text-white hover:border-indigo-600 transition-all shadow-xs cursor-pointer active:scale-95 shrink-0 text-base"
-                title="Decrease 1 day"
+                title={t('Decrease 1 day', '১ দিন কমান')}
               >
                 <Minus className="w-4 h-4" />
               </button>
@@ -174,14 +183,14 @@ export const DeadlineModal: React.FC<DeadlineModalProps> = ({
                   placeholder="0"
                   autoFocus
                 />
-                <span className="text-sm font-bold text-indigo-700 dark:text-indigo-300 shrink-0">days</span>
+                <span className="text-sm font-bold text-indigo-700 dark:text-indigo-300 shrink-0">{t('days', 'দিন')}</span>
               </div>
 
               <button
                 type="button"
                 onClick={() => setDeadlineDays(validDays + 1)}
                 className="w-10 h-10 sm:w-11 sm:h-11 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-black flex items-center justify-center transition-all shadow-xs cursor-pointer active:scale-95 shrink-0 text-base"
-                title="Increase 1 day"
+                title={t('Increase 1 day', '১ দিন বাড়ান')}
               >
                 <Plus className="w-4 h-4" />
               </button>
@@ -192,9 +201,9 @@ export const DeadlineModal: React.FC<DeadlineModalProps> = ({
           <div className="bg-rose-50/60 dark:bg-rose-950/30 p-4 sm:p-5 border border-rose-200/80 dark:border-rose-800/40 rounded-xl flex flex-col justify-between shadow-xs">
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-black uppercase tracking-wider text-rose-800 dark:text-rose-300 bg-rose-100 dark:bg-rose-900/60 px-2.5 py-1 rounded-md">
-                HOURS
+                {t('HOURS', 'ঘণ্টা')}
               </span>
-              <span className="text-xs font-bold text-rose-600 dark:text-rose-400">0 - 23 hrs</span>
+              <span className="text-xs font-bold text-rose-600 dark:text-rose-400">{t('0 - 23 hrs', '০ - ২৩ ঘণ্টা')}</span>
             </div>
 
             <div className="flex items-center justify-between gap-3">
@@ -202,7 +211,7 @@ export const DeadlineModal: React.FC<DeadlineModalProps> = ({
                 type="button"
                 onClick={() => setDeadlineHours(Math.max(0, validHours - 1))}
                 className="w-10 h-10 sm:w-11 sm:h-11 rounded-lg bg-white dark:bg-[#181c30] border border-rose-200 dark:border-rose-800/60 text-rose-700 dark:text-rose-300 font-black flex items-center justify-center hover:bg-rose-600 hover:text-white dark:hover:bg-rose-600 dark:hover:text-white hover:border-rose-600 transition-all shadow-xs cursor-pointer active:scale-95 shrink-0 text-base"
-                title="Decrease 1 hour"
+                title={t('Decrease 1 hour', '১ ঘণ্টা কমান')}
               >
                 <Minus className="w-4 h-4" />
               </button>
@@ -221,14 +230,14 @@ export const DeadlineModal: React.FC<DeadlineModalProps> = ({
                   className="w-14 sm:w-20 text-center text-2xl sm:text-4xl font-black text-rose-950 dark:text-white focus:outline-none bg-transparent [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                   placeholder="0"
                 />
-                <span className="text-sm font-bold text-rose-700 dark:text-rose-300 shrink-0">hours</span>
+                <span className="text-sm font-bold text-rose-700 dark:text-rose-300 shrink-0">{t('hours', 'ঘণ্টা')}</span>
               </div>
 
               <button
                 type="button"
                 onClick={() => setDeadlineHours(Math.min(23, validHours + 1))}
                 className="w-10 h-10 sm:w-11 sm:h-11 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-black flex items-center justify-center transition-all shadow-xs cursor-pointer active:scale-95 shrink-0 text-base"
-                title="Increase 1 hour"
+                title={t('Increase 1 hour', '১ ঘণ্টা বাড়ান')}
               >
                 <Plus className="w-4 h-4" />
               </button>
@@ -241,16 +250,16 @@ export const DeadlineModal: React.FC<DeadlineModalProps> = ({
         <div className="flex flex-col gap-2">
           <div className="text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-400 flex flex-wrap items-center justify-between gap-1">
             <span className="flex items-center gap-1.5 text-slate-800 dark:text-slate-200 font-extrabold">
-              <Flame className="w-4 h-4 text-amber-500" /> Quick Presets:
+              <Flame className="w-4 h-4 text-amber-500" /> {t('Quick Presets:', 'দ্রুত নির্বাচন:')}
             </span>
-            <span className="text-indigo-600 dark:text-indigo-400 font-bold">Tap to auto-fill</span>
+            <span className="text-indigo-600 dark:text-indigo-400 font-bold">{t('Tap to auto-fill', 'ট্যাপ করে পূরণ করুন')}</span>
           </div>
           <div className="grid grid-cols-2 min-[380px]:grid-cols-3 sm:grid-cols-6 gap-2">
             {presets.map((p) => {
               const isSelected = validDays === p.d && validHours === p.h;
               return (
                 <button
-                  key={p.label}
+                  key={`${p.d}-${p.h}`}
                   type="button"
                   onClick={() => handleQuickPreset(p.d, p.h)}
                   className={`py-2 px-2 text-xs font-bold rounded-lg border transition-all cursor-pointer text-center leading-tight ${
@@ -276,23 +285,23 @@ export const DeadlineModal: React.FC<DeadlineModalProps> = ({
             <div className="space-y-2">
               <div className="flex items-center justify-between flex-wrap gap-2 text-sm sm:text-base font-bold">
                 <span className="flex items-center gap-2 text-[#37f0ff]">
-                  <Clock className="w-4 h-4" /> Total Duration:
+                  <Clock className="w-4 h-4" /> {t('Total Duration:', 'মোট সময়কাল:')}
                 </span>
                 <span className="text-base sm:text-lg font-black text-amber-300">
-                  {validDays > 0 ? `${validDays} Day${validDays > 1 ? 's' : ''} ` : ''}
-                  {validHours > 0 ? `${validHours} Hour${validHours > 1 ? 's' : ''}` : ''}
-                  {' '}({totalHours} hours total)
+                  {validDays > 0 ? (isBn ? `${fmtNum(validDays)} দিন ` : `${validDays} Day${validDays > 1 ? 's' : ''} `) : ''}
+                  {validHours > 0 ? (isBn ? `${fmtNum(validHours)} ঘণ্টা` : `${validHours} Hour${validHours > 1 ? 's' : ''}`) : ''}
+                  {' '}{isBn ? `(মোট ${fmtNum(totalHours)} ঘণ্টা)` : `(${totalHours} hours total)`}
                 </span>
               </div>
               <div className="flex items-center gap-2 text-xs text-white/90 font-medium pt-2 border-t border-white/20">
                 <Calendar className="w-3.5 h-3.5 text-[#37f0ff] shrink-0" />
-                <span>Target Completion: <b className="text-white font-bold">{formattedEndDate}</b></span>
+                <span>{t('Target Completion:', 'সম্ভাব্য সমাপ্তি:')} <b className="text-white font-bold">{formattedEndDate}</b></span>
               </div>
             </div>
           ) : (
             <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-amber-900 dark:text-amber-200">
               <Clock className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
-              <span>Please select preset or enter at least 1 hour or 1 day for your challenge.</span>
+              <span>{t('Please select preset or enter at least 1 hour or 1 day for your challenge.', 'অনুগ্রহ করে একটি প্রিসেট নির্বাচন করুন অথবা অন্তত ১ ঘণ্টা বা ১ দিন লিখুন।')}</span>
             </div>
           )}
         </div>
@@ -305,7 +314,7 @@ export const DeadlineModal: React.FC<DeadlineModalProps> = ({
             className="w-full sm:flex-1 py-3 px-5 bg-white dark:bg-[#181c30] border border-slate-200 dark:border-[#262b47] rounded-xl font-bold text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#1e223d] transition-colors cursor-pointer"
             id="btn-cancel-deadline"
           >
-            Cancel
+            {t('Cancel', 'বাতিল')}
           </button>
           <button
             type="button"
@@ -323,12 +332,12 @@ export const DeadlineModal: React.FC<DeadlineModalProps> = ({
             {isCompleted ? (
               <>
                 <Check className="w-4 h-4 text-white" />
-                <span>Skill Already Completed (+10 XP)</span>
+                <span>{t('Skill Already Completed (+10 XP)', 'দক্ষতাটি সম্পন্ন (+১০ XP)')}</span>
               </>
             ) : (
               <>
                 <Check className="w-4 h-4 text-white" />
-                <span>Confirm &amp; Start Challenge</span>
+                <span>{t('Confirm & Start Challenge', 'নিশ্চিত করে চ্যালেঞ্জ শুরু করুন')}</span>
               </>
             )}
           </button>

@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { Profile, Skill, RoadmapStep, UserProgress, TeacherMessage, AiTeacherResponse } from '../types';
 import { supabase } from '../lib/supabase';
+import { useLanguage } from '../lib/i18n';
 
 interface AiTeacherModalProps {
   isOpen: boolean;
@@ -53,6 +54,7 @@ export const AiTeacherModal: React.FC<AiTeacherModalProps> = ({
   onViewMilestone,
   onStartChallenge
 }) => {
+  const { t, td, fmtNum, isBn } = useLanguage();
   // Current active skill
   const [selectedSkillId, setSelectedSkillId] = useState<string>(() => {
     if (initialSkillId && allSkills.some(s => s.id === initialSkillId)) {
@@ -107,8 +109,10 @@ export const AiTeacherModal: React.FC<AiTeacherModalProps> = ({
   // Initialize welcoming teacher greeting when skill/modal opens and messages are empty
   useEffect(() => {
     if (isOpen && messages.length === 0 && currentSkill) {
-      const stepName = focusedStep ? focusedStep.title : 'the fundamentals';
-      const welcomeText = `Hello ${currentUser?.full_name ? currentUser.full_name.split(' ')[0] : 'there'}! 👋 I am your **Pragati AI Teacher**.\n\nI am currently teaching you **${currentSkill.name}**, focusing on **${stepName}**.\n\nAsk me anything! I can explain concepts simply, write code examples, give you a quick practice challenge, or provide hints. How can I help you learn today?`;
+      const stepName = focusedStep ? focusedStep.title : t('the fundamentals', 'মূল বিষয়গুলো');
+      const welcomeText = isBn
+        ? `হ্যালো ${currentUser?.full_name ? currentUser.full_name.split(' ')[0] : 'বন্ধু'}! 👋 আমি আপনার **প্রগতি AI শিক্ষক**।\n\nআমি এখন আপনাকে **${td(currentSkill.name)}** শেখাচ্ছি, মূল ফোকাস: **${td(stepName)}**।\n\nযে কোনো প্রশ্ন করুন! আমি সহজভাবে বোঝাতে পারি, কোড উদাহরণ দিতে পারি, প্র্যাকটিস কুইজ নিতে পারি বা হিন্ট দিতে পারি। আজ কী শিখতে চান?`
+        : `Hello ${currentUser?.full_name ? currentUser.full_name.split(' ')[0] : 'there'}! 👋 I am your **Pragati AI Teacher**.\n\nI am currently teaching you **${currentSkill.name}**, focusing on **${stepName}**.\n\nAsk me anything! I can explain concepts simply, write code examples, give you a quick practice challenge, or provide hints. How can I help you learn today?`;
 
       setMessages([
         {
@@ -120,15 +124,21 @@ export const AiTeacherModal: React.FC<AiTeacherModalProps> = ({
           current_topic: focusedStep?.title || currentSkill.name,
           related_step_id: focusedStep?.id,
           related_step_title: focusedStep?.title,
-          suggested_followups: [
-            `Explain ${stepName} simply`,
-            `Show a code example for ${stepName}`,
-            `Give me a practice quiz question`
-          ]
+          suggested_followups: isBn
+            ? [
+                `${td(stepName)} সহজভাবে বুঝিয়ে দাও`,
+                `${td(stepName)}-এর একটি কোড উদাহরণ দেখাও`,
+                `আমাকে একটি প্র্যাকটিস কুইজ প্রশ্ন দাও`
+              ]
+            : [
+                `Explain ${stepName} simply`,
+                `Show a code example for ${stepName}`,
+                `Give me a practice quiz question`
+              ]
         }
       ]);
     }
-  }, [isOpen, selectedSkillId, focusedStep, currentSkill, currentUser, messages.length]);
+  }, [isOpen, selectedSkillId, focusedStep, currentSkill, currentUser, messages.length, isBn]);
 
   // Auto-scroll chat to bottom
   const scrollToBottom = useCallback(() => {
@@ -346,7 +356,7 @@ export const AiTeacherModal: React.FC<AiTeacherModalProps> = ({
             type="button"
             onClick={onClose}
             className="absolute top-3.5 right-3.5 sm:top-5 sm:right-5 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center transition-colors cursor-pointer"
-            aria-label="Close AI Teacher"
+            aria-label={t('Close AI Teacher', 'AI শিক্ষক বন্ধ করুন')}
           >
             <X className="w-4 h-4 sm:w-5 sm:h-5" />
           </button>
@@ -354,23 +364,25 @@ export const AiTeacherModal: React.FC<AiTeacherModalProps> = ({
           <div className="flex items-center gap-2 mb-1.5 flex-wrap pr-10">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-white text-[11px] font-extrabold uppercase tracking-wider backdrop-blur-md">
               <Bot className="w-3.5 h-3.5" />
-              <span>Pragati AI Teacher</span>
+              <span>{t('Pragati AI Teacher', 'প্রগতি AI শিক্ষক')}</span>
             </div>
             <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-400/25 text-emerald-100 text-[10px] font-bold border border-emerald-300/30">
               <Sparkles className="w-3 h-3 text-emerald-300" />
-              <span>Personalized Curriculum Tutor</span>
+              <span>{t('Personalized Curriculum Tutor', 'ব্যক্তিগত কারিকুলাম টিউটর')}</span>
             </div>
           </div>
 
           <div className="flex items-center justify-between gap-3 pr-10">
             <div>
               <h3 className="text-lg sm:text-2xl font-black tracking-tight leading-tight flex items-center gap-2">
-                <span>Interactive Learning Classroom</span>
+                <span>{t('Interactive Learning Classroom', 'ইন্টার‍্যাক্টিভ লার্নিং ক্লাসরুম')}</span>
               </h3>
               <p className="text-xs sm:text-sm text-white/90 mt-0.5 max-w-xl leading-relaxed">
                 {currentUser 
-                  ? `Mentoring ${currentUser.full_name || 'Student'} on verified DIU CSE milestones`
-                  : 'Log in to save personalized curriculum context and progress'}
+                  ? (isBn
+                      ? `${currentUser.full_name || 'শিক্ষার্থী'}-কে DIU CSE যাচাইকৃত মাইলস্টোনে সহায়তা করছে`
+                      : `Mentoring ${currentUser.full_name || 'Student'} on verified DIU CSE milestones`)
+                  : t('Log in to save personalized curriculum context and progress', 'ব্যক্তিগত অগ্রগতি সংরক্ষণ করতে লগ ইন করুন')}
               </p>
             </div>
 
@@ -378,11 +390,11 @@ export const AiTeacherModal: React.FC<AiTeacherModalProps> = ({
               <button
                 type="button"
                 onClick={() => setMessages([])}
-                className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] font-bold transition-all text-white/90 cursor-pointer"
-                title="Clear current chat thread"
+                className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] font-bold transition-all text-white/90 cursor-pointer shrink-0"
+                title={t('Clear current chat thread', 'বর্তমান চ্যাট পরিষ্কার করুন')}
               >
                 <RefreshCw className="w-3 h-3" />
-                <span>Reset Chat</span>
+                <span>{t('Reset Chat', 'রিসেট চ্যাট')}</span>
               </button>
             )}
           </div>
@@ -393,7 +405,7 @@ export const AiTeacherModal: React.FC<AiTeacherModalProps> = ({
           <div className="flex items-center gap-2 min-w-0">
             <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 whitespace-nowrap flex items-center gap-1">
               <Layers className="w-3.5 h-3.5 text-[#6c5ce7]" />
-              <span>Track:</span>
+              <span>{t('Track:', 'ট্র্যাক:')}</span>
             </span>
 
             {/* Track selector chips */}
@@ -416,7 +428,7 @@ export const AiTeacherModal: React.FC<AiTeacherModalProps> = ({
                     }`}
                   >
                     <span>{sk.icon || '⚡'}</span>
-                    <span>{sk.name}</span>
+                    <span>{td(sk.name)}</span>
                   </button>
                 );
               })}
@@ -427,10 +439,10 @@ export const AiTeacherModal: React.FC<AiTeacherModalProps> = ({
           {focusedStep && (
             <div className="hidden md:flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300 bg-white dark:bg-[#161a2e] px-2.5 py-1 rounded-xl border border-slate-200 dark:border-[#262b47] shrink-0 font-medium">
               <span className="font-extrabold text-[#6c5ce7] dark:text-purple-300">
-                #{focusedStep.step_order}
+                #{fmtNum(focusedStep.step_order)}
               </span>
-              <span className="max-w-[180px] truncate" title={focusedStep.title}>
-                {focusedStep.title}
+              <span className="max-w-[180px] truncate" title={td(focusedStep.title)}>
+                {td(focusedStep.title)}
               </span>
             </div>
           )}
@@ -448,10 +460,10 @@ export const AiTeacherModal: React.FC<AiTeacherModalProps> = ({
                 {msg.sender === 'teacher' ? (
                   <>
                     <Bot className="w-3 h-3 text-[#6c5ce7]" />
-                    <span className="text-[#6c5ce7] dark:text-purple-300 font-extrabold">Pragati AI Teacher</span>
+                    <span className="text-[#6c5ce7] dark:text-purple-300 font-extrabold">{t('Pragati AI Teacher', 'প্রগতি AI শিক্ষক')}</span>
                   </>
                 ) : (
-                  <span>You</span>
+                  <span>{t('You', 'আপনি')}</span>
                 )}
                 <span>•</span>
                 <span>{msg.timestamp}</span>
@@ -478,17 +490,17 @@ export const AiTeacherModal: React.FC<AiTeacherModalProps> = ({
                           type="button"
                           onClick={() => handleCopyCode(msg.code_snippet!, msg.id)}
                           className="flex items-center gap-1 hover:text-white transition-colors cursor-pointer"
-                          title="Copy Code"
+                          title={t('Copy Code', 'কোড কপি করুন')}
                         >
                           {copiedCodeId === msg.id ? (
                             <>
                               <Check className="w-3 h-3 text-emerald-400" />
-                              <span className="text-emerald-400 font-bold">Copied</span>
+                              <span className="text-emerald-400 font-bold">{t('Copied', 'কপি হয়েছে')}</span>
                             </>
                           ) : (
                             <>
                               <Copy className="w-3 h-3" />
-                              <span>Copy</span>
+                              <span>{t('Copy', 'কপি')}</span>
                             </>
                           )}
                         </button>
@@ -504,17 +516,17 @@ export const AiTeacherModal: React.FC<AiTeacherModalProps> = ({
                     <div className="p-3.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 space-y-1.5">
                       <div className="flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-amber-800 dark:text-amber-300">
                         <HelpCircle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                        <span>Interactive Practice Challenge</span>
+                        <span>{t('Interactive Practice Challenge', 'প্র্যাকটিস চ্যালেঞ্জ')}</span>
                       </div>
                       <p className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100 leading-snug">
                         {msg.practice_question}
                       </p>
                       <button
                         type="button"
-                        onClick={() => handleSendMessage(`Here is my answer to the practice question: `)}
+                        onClick={() => handleSendMessage(t('Here is my answer to the practice question: ', 'প্র্যাকটিস প্রশ্নের আমার উত্তর: '))}
                         className="text-[11px] font-extrabold text-[#6c5ce7] dark:text-purple-300 hover:underline pt-1 inline-flex items-center gap-1 cursor-pointer"
                       >
-                        <span>Answer this question</span>
+                        <span>{t('Answer this question', 'উত্তর দিন')}</span>
                         <ChevronRight className="w-3 h-3" />
                       </button>
                     </div>
@@ -530,7 +542,7 @@ export const AiTeacherModal: React.FC<AiTeacherModalProps> = ({
                       >
                         <span className="flex items-center gap-1.5">
                           <Lightbulb className="w-3.5 h-3.5 text-amber-500" />
-                          <span>{revealedHintIds[msg.id] ? 'Hide Teacher Hint' : '💡 Need a Hint? Click to reveal'}</span>
+                          <span>{revealedHintIds[msg.id] ? t('Hide Teacher Hint', 'ইঙ্গিত লুকান') : t('💡 Need a Hint? Click to reveal', '💡 হিন্ট দরকার? দেখতে ক্লিক করুন')}</span>
                         </span>
                         <ChevronRight className={`w-3.5 h-3.5 transition-transform ${revealedHintIds[msg.id] ? 'rotate-90' : ''}`} />
                       </button>
@@ -575,7 +587,7 @@ export const AiTeacherModal: React.FC<AiTeacherModalProps> = ({
                           className="text-[11px] font-extrabold text-[#6c5ce7] dark:text-purple-300 hover:text-[#5848c2] inline-flex items-center gap-1 ml-auto cursor-pointer"
                         >
                           <Compass className="w-3 h-3" />
-                          <span>View Milestone in Roadmap</span>
+                          <span>{t('View Milestone in Roadmap', 'রোডম্যাপে মাইলস্টোন দেখুন')}</span>
                           <ArrowRight className="w-3 h-3" />
                         </button>
                       )}
@@ -586,7 +598,7 @@ export const AiTeacherModal: React.FC<AiTeacherModalProps> = ({
                   {msg.suggested_followups && msg.suggested_followups.length > 0 && (
                     <div className="pt-1.5 space-y-1.5">
                       <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
-                        Suggested Follow-ups
+                        {t('Suggested Follow-ups', 'পরবর্তী প্রশ্ন')}
                       </div>
                       <div className="flex flex-wrap gap-1.5">
                         {msg.suggested_followups.map((promptText, pIdx) => (
@@ -616,7 +628,7 @@ export const AiTeacherModal: React.FC<AiTeacherModalProps> = ({
               </div>
               <div className="p-3.5 rounded-2xl bg-white dark:bg-[#181c30] border border-slate-200 dark:border-[#262b47] text-xs font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-2 shadow-xs">
                 <Sparkles className="w-3.5 h-3.5 text-[#6c5ce7] animate-spin" />
-                <span>AI Teacher is preparing explanation...</span>
+                <span>{t('AI Teacher is preparing explanation...', 'AI শিক্ষক উত্তর তৈরি করছেন...')}</span>
               </div>
             </div>
           )}
@@ -626,14 +638,14 @@ export const AiTeacherModal: React.FC<AiTeacherModalProps> = ({
             <div className="p-3.5 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-xs text-red-700 dark:text-red-300 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 text-red-500 shrink-0" />
-                <span>{error}</span>
+                <span>{td(error)}</span>
               </div>
               <button
                 type="button"
                 onClick={() => handleSendMessage(undefined)}
                 className="px-2.5 py-1 bg-red-600 hover:bg-red-700 text-white font-extrabold rounded-lg text-[11px] shrink-0 cursor-pointer"
               >
-                Retry
+                {t('Retry', 'আবার চেষ্টা')}
               </button>
             </div>
           )}
@@ -644,47 +656,47 @@ export const AiTeacherModal: React.FC<AiTeacherModalProps> = ({
         {/* 4. Quick Action Chips Bar */}
         <div className="px-4 py-2 bg-slate-50/80 dark:bg-[#111422] border-t border-slate-200 dark:border-[#23273e] flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
           <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 shrink-0 pl-1">
-            Quick Actions:
+            {t('Quick Actions:', 'দ্রুত অ্যাকশন:')}
           </span>
 
           <button
             type="button"
-            onClick={() => handleSendMessage('Explain this concept simply with a real-world analogy.', 'simplify')}
+            onClick={() => handleSendMessage(t('Explain this concept simply with a real-world analogy.', 'বাস্তব উদাহরণ দিয়ে এই ধারণাটি সহজভাবে বুঝিয়ে দাও।'), 'simplify')}
             disabled={isLoading}
             className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#181c30] hover:bg-slate-100 dark:hover:bg-[#20253e] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-[#262b47] text-[11px] font-bold whitespace-nowrap cursor-pointer transition-all flex items-center gap-1"
           >
             <Lightbulb className="w-3 h-3 text-amber-500" />
-            <span>Explain Simply</span>
+            <span>{t('Explain Simply', 'সহজ ব্যাখ্যা')}</span>
           </button>
 
           <button
             type="button"
-            onClick={() => handleSendMessage('Show me a practical code example for this milestone.', 'example')}
+            onClick={() => handleSendMessage(t('Show me a practical code example for this milestone.', 'এই ধাপের জন্য একটি বাস্তব কোড উদাহরণ দেখাও।'), 'example')}
             disabled={isLoading}
             className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#181c30] hover:bg-slate-100 dark:hover:bg-[#20253e] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-[#262b47] text-[11px] font-bold whitespace-nowrap cursor-pointer transition-all flex items-center gap-1"
           >
             <Code className="w-3 h-3 text-blue-500" />
-            <span>Code Example</span>
+            <span>{t('Code Example', 'কোড উদাহরণ')}</span>
           </button>
 
           <button
             type="button"
-            onClick={() => handleSendMessage('Give me a practice challenge question to test my understanding.', 'practice')}
+            onClick={() => handleSendMessage(t('Give me a practice challenge question to test my understanding.', 'আমার বোঝা যাচাই করতে একটি প্র্যাকটিস প্রশ্ন দাও।'), 'practice')}
             disabled={isLoading}
             className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#181c30] hover:bg-slate-100 dark:hover:bg-[#20253e] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-[#262b47] text-[11px] font-bold whitespace-nowrap cursor-pointer transition-all flex items-center gap-1"
           >
             <HelpCircle className="w-3 h-3 text-emerald-500" />
-            <span>Practice Quiz</span>
+            <span>{t('Practice Quiz', 'প্র্যাকটিস কুইজ')}</span>
           </button>
 
           <button
             type="button"
-            onClick={() => handleSendMessage('Give me a hint for solving problems related to this milestone.', 'hint')}
+            onClick={() => handleSendMessage(t('Give me a hint for solving problems related to this milestone.', 'এই ধাপের সমস্যা সমাধানের জন্য একটি হিন্ট দাও।'), 'hint')}
             disabled={isLoading}
             className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#181c30] hover:bg-slate-100 dark:hover:bg-[#20253e] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-[#262b47] text-[11px] font-bold whitespace-nowrap cursor-pointer transition-all flex items-center gap-1"
           >
             <Sparkles className="w-3 h-3 text-purple-500" />
-            <span>Get Hint</span>
+            <span>{t('Get Hint', 'হিন্ট নিন')}</span>
           </button>
         </div>
 
@@ -703,7 +715,7 @@ export const AiTeacherModal: React.FC<AiTeacherModalProps> = ({
                 type="text"
                 value={inputMessage}
                 onChange={(e) => setInputMessage(e.target.value)}
-                placeholder={`Ask AI Teacher about ${focusedStep?.title || currentSkill?.name || 'this topic'}...`}
+                placeholder={isBn ? `${td(focusedStep?.title || currentSkill?.name || 'এই বিষয়')} সম্পর্কে AI শিক্ষককে জিজ্ঞাসা করুন...` : `Ask AI Teacher about ${focusedStep?.title || currentSkill?.name || 'this topic'}...`}
                 disabled={isLoading}
                 className="w-full py-2.5 sm:py-3 pl-4 pr-10 rounded-2xl bg-slate-100 dark:bg-[#181c30] border border-slate-200 dark:border-[#262b47] focus:border-[#6c5ce7] dark:focus:border-[#6c5ce7] focus:outline-hidden text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 transition-colors"
               />
@@ -713,7 +725,7 @@ export const AiTeacherModal: React.FC<AiTeacherModalProps> = ({
               type="submit"
               disabled={isLoading || !inputMessage.trim()}
               className="p-2.5 sm:p-3 rounded-2xl bg-[#6c5ce7] hover:bg-[#5848c2] text-white disabled:opacity-40 disabled:cursor-not-allowed shadow-md shadow-[#6c5ce7]/30 transition-all cursor-pointer shrink-0 flex items-center justify-center"
-              aria-label="Send message to AI Teacher"
+              aria-label={t('Send message to AI Teacher', 'AI শিক্ষককে বার্তা পাঠান')}
             >
               <Send className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
@@ -722,9 +734,9 @@ export const AiTeacherModal: React.FC<AiTeacherModalProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-1 pt-2 px-1 text-[10px] text-slate-400">
             <span className="flex items-center gap-1">
               <ShieldCheck className="w-3 h-3 text-emerald-500 shrink-0" />
-              <span>Grounded in Pragati's verified curriculum · Zero hallucinated links</span>
+              <span>{t("Grounded in Pragati's verified curriculum · Zero hallucinated links", 'প্রগতির যাচাইকৃত কারিকুলামভিত্তিক · কোনো ভুয়া লিঙ্ক নেই')}</span>
             </span>
-            <span className="hidden sm:inline">Press Enter to send</span>
+            <span className="hidden sm:inline">{t('Press Enter to send', 'পাঠাতে Enter চাপুন')}</span>
           </div>
         </div>
 

@@ -3,6 +3,7 @@ import { FeedbackItem, Profile } from '../types';
 import { supabase } from '../lib/supabase';
 import { getAllFeedback, markFeedbackAsRead } from '../lib/supabaseService';
 import { MessageSquare, Mail, User, Clock, CheckCircle, Eye, AlertCircle, RefreshCw, X, Filter } from 'lucide-react';
+import { useLanguage } from '../lib/i18n';
 
 interface AdminFeedbackSectionProps {
   profiles: Profile[];
@@ -15,6 +16,7 @@ export const AdminFeedbackSection: React.FC<AdminFeedbackSectionProps> = ({
   onOpenUserProfile,
   showToast
 }) => {
+  const { t, fmtNum, fmtDate } = useLanguage();
   const [feedbackList, setFeedbackList] = useState<FeedbackItem[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [selectedFeedback, setSelectedFeedback] = useState<FeedbackItem | null>(null);
@@ -130,14 +132,14 @@ export const AdminFeedbackSection: React.FC<AdminFeedbackSectionProps> = ({
     const prof = profiles.find((p) => p.id === userId);
     if (prof && prof.full_name) return prof.full_name;
     if (email) return email.split('@')[0];
-    return 'Anonymous Student';
+    return t('Anonymous Student', 'অজ্ঞাত শিক্ষার্থী');
   };
 
   const formatDate = (isoString: string) => {
-    if (!isoString) return 'Just now';
+    if (!isoString) return t('Just now', 'এইমাত্র');
     try {
       const date = new Date(isoString);
-      return date.toLocaleDateString('en-US', {
+      return fmtDate(date, {
         month: 'short',
         day: 'numeric',
         year: 'numeric',
@@ -154,34 +156,34 @@ export const AdminFeedbackSection: React.FC<AdminFeedbackSectionProps> = ({
       {/* Header & Metric Cards */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-6 border-b border-slate-200 dark:border-[#23273e]">
         <div>
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
             <h3 className="text-lg font-bold text-[#1a1c2e] dark:text-white tracking-tight">
-              User Feedback
+              {t('User Feedback', 'ব্যবহারকারীদের মতামত')}
             </h3>
             <span className="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-[#101321] text-slate-700 dark:text-slate-300 text-xs font-bold border border-slate-200 dark:border-[#23273e]">
-              Realtime Active
+              {t('Realtime Active', 'রিয়েলটাইম সক্রিয়')}
             </span>
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Read and review suggestions, bug reports, and feedback submitted by DIU students.
+            {t('Read and review suggestions, bug reports, and feedback submitted by DIU students.', 'DIU শিক্ষার্থীদের পাঠানো পরামর্শ, সমস্যার রিপোর্ট এবং মতামত পড়ুন ও পর্যালোচনা করুন।')}
           </p>
         </div>
 
         {/* Counter Pills */}
         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <div className="flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 bg-slate-50 dark:bg-[#101321] border border-slate-200 dark:border-[#23273e] rounded-xl">
-            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Total:</span>
-            <span className="text-sm font-bold text-slate-900 dark:text-white">{totalCount}</span>
+            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">{t('Total:', 'মোট:')}</span>
+            <span className="text-sm font-bold text-slate-900 dark:text-white">{fmtNum(totalCount)}</span>
           </div>
           <div className="flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 bg-purple-50 dark:bg-purple-950/50 border border-purple-200 dark:border-purple-800/40 rounded-xl">
-            <span className="text-xs font-semibold text-purple-700 dark:text-purple-300">Unread:</span>
-            <span className="text-sm font-bold text-purple-700 dark:text-purple-300">{unreadCount}</span>
+            <span className="text-xs font-semibold text-purple-700 dark:text-purple-300">{t('Unread:', 'অপঠিত:')}</span>
+            <span className="text-sm font-bold text-purple-700 dark:text-purple-300">{fmtNum(unreadCount)}</span>
           </div>
           <button
             onClick={fetchFeedbackData}
             disabled={loading}
             className="p-2 rounded-xl border border-slate-200 dark:border-[#23273e] hover:bg-slate-50 dark:hover:bg-[#1f2338] text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
-            title="Refresh Feedback"
+            title={t('Refresh Feedback', 'মতামত রিফ্রেশ করুন')}
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           </button>
@@ -200,7 +202,7 @@ export const AdminFeedbackSection: React.FC<AdminFeedbackSectionProps> = ({
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
-            All ({totalCount})
+            {t('All', 'সকল')} ({fmtNum(totalCount)})
           </button>
           <button
             onClick={() => setFilterStatus('unread')}
@@ -210,7 +212,7 @@ export const AdminFeedbackSection: React.FC<AdminFeedbackSectionProps> = ({
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
-            Unread ({unreadCount})
+            {t('Unread', 'অপঠিত')} ({fmtNum(unreadCount)})
           </button>
           <button
             onClick={() => setFilterStatus('read')}
@@ -220,7 +222,7 @@ export const AdminFeedbackSection: React.FC<AdminFeedbackSectionProps> = ({
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
-            Read ({readCount})
+            {t('Read', 'পঠিত')} ({fmtNum(readCount)})
           </button>
         </div>
 
@@ -228,7 +230,7 @@ export const AdminFeedbackSection: React.FC<AdminFeedbackSectionProps> = ({
         <div className="w-full sm:w-64">
           <input
             type="text"
-            placeholder="Search by user or keyword..."
+            placeholder={t('Search by user or keyword...', 'ব্যবহারকারী বা শব্দ দিয়ে খুঁজুন...')}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="w-full px-3.5 py-2 text-xs rounded-xl bg-white dark:bg-[#101321] text-slate-900 dark:text-white border border-slate-300 dark:border-[#23273e] focus:outline-none focus:ring-2 focus:ring-[#6c5ce7]/20 focus:border-[#6c5ce7] transition-all"
@@ -240,16 +242,16 @@ export const AdminFeedbackSection: React.FC<AdminFeedbackSectionProps> = ({
       {loading && feedbackList.length === 0 ? (
         <div className="py-12 text-center text-slate-400 text-xs">
           <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-[#6c5ce7]" />
-          Loading feedback entries from Supabase...
+          {t('Loading feedback entries from Supabase...', 'মতামতগুলো লোড হচ্ছে...')}
         </div>
       ) : filteredFeedback.length === 0 ? (
         <div className="py-12 text-center border-2 border-dashed border-slate-200 dark:border-[#23273e] rounded-2xl bg-slate-50/50 dark:bg-[#101321]">
           <MessageSquare className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto mb-2" />
-          <p className="text-sm font-bold text-slate-600 dark:text-slate-200">No feedback found</p>
+          <p className="text-sm font-bold text-slate-600 dark:text-slate-200">{t('No feedback found', 'কোনো মতামত পাওয়া যায়নি')}</p>
           <p className="text-xs text-slate-400 dark:text-slate-400 mt-1">
             {searchTerm || filterStatus !== 'all'
-              ? 'No feedback matches the selected filters.'
-              : 'Students have not submitted any feedback yet.'}
+              ? t('No feedback matches the selected filters.', 'নির্বাচিত ফিল্টারের সাথে কোনো মতামত মেলেনি।')
+              : t('Students have not submitted any feedback yet.', 'শিক্ষার্থীরা এখনো কোনো মতামত পাঠায়নি।')}
           </p>
         </div>
       ) : (
@@ -281,11 +283,11 @@ export const AdminFeedbackSection: React.FC<AdminFeedbackSectionProps> = ({
                     </div>
                     {isUnread ? (
                       <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-purple-100 dark:bg-purple-950/70 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800/40 shrink-0">
-                        Unread
+                        {t('Unread', 'অপঠিত')}
                       </span>
                     ) : (
                       <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 dark:bg-[#1a1e30] text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-[#23273e] shrink-0">
-                        Read
+                        {t('Read', 'পঠিত')}
                       </span>
                     )}
                   </div>
@@ -295,7 +297,7 @@ export const AdminFeedbackSection: React.FC<AdminFeedbackSectionProps> = ({
                   <div className="flex items-center justify-between text-[11px] text-slate-400 pt-2 border-t border-slate-200/70 dark:border-[#23273e]">
                     <span>{formatDate(item.created_at)}</span>
                     <span className="inline-flex items-center gap-1 font-bold text-[#6c5ce7] dark:text-purple-300">
-                      <Eye className="w-3.5 h-3.5" /> View
+                      <Eye className="w-3.5 h-3.5" /> {t('View', 'দেখুন')}
                     </span>
                   </div>
                 </div>
@@ -306,11 +308,11 @@ export const AdminFeedbackSection: React.FC<AdminFeedbackSectionProps> = ({
           {/* Desktop Table */}
           <div className="hidden md:block admin-table overflow-x-auto">
             <div className="admin-table-head grid grid-cols-12 gap-2">
-              <div className="col-span-3">User</div>
-              <div className="col-span-5">Message</div>
-              <div className="col-span-2">Date</div>
-              <div className="col-span-1">Status</div>
-              <div className="col-span-1 text-right">Action</div>
+              <div className="col-span-3">{t('User', 'ব্যবহারকারী')}</div>
+              <div className="col-span-5">{t('Message', 'বার্তা')}</div>
+              <div className="col-span-2">{t('Date', 'তারিখ')}</div>
+              <div className="col-span-1">{t('Status', 'অবস্থা')}</div>
+              <div className="col-span-1 text-right">{t('Action', 'অ্যাকশন')}</div>
             </div>
 
             {filteredFeedback.map((item) => {
@@ -324,7 +326,7 @@ export const AdminFeedbackSection: React.FC<AdminFeedbackSectionProps> = ({
                   className={`admin-table-row grid grid-cols-12 gap-2 items-center cursor-pointer transition-colors ${
                     isUnread ? 'bg-purple-50/40 dark:bg-purple-950/20 font-medium hover:bg-purple-50/70 dark:hover:bg-purple-950/40' : 'hover:bg-slate-50 dark:hover:bg-[#181c2e]'
                   }`}
-                  title="Click to view full feedback message"
+                  title={t('Click to view full feedback message', 'সম্পূর্ণ মতামত দেখতে ক্লিক করুন')}
                 >
                   {/* User Column */}
                   <div className="col-span-3 flex flex-col min-w-0 pr-2">
@@ -352,11 +354,11 @@ export const AdminFeedbackSection: React.FC<AdminFeedbackSectionProps> = ({
                   <div className="col-span-1">
                     {isUnread ? (
                       <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-purple-100 dark:bg-purple-950/70 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800/40">
-                        Unread
+                        {t('Unread', 'অপঠিত')}
                       </span>
                     ) : (
                       <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 dark:bg-[#1a1e30] text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-[#23273e]">
-                        Read
+                        {t('Read', 'পঠিত')}
                       </span>
                     )}
                   </div>
@@ -369,7 +371,7 @@ export const AdminFeedbackSection: React.FC<AdminFeedbackSectionProps> = ({
                         handleOpenFeedback(item);
                       }}
                       className="p-1.5 rounded-lg hover:bg-slate-200/60 dark:hover:bg-[#282e4b] text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white transition-colors inline-flex"
-                      title="View Details"
+                      title={t('View Details', 'বিস্তারিত দেখুন')}
                     >
                       <Eye className="w-4 h-4" />
                     </button>
@@ -395,7 +397,7 @@ export const AdminFeedbackSection: React.FC<AdminFeedbackSectionProps> = ({
             <button
               onClick={() => setSelectedFeedback(null)}
               className="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 dark:bg-[#1e2238] hover:bg-slate-200 dark:hover:bg-[#2b304c] text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer"
-              title="Close"
+              title={t('Close', 'বন্ধ করুন')}
             >
               <X className="w-4 h-4" />
             </button>
@@ -407,7 +409,7 @@ export const AdminFeedbackSection: React.FC<AdminFeedbackSectionProps> = ({
               </div>
               <div className="min-w-0 flex-1">
                 <h3 className="text-xl font-bold text-[#1a1c2e] dark:text-white tracking-tight">
-                  Feedback Details
+                  {t('Feedback Details', 'মতামতের বিস্তারিত')}
                 </h3>
                 <span className="text-xs text-slate-500 dark:text-slate-400">
                   ID: <span className="font-mono">{selectedFeedback.id}</span>
@@ -418,27 +420,27 @@ export const AdminFeedbackSection: React.FC<AdminFeedbackSectionProps> = ({
             {/* Info Table / Grid */}
             <div className="bg-slate-50 dark:bg-[#101321] rounded-xl p-4 mb-5 space-y-3 border border-slate-200 dark:border-[#23273e] text-xs sm:text-sm">
               <div className="flex items-center justify-between gap-4">
-                <span className="text-slate-500 dark:text-slate-400 font-semibold shrink-0">User:</span>
+                <span className="text-slate-500 dark:text-slate-400 font-semibold shrink-0">{t('User:', 'ব্যবহারকারী:')}</span>
                 <span className="font-bold text-slate-900 dark:text-white text-right truncate">
                   {getProfileName(selectedFeedback.user_id, selectedFeedback.user_email)}
                 </span>
               </div>
               <div className="flex items-center justify-between gap-4">
-                <span className="text-slate-500 dark:text-slate-400 font-semibold shrink-0">Email:</span>
+                <span className="text-slate-500 dark:text-slate-400 font-semibold shrink-0">{t('Email:', 'ইমেইল:')}</span>
                 <span className="font-mono text-slate-800 dark:text-slate-200 font-medium text-right truncate">
                   {selectedFeedback.user_email}
                 </span>
               </div>
               <div className="flex items-center justify-between gap-4">
-                <span className="text-slate-500 dark:text-slate-400 font-semibold shrink-0">Submitted:</span>
+                <span className="text-slate-500 dark:text-slate-400 font-semibold shrink-0">{t('Submitted:', 'জমার তারিখ:')}</span>
                 <span className="text-slate-700 dark:text-slate-300 font-medium text-right">
                   {formatDate(selectedFeedback.created_at)}
                 </span>
               </div>
               <div className="flex items-center justify-between gap-4">
-                <span className="text-slate-500 dark:text-slate-400 font-semibold shrink-0">Status:</span>
+                <span className="text-slate-500 dark:text-slate-400 font-semibold shrink-0">{t('Status:', 'অবস্থা:')}</span>
                 <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800/40">
-                  READ
+                  {t('READ', 'পঠিত')}
                 </span>
               </div>
             </div>
@@ -446,7 +448,7 @@ export const AdminFeedbackSection: React.FC<AdminFeedbackSectionProps> = ({
             {/* Full Message */}
             <div className="mb-6">
               <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-2">
-                Message
+                {t('Message', 'বার্তা')}
               </label>
               <div className="p-4 rounded-xl bg-white dark:bg-[#101321] border border-slate-300 dark:border-[#23273e] text-sm text-slate-900 dark:text-slate-100 leading-relaxed whitespace-pre-wrap max-h-60 overflow-y-auto font-normal shadow-xs">
                 {selectedFeedback.message}
@@ -465,7 +467,7 @@ export const AdminFeedbackSection: React.FC<AdminFeedbackSectionProps> = ({
                   className="px-3.5 py-2 rounded-xl text-xs font-bold text-[#6c5ce7] dark:text-purple-300 hover:bg-[#6c5ce7]/10 dark:hover:bg-[#6c5ce7]/20 transition-colors flex items-center gap-1.5 cursor-pointer border border-[#6c5ce7]/30 dark:border-purple-500/30"
                 >
                   <User className="w-3.5 h-3.5" />
-                  View User Profile
+                  {t('View User Profile', 'প্রোফাইল দেখুন')}
                 </button>
               ) : (
                 <div />
@@ -476,7 +478,7 @@ export const AdminFeedbackSection: React.FC<AdminFeedbackSectionProps> = ({
                 onClick={() => setSelectedFeedback(null)}
                 className="px-6 py-2.5 rounded-xl bg-[#6c5ce7] hover:bg-[#5b4bc4] text-white font-bold text-xs sm:text-sm shadow-sm transition-all cursor-pointer"
               >
-                Done
+                {t('Done', 'সম্পন্ন')}
               </button>
             </div>
           </div>

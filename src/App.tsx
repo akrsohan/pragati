@@ -48,6 +48,7 @@ import { AiTeacher } from './features/ai-teacher';
 import { BottomNav } from './components/BottomNav';
 import ScrollToTop from './components/ScrollToTop';
 import { useRouteSeo, RouteSeoConfig } from './lib/useRouteSeo';
+import { useLanguage } from './lib/i18n';
 import { 
   getProfile,
   updateProfile,
@@ -184,6 +185,7 @@ export type IntendedAction =
   | { type: 'navigate'; path: string };
 
 export default function App() {
+  const { t, td, fmtNum, isBn } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
   const lastNonAiRouteRef = useRef<string | null>(null);
@@ -1218,11 +1220,13 @@ export default function App() {
       if (rawSkillId) {
         const matchedSkill = skills.find(s => s.id === rawSkillId);
         if (matchedSkill?.name) {
-          const baseTitle = `${matchedSkill.name} Roadmap | Pragati`;
+          const baseTitle = isBn ? `${td(matchedSkill.name)} রোডম্যাপ | প্রগতি` : `${matchedSkill.name} Roadmap | Pragati`;
           const title = baseTitle.length <= 59
             ? baseTitle
-            : `${matchedSkill.name.slice(0, 39).trim()}… Roadmap | Pragati`;
-          const fullDesc = `Follow the ${matchedSkill.name} step-by-step roadmap, official resources, and timed challenge milestones on Pragati.`;
+            : (isBn ? `${td(matchedSkill.name).slice(0, 39).trim()}… রোডম্যাপ | প্রগতি` : `${matchedSkill.name.slice(0, 39).trim()}… Roadmap | Pragati`);
+          const fullDesc = isBn
+            ? `প্রগতিতে ${td(matchedSkill.name)} ধাপে ধাপে রোডম্যাপ, অফিসিয়াল রিসোর্স ও সময়ভিত্তিক চ্যালেঞ্জ অনুসরণ করুন।`
+            : `Follow the ${matchedSkill.name} step-by-step roadmap, official resources, and timed challenge milestones on Pragati.`;
           const description = fullDesc.length <= 159
             ? fullDesc
             : `${fullDesc.slice(0, 156).trim()}...`;
@@ -1234,31 +1238,31 @@ export default function App() {
         }
 
         return {
-          title: 'Skill Roadmap & Learning Milestones | Pragati',
-          description: 'Follow step-by-step skill roadmaps, explore official resources, and complete milestones on Pragati.',
+          title: t('Skill Roadmap & Learning Milestones | Pragati', 'স্কিল রোডম্যাপ ও লার্নিং মাইলস্টোন | প্রগতি'),
+          description: t('Follow step-by-step skill roadmaps, explore official resources, and complete milestones on Pragati.', 'প্রগতিতে ধাপে ধাপে স্কিল রোডম্যাপ, অফিসিয়াল রিসোর্স ও মাইলস্টোন সম্পন্ন করুন।'),
           canonical: `${origin}/roadmap/${encodeURIComponent(rawSkillId)}`,
         };
       }
 
       return {
-        title: 'Skill Roadmaps & Learning Milestones | Pragati',
-        description: 'Follow step-by-step skill roadmaps, explore official resources, and complete milestones on Pragati.',
+        title: t('Skill Roadmaps & Learning Milestones | Pragati', 'স্কিল রোডম্যাপ ও লার্নিং মাইলস্টোন | প্রগতি'),
+        description: t('Follow step-by-step skill roadmaps, explore official resources, and complete milestones on Pragati.', 'প্রগতিতে ধাপে ধাপে স্কিল রোডম্যাপ, অফিসিয়াল রিসোর্স ও মাইলস্টোন সম্পন্ন করুন।'),
         canonical: `${origin}/roadmap`,
       };
     }
 
     if (pathname.startsWith('/leaderboard')) {
       return {
-        title: 'Campus Leaderboard & Student Rankings | Pragati',
-        description: 'View live student rankings, earned points, and learning streaks across skill challenges on Pragati.',
+        title: t('Campus Leaderboard & Student Rankings | Pragati', 'ক্যাম্পাস লিডারবোর্ড ও শিক্ষার্থী র‍্যাংকিং | প্রগতি'),
+        description: t('View live student rankings, earned points, and learning streaks across skill challenges on Pragati.', 'প্রগতিতে স্কিল চ্যালেঞ্জে লাইভ শিক্ষার্থী র‍্যাংকিং, অর্জিত পয়েন্ট ও লার্নিং স্ট্রিক দেখুন।'),
         canonical: `${origin}/leaderboard`,
       };
     }
 
     if (pathname.startsWith('/login')) {
       return {
-        title: 'Log In to Pragati – Skill Roadmaps & Challenges',
-        description: 'Log in to your Pragati account to continue your skill roadmaps, timed challenges, and progress tracking.',
+        title: t('Log In to Pragati – Skill Roadmaps & Challenges', 'প্রগতিতে লগ ইন করুন – স্কিল রোডম্যাপ ও চ্যালেঞ্জ'),
+        description: t('Log in to your Pragati account to continue your skill roadmaps, timed challenges, and progress tracking.', 'আপনার স্কিল রোডম্যাপ, সময়ভিত্তিক চ্যালেঞ্জ ও অগ্রগতি ট্র্যাক করতে লগ ইন করুন।'),
         canonical: `${origin}/login`,
         noindex: true,
       };
@@ -1266,8 +1270,8 @@ export default function App() {
 
     if (pathname.startsWith('/signup')) {
       return {
-        title: 'Sign Up for Pragati – Start Learning Roadmaps',
-        description: 'Create a Pragati student account to follow skill roadmaps, set learning deadlines, and join the leaderboard.',
+        title: t('Sign Up for Pragati – Start Learning Roadmaps', 'প্রগতিতে সাইন আপ করুন – রোডম্যাপ শেখা শুরু করুন'),
+        description: t('Create a Pragati student account to follow skill roadmaps, set learning deadlines, and join the leaderboard.', 'স্কিল রোডম্যাপ অনুসরণ করতে, ডেডলাইন সেট করতে ও লিডারবোর্ডে যোগ দিতে অ্যাকাউন্ট তৈরি করুন।'),
         canonical: `${origin}/signup`,
         noindex: true,
       };
@@ -1275,8 +1279,8 @@ export default function App() {
 
     if (pathname.startsWith('/dashboard')) {
       return {
-        title: 'Learning Dashboard & Active Challenge | Pragati',
-        description: 'Manage your active timed skill challenge, track milestone progress, and view earned badges on Pragati.',
+        title: t('Learning Dashboard & Active Challenge | Pragati', 'লার্নিং ড্যাশবোর্ড ও সক্রিয় চ্যালেঞ্জ | প্রগতি'),
+        description: t('Manage your active timed skill challenge, track milestone progress, and view earned badges on Pragati.', 'আপনার সক্রিয় সময়ভিত্তিক স্কিল চ্যালেঞ্জ, মাইলস্টোন অগ্রগতি ও অর্জিত ব্যাজ পরিচালনা করুন।'),
         canonical: `${origin}/dashboard`,
         noindex: true,
       };
@@ -1284,8 +1288,8 @@ export default function App() {
 
     if (pathname.startsWith('/profile-setup')) {
       return {
-        title: 'Complete Profile Setup | Pragati',
-        description: 'Complete your Pragati student profile with department, roll, batch, and contact details.',
+        title: t('Complete Profile Setup | Pragati', 'প্রোফাইল সেটআপ সম্পন্ন করুন | প্রগতি'),
+        description: t('Complete your Pragati student profile with department, roll, batch, and contact details.', 'ডিপার্টমেন্ট, রোল, ব্যাচ ও যোগাযোগের তথ্য দিয়ে আপনার প্রগতি প্রোফাইল সম্পন্ন করুন।'),
         canonical: `${origin}/profile-setup`,
         noindex: true,
       };
@@ -1293,8 +1297,8 @@ export default function App() {
 
     if (pathname.startsWith('/profile')) {
       return {
-        title: 'Student Profile & Progress | Pragati',
-        description: 'View student profile details, completed skill roadmaps, badges, and learning progress on Pragati.',
+        title: t('Student Profile & Progress | Pragati', 'শিক্ষার্থী প্রোফাইল ও অগ্রগতি | প্রগতি'),
+        description: t('View student profile details, completed skill roadmaps, badges, and learning progress on Pragati.', 'শিক্ষার্থী প্রোফাইলের তথ্য, সম্পন্ন স্কিল রোডম্যাপ, ব্যাজ ও অগ্রগতি দেখুন।'),
         canonical: `${origin}${pathname}`,
         noindex: true,
       };
@@ -1302,8 +1306,8 @@ export default function App() {
 
     if (pathname.startsWith('/admin')) {
       return {
-        title: 'Admin Portal | Pragati',
-        description: 'Manage Pragati fields, skill roadmaps, roadmap steps, users, and student feedback.',
+        title: t('Admin Portal | Pragati', 'অ্যাডমিন পোর্টাল | প্রগতি'),
+        description: t('Manage Pragati fields, skill roadmaps, roadmap steps, users, and student feedback.', 'প্রগতির ক্ষেত্র, স্কিল রোডম্যাপ, ধাপ, ব্যবহারকারী ও মতামত পরিচালনা করুন।'),
         canonical: `${origin}/admin`,
         noindex: true,
       };
@@ -1311,19 +1315,19 @@ export default function App() {
 
     if (pathname.startsWith('/ai-teacher')) {
       return {
-        title: 'AI Teacher Workspace | Pragati',
-        description: 'Interactive Pragati AI Teacher classroom for Computer Science concepts, roadmaps, and coding help.',
+        title: t('AI Teacher Workspace | Pragati', 'AI টিচার ওয়ার্কস্পেস | প্রগতি'),
+        description: t('Interactive Pragati AI Teacher classroom for Computer Science concepts, roadmaps, and coding help.', 'কম্পিউটার সায়েন্স ধারণা, রোডম্যাপ ও কোডিং সহায়তার জন্য প্রগতি AI টিচার ক্লাসরুম।'),
         canonical: `${origin}/ai-teacher`,
         noindex: true,
       };
     }
 
     return {
-      title: 'Pragati – Skill Roadmaps & Challenges for Students',
-      description: 'Explore CSE skill roadmaps, start timed learning challenges, and track your progress on Pragati.',
+      title: t('Pragati – Skill Roadmaps & Challenges for Students', 'প্রগতি – শিক্ষার্থীদের জন্য স্কিল রোডম্যাপ ও চ্যালেঞ্জ'),
+      description: t('Explore CSE skill roadmaps, start timed learning challenges, and track your progress on Pragati.', 'CSE স্কিল রোডম্যাপ ঘুরে দেখুন, সময়ভিত্তিক চ্যালেঞ্জ শুরু করুন ও অগ্রগতি ট্র্যাক করুন।'),
       canonical: `${origin}/discover`,
     };
-  }, [location.pathname, skills]);
+  }, [location.pathname, skills, isBn, t, td]);
 
   useRouteSeo(routeSeo);
 
@@ -2261,19 +2265,23 @@ export default function App() {
             <div className="w-16 h-16 sm:w-20 sm:h-20 bg-red-500/20 text-red-500 rounded-3xl flex items-center justify-center mx-auto mb-5 sm:mb-6 ring-4 ring-red-500/10">
               <AlertCircle className="w-8 h-8 sm:w-10 sm:h-10" />
             </div>
-            <h1 className="text-xl sm:text-2xl font-black mb-2 text-white">Account Suspended</h1>
+            <h1 className="text-xl sm:text-2xl font-black mb-2 text-white">{t('Account Suspended', 'অ্যাকাউন্ট স্থগিত করা হয়েছে')}</h1>
             <p className="text-slate-300 text-xs sm:text-sm mb-6 leading-relaxed">
-              Your account (<span className="text-[#37f0ff] font-semibold">{currentUser.full_name}</span>) has been banned and suspended by the system administrator. You cannot access Pragatii resources, roadmaps, or leaderboards until your account is unbanned.
+              {isBn ? (
+                <>আপনার অ্যাকাউন্ট (<span className="text-[#37f0ff] font-semibold">{currentUser.full_name}</span>) সিস্টেম অ্যাডমিনিস্ট্রেটর কর্তৃক স্থগিত করা হয়েছে। আনব্যান না হওয়া পর্যন্ত আপনি প্রগতির রিসোর্স, রোডম্যাপ বা লিডারবোর্ড ব্যবহার করতে পারবেন না।</>
+              ) : (
+                <>Your account (<span className="text-[#37f0ff] font-semibold">{currentUser.full_name}</span>) has been banned and suspended by the system administrator. You cannot access Pragatii resources, roadmaps, or leaderboards until your account is unbanned.</>
+              )}
             </p>
             <div className="bg-white/5 border border-white/10 rounded-2xl p-4 mb-6 text-xs text-slate-400 space-y-1">
-              <div>Contact DIU Admin / Support:</div>
+              <div>{t('Contact DIU Admin / Support:', 'DIU অ্যাডমিন / সাপোর্টে যোগাযোগ করুন:')}</div>
               <div className="text-white font-bold break-all">{ADMIN_EMAIL}</div>
             </div>
             <button
               onClick={handleSignOut}
               className="w-full py-3 bg-red-600 hover:bg-red-700 text-white font-bold text-sm rounded-xl transition-all shadow-lg shadow-red-600/30 cursor-pointer"
             >
-              Sign Out
+              {t('Sign Out', 'সাইন আউট')}
             </button>
           </div>
         </div>
@@ -2282,8 +2290,8 @@ export default function App() {
       {/* Toast Notification Banner */}
       {toastMessage && (
         <div className="fixed bottom-20 md:bottom-8 left-4 right-4 sm:left-auto sm:right-6 max-w-md z-50 bg-[#1a1c2e] text-white px-4 sm:px-5 py-3 sm:py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 border border-white/15 animate-fade-in text-xs sm:text-sm font-medium">
-          <div className="w-2.5 h-2.5 rounded-full bg-[#00b894] animate-ping shrink-0" />
-          <span className="min-w-0 break-words">{toastMessage}</span>
+          <div className="w-2.5 h-2.5 rounded-full bg-[#00b894] shrink-0" />
+          <span className="min-w-0 break-words">{td(toastMessage)}</span>
         </div>
       )}
 
@@ -2493,7 +2501,7 @@ export default function App() {
                     onClick={() => navigate(`/profile/${currentUser.id}`)}
                     className="text-xs font-bold text-[#6c5ce7] hover:underline flex items-center gap-1.5 mb-2 transition-all cursor-pointer"
                   >
-                    <ArrowLeft className="w-3.5 h-3.5" /> Back to My Profile
+                    <ArrowLeft className="w-3.5 h-3.5" /> {t('Back to My Profile', 'আমার প্রোফাইলে ফিরুন')}
                   </button>
                 )}
                 <div className="flex items-center gap-3">
@@ -2502,10 +2510,10 @@ export default function App() {
                   </div>
                   <div>
                     <h1 className="text-xl sm:text-2xl lg:text-3xl font-black text-[#1a1c2e] tracking-tight">
-                      {currentUser.profile_completed ? 'Edit Profile & Settings' : 'Complete Your Profile'}
+                      {currentUser.profile_completed ? t('Edit Profile & Settings', 'প্রোফাইল ও সেটিংস সম্পাদনা') : t('Complete Your Profile', 'আপনার প্রোফাইল সম্পন্ন করুন')}
                     </h1>
                     <p className="text-xs text-[#8a8ca3] mt-0.5">
-                      Keep your academic credentials and peer contact channels accurate for leaderboard rankings.
+                      {t('Keep your academic credentials and peer contact channels accurate for leaderboard rankings.', 'লিডারবোর্ড র‍্যাংকিংয়ের জন্য আপনার অ্যাকাডেমিক তথ্য ও যোগাযোগের মাধ্যম সঠিক রাখুন।')}
                     </p>
                   </div>
                 </div>
@@ -2513,7 +2521,7 @@ export default function App() {
 
               {currentUser.email && (
                 <div className="inline-flex items-center gap-2 px-3 sm:px-3.5 py-1.5 rounded-full bg-white border border-[#e2e8f0] text-xs font-semibold text-[#64748b] shadow-xs self-start sm:self-auto max-w-full">
-                  <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                  <div className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
                   <span className="truncate max-w-[210px] sm:max-w-xs">{currentUser.email}</span>
                 </div>
               )}
@@ -2524,14 +2532,14 @@ export default function App() {
               <div className="flex items-center justify-between gap-2 flex-wrap mb-3">
                 <div className="flex items-center gap-2">
                   <span className="text-[11px] font-black uppercase tracking-wider text-[#6c5ce7] bg-[#f1eefe] px-2.5 py-0.5 rounded-md border border-[#6c5ce7]/20">
-                    Step {activeStepNum} of 3
+                    {isBn ? `ধাপ ${fmtNum(activeStepNum)} / ৩` : `Step ${activeStepNum} of 3`}
                   </span>
                   <span className="text-xs font-bold text-[#1a1c2e] hidden min-[420px]:inline">
-                    {activeStepNum === 1 ? 'Personal Info & Avatar' : activeStepNum === 2 ? 'Academic Credentials' : 'Peer Social Channels'}
+                    {activeStepNum === 1 ? t('Personal Info & Avatar', 'ব্যক্তিগত তথ্য ও ছবি') : activeStepNum === 2 ? t('Academic Credentials', 'অ্যাকাডেমিক তথ্য') : t('Peer Social Channels', 'সামাজিক যোগাযোগ')}
                   </span>
                 </div>
                 <div className="text-xs font-bold text-[#64748b]">
-                  <span className="font-mono text-[#6c5ce7]">{Math.round(progressPercent)}%</span> Completed
+                  <span className="font-mono text-[#6c5ce7]">{fmtNum(Math.round(progressPercent))}%</span> {t('Completed', 'সম্পন্ন')}
                 </div>
               </div>
 
@@ -2548,33 +2556,33 @@ export default function App() {
                 {/* Step 1 */}
                 <div className={`step-badge-3d ${step1Done ? 'step-done' : activeStepNum === 1 ? 'step-active' : 'step-upcoming'}`}>
                   <div className="step-circle-3d">
-                    {step1Done ? <CheckCircle className="w-4 h-4 text-emerald-500" /> : <span>1</span>}
+                    {step1Done ? <CheckCircle className="w-4 h-4 text-emerald-500" /> : <span>{fmtNum(1)}</span>}
                   </div>
                   <div className="step-label-group">
-                    <span className="step-num-text">Step 1</span>
-                    <span className="step-title-text">Personal Info</span>
+                    <span className="step-num-text">{t('Step 1', 'ধাপ ১')}</span>
+                    <span className="step-title-text">{t('Personal Info', 'ব্যক্তিগত তথ্য')}</span>
                   </div>
                 </div>
 
                 {/* Step 2 */}
                 <div className={`step-badge-3d ${step2Done ? 'step-done' : activeStepNum === 2 ? 'step-active' : 'step-upcoming'}`}>
                   <div className="step-circle-3d">
-                    {step2Done ? <CheckCircle className="w-4 h-4 text-emerald-500" /> : <span>2</span>}
+                    {step2Done ? <CheckCircle className="w-4 h-4 text-emerald-500" /> : <span>{fmtNum(2)}</span>}
                   </div>
                   <div className="step-label-group">
-                    <span className="step-num-text">Step 2</span>
-                    <span className="step-title-text">Academic ID</span>
+                    <span className="step-num-text">{t('Step 2', 'ধাপ ২')}</span>
+                    <span className="step-title-text">{t('Academic ID', 'অ্যাকাডেমিক আইডি')}</span>
                   </div>
                 </div>
 
                 {/* Step 3 */}
                 <div className={`step-badge-3d ${step3Done ? 'step-done' : activeStepNum === 3 ? 'step-active' : 'step-upcoming'}`}>
                   <div className="step-circle-3d">
-                    {step3Done ? <CheckCircle className="w-4 h-4 text-emerald-500" /> : <span>3</span>}
+                    {step3Done ? <CheckCircle className="w-4 h-4 text-emerald-500" /> : <span>{fmtNum(3)}</span>}
                   </div>
                   <div className="step-label-group">
-                    <span className="step-num-text">Step 3</span>
-                    <span className="step-title-text">Peer Contacts</span>
+                    <span className="step-num-text">{t('Step 3', 'ধাপ ৩')}</span>
+                    <span className="step-title-text">{t('Peer Contacts', 'যোগাযোগ মাধ্যম')}</span>
                   </div>
                 </div>
               </div>
@@ -2583,8 +2591,8 @@ export default function App() {
             {/* Error Banner */}
             {setupError && (
               <div className="mb-6 p-4 rounded-2xl bg-red-50/95 border-1.5 border-red-300 text-red-700 text-xs sm:text-sm font-bold flex items-center gap-3 shadow-md shadow-red-500/10">
-                <AlertCircle className="w-5 h-5 shrink-0 text-red-500 animate-bounce" />
-                <span>{setupError}</span>
+                <AlertCircle className="w-5 h-5 shrink-0 text-red-500" />
+                <span>{td(setupError)}</span>
               </div>
             )}
 
@@ -2596,14 +2604,14 @@ export default function App() {
                   <div className="profile-edit-card text-center">
                     <div className="text-xs font-bold uppercase tracking-wider text-[#8a8ca3] mb-4 flex items-center justify-center gap-1.5">
                       <Sparkles className="w-3.5 h-3.5 text-[#6c5ce7]" />
-                      Profile Avatar
+                      {t('Profile Avatar', 'প্রোফাইল ছবি')}
                     </div>
 
                     {/* Interactive 3D Avatar Upload */}
                     <div className="relative inline-block mb-3">
                       <div className="profile-avatar-uploader profile-avatar-uploader-3d">
                         {setupAvatarPreview ? (
-                          <img src={setupAvatarPreview} alt="Student profile avatar preview" className="w-full h-full object-cover" />
+                          <img src={setupAvatarPreview} alt={t('Student profile avatar preview', 'শিক্ষার্থী প্রোফাইল ছবি')} className="w-full h-full object-cover" />
                         ) : (
                           <span className="text-white text-3xl font-black">
                             {setupFullName ? setupFullName.split(' ').map(n => n[0]).join('').slice(0, 2) : 'DIU'}
@@ -2614,7 +2622,7 @@ export default function App() {
                           className="avatar-overlay"
                         >
                           <Camera className="w-5 h-5 mb-1" />
-                          <span className="text-[10px] font-bold">Change Photo</span>
+                          <span className="text-[10px] font-bold">{t('Change Photo', 'ছবি পরিবর্তন')}</span>
                         </label>
                       </div>
 
@@ -2632,7 +2640,7 @@ export default function App() {
                         htmlFor="avatar-file-input"
                         className="text-xs font-bold text-[#6c5ce7] hover:underline cursor-pointer flex items-center gap-1"
                       >
-                        <Upload className="w-3.5 h-3.5" /> Upload New
+                        <Upload className="w-3.5 h-3.5" /> {t('Upload New', 'নতুন আপলোড')}
                       </label>
                       {setupAvatarPreview && (
                         <>
@@ -2642,7 +2650,7 @@ export default function App() {
                             onClick={() => setSetupAvatarPreview(null)}
                             className="text-xs font-semibold text-rose-500 hover:underline flex items-center gap-1 cursor-pointer"
                           >
-                            <Trash2 className="w-3.5 h-3.5" /> Remove
+                            <Trash2 className="w-3.5 h-3.5" /> {t('Remove', 'সরান')}
                           </button>
                         </>
                       )}
@@ -2651,23 +2659,23 @@ export default function App() {
                     {/* Preview Student Identity Card */}
                     <div className="pt-4 border-t border-[#f1f5f9] text-left space-y-2">
                       <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-[#8a8ca3]">
-                        <span>Live Preview</span>
+                        <span>{t('Live Preview', 'লাইভ প্রিভিউ')}</span>
                         <span className="text-[9px] font-bold bg-emerald-50 text-emerald-600 px-1.5 py-0.5 rounded border border-emerald-200">
-                          Live Sync
+                          {t('Live Sync', 'লাইভ সিঙ্ক')}
                         </span>
                       </div>
                       <div className="p-3.5 rounded-xl bg-[#f8fafc] border border-[#e2e8f0] shadow-2xs">
                         <div className="font-bold text-sm text-[#1a1c2e] truncate">
-                          {setupFullName || 'Student Name'}
+                          {setupFullName || t('Student Name', 'শিক্ষার্থীর নাম')}
                         </div>
                         <div className="text-xs text-[#64748b] mt-0.5 flex items-center gap-1.5">
-                          <span className="font-semibold text-[#6c5ce7]">{setupDepartment || 'Department'}</span>
+                          <span className="font-semibold text-[#6c5ce7]">{setupDepartment || t('Department', 'ডিপার্টমেন্ট')}</span>
                           <span>·</span>
-                          <span>{setupBatch || 'Batch'}</span>
+                          <span>{setupBatch || t('Batch', 'ব্যাচ')}</span>
                         </div>
                         <div className="text-[11px] font-mono text-[#8a8ca3] mt-1.5 flex items-center gap-1">
                           <span className="text-[9.5px] uppercase font-bold bg-slate-200/80 px-1 py-0.5 rounded text-slate-700">ID</span>
-                          <span>{setupRoll || 'Not Set'}</span>
+                          <span>{setupRoll || t('Not Set', 'সেট করা হয়নি')}</span>
                         </div>
                       </div>
                     </div>
@@ -2675,12 +2683,12 @@ export default function App() {
                     {/* Academic Stat Pill */}
                     <div className="mt-4 grid grid-cols-2 gap-2 text-center">
                       <div className="p-2.5 rounded-xl bg-purple-50/90 border border-purple-100/90 shadow-2xs">
-                        <div className="text-xs font-black text-[#6c5ce7]">⚡ {currentUser?.points ?? 0}</div>
-                        <div className="text-[10px] text-[#64748b] font-semibold">Total Points</div>
+                        <div className="text-xs font-black text-[#6c5ce7]">⚡ {fmtNum(currentUser?.points ?? 0)}</div>
+                        <div className="text-[10px] text-[#64748b] font-semibold">{t('Total Points', 'মোট পয়েন্ট')}</div>
                       </div>
                       <div className="p-2.5 rounded-xl bg-orange-50/90 border border-orange-100/90 shadow-2xs">
-                        <div className="text-xs font-black text-orange-600">🔥 {currentUser?.current_streak ?? 0}d</div>
-                        <div className="text-[10px] text-[#64748b] font-semibold">Active Streak</div>
+                        <div className="text-xs font-black text-orange-600">🔥 {fmtNum(currentUser?.current_streak ?? 0)}{isBn ? ' দিন' : 'd'}</div>
+                        <div className="text-[10px] text-[#64748b] font-semibold">{t('Active Streak', 'সক্রিয় স্ট্রিক')}</div>
                       </div>
                     </div>
                   </div>
@@ -2696,15 +2704,15 @@ export default function App() {
                         <GraduationCap className="w-4 h-4" />
                       </div>
                       <div>
-                        <h3 className="text-sm font-bold text-[#1a1c2e]">Academic Credentials</h3>
-                        <p className="text-[11px] text-[#8a8ca3]">Official university details verified for batch-wise leaderboards.</p>
+                        <h3 className="text-sm font-bold text-[#1a1c2e]">{t('Academic Credentials', 'অ্যাকাডেমিক তথ্য')}</h3>
+                        <p className="text-[11px] text-[#8a8ca3]">{t('Official university details verified for batch-wise leaderboards.', 'ব্যাচভিত্তিক লিডারবোর্ডের জন্য বিশ্ববিদ্যালয়ের সঠিক তথ্য দিন।')}</p>
                       </div>
                     </div>
 
                     {/* Full Name */}
                     <div>
                       <label className="block text-xs font-bold text-[#1e293b] mb-1.5">
-                        Full Name <span className="text-rose-500">*</span>
+                        {t('Full Name', 'পূর্ণ নাম')} <span className="text-rose-500">*</span>
                       </label>
                       <div className="input-with-icon-wrap">
                         <div className="icon-leading-box">
@@ -2713,7 +2721,7 @@ export default function App() {
                         <input 
                           type="text" 
                           className="input-styled" 
-                          placeholder="e.g. Md. Sohan Ali"
+                          placeholder={t('e.g. Md. Sohan Ali', 'যেমন: মো. সোহান আলী')}
                           value={setupFullName}
                           onChange={(e) => setSetupFullName(e.target.value)}
                           required
@@ -2726,7 +2734,7 @@ export default function App() {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
                         <label className="block text-xs font-bold text-[#1e293b] mb-1.5">
-                          Department <span className="text-rose-500">*</span>
+                          {t('Department', 'ডিপার্টমেন্ট')} <span className="text-rose-500">*</span>
                         </label>
                         <div className="input-with-icon-wrap">
                           <div className="icon-leading-box">
@@ -2735,7 +2743,7 @@ export default function App() {
                           <input 
                             type="text"
                             className="input-styled" 
-                            placeholder="e.g. Department of CSE, SWE, EEE..."
+                            placeholder={t('e.g. Department of CSE, SWE, EEE...', 'যেমন: CSE, SWE, EEE...')}
                             value={setupDepartment}
                             onChange={(e) => setSetupDepartment(e.target.value)}
                             required
@@ -2747,7 +2755,7 @@ export default function App() {
 
                       <div>
                         <label className="block text-xs font-bold text-[#1e293b] mb-1.5">
-                          Batch Number <span className="text-rose-500">*</span>
+                          {t('Batch Number', 'ব্যাচ নম্বর')} <span className="text-rose-500">*</span>
                         </label>
                         <div className="input-with-icon-wrap">
                           <div className="icon-leading-box">
@@ -2756,7 +2764,7 @@ export default function App() {
                           <input 
                             type="text"
                             className="input-styled" 
-                            placeholder="e.g. Batch 55, Batch 56, 63..."
+                            placeholder={t('e.g. Batch 55, Batch 56, 63...', 'যেমন: Batch 55, Batch 56, 63...')}
                             value={setupBatch}
                             onChange={(e) => setSetupBatch(e.target.value)}
                             required
@@ -2770,7 +2778,7 @@ export default function App() {
                     {/* Student ID */}
                     <div>
                       <label className="block text-xs font-bold text-[#1e293b] mb-1.5">
-                        Student ID / Roll Number <span className="text-rose-500">*</span>
+                        {t('Student ID / Roll Number', 'স্টুডেন্ট আইডি / রোল নম্বর')} <span className="text-rose-500">*</span>
                       </label>
                       <div className="input-with-icon-wrap">
                         <div className="icon-leading-box">
@@ -2796,9 +2804,9 @@ export default function App() {
                         <Share2 className="w-4 h-4" />
                       </div>
                       <div>
-                        <h3 className="text-sm font-bold text-[#1a1c2e]">Peer Contact &amp; Social Links</h3>
+                        <h3 className="text-sm font-bold text-[#1a1c2e]">{t('Peer Contact & Social Links', 'যোগাযোগ ও সোশ্যাল লিংক')}</h3>
                         <p className="text-[11px] text-[#8a8ca3]">
-                          Provide at least one channel so study peers and faculty can reach you directly.
+                          {t('Provide at least one channel so study peers and faculty can reach you directly.', 'অন্তত একটি মাধ্যম দিন যেন সহপাঠী ও শিক্ষকরা সরাসরি যোগাযোগ করতে পারেন।')}
                         </p>
                       </div>
                     </div>
@@ -2806,7 +2814,7 @@ export default function App() {
                     {/* Facebook */}
                     <div>
                       <label className="block text-xs font-bold text-[#1e293b] mb-1.5">
-                        Facebook Profile URL or Username
+                        {t('Facebook Profile URL or Username', 'Facebook প্রোফাইল URL বা ইউজারনেম')}
                       </label>
                       <div className="input-with-icon-wrap">
                         <div className="icon-leading-box bg-[#1877f2]/10 text-[#1877f2]">
@@ -2827,7 +2835,7 @@ export default function App() {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
                         <label className="block text-xs font-bold text-[#1e293b] mb-1.5">
-                          Telegram Handle / Username
+                          {t('Telegram Handle / Username', 'Telegram হ্যান্ডেল / ইউজারনেম')}
                         </label>
                         <div className="input-with-icon-wrap">
                           <div className="icon-leading-box bg-[#0088cc]/10 text-[#0088cc]">
@@ -2842,12 +2850,12 @@ export default function App() {
                             id="input-setup-telegram"
                           />
                         </div>
-                        <p className="text-[10px] text-[#8a8ca3] mt-1">Accepts username, @handle or link</p>
+                        <p className="text-[10px] text-[#8a8ca3] mt-1">{t('Accepts username, @handle or link', 'ইউজারনেম, @হ্যান্ডেল বা লিংক গ্রহণযোগ্য')}</p>
                       </div>
 
                       <div>
                         <label className="block text-xs font-bold text-[#1e293b] mb-1.5">
-                          WhatsApp Number or Username
+                          {t('WhatsApp Number or Username', 'WhatsApp নম্বর বা ইউজারনেম')}
                         </label>
                         <div className="input-with-icon-wrap">
                           <div className="icon-leading-box bg-[#25d366]/10 text-[#25d366]">
@@ -2862,7 +2870,7 @@ export default function App() {
                             id="input-setup-whatsapp"
                           />
                         </div>
-                        <p className="text-[10px] text-[#8a8ca3] mt-1">Accepts phone number, username or link</p>
+                        <p className="text-[10px] text-[#8a8ca3] mt-1">{t('Accepts phone number, username or link', 'ফোন নম্বর, ইউজারনেম বা লিংক গ্রহণযোগ্য')}</p>
                       </div>
                     </div>
                   </div>
@@ -2871,7 +2879,7 @@ export default function App() {
                   <div className="profile-edit-card mb-16 sm:mb-20 flex flex-col items-center justify-center gap-5 text-center">
                     <div className="text-xs sm:text-sm text-[#64748b] font-medium flex items-center gap-2 justify-center">
                       <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0" />
-                      <span>Changes are saved securely and synced live to your Supabase cloud profile.</span>
+                      <span>{t('Changes are saved securely and synced live to your Supabase cloud profile.', 'পরিবর্তনগুলো নিরাপদে আপনার ক্লাউড প্রোফাইলে সংরক্ষণ ও সিঙ্ক করা হয়।')}</span>
                     </div>
 
                     <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 w-full sm:w-auto">
@@ -2881,7 +2889,7 @@ export default function App() {
                           onClick={() => navigate(`/profile/${currentUser.id}`)}
                           className="btn-setup-discard-3d w-full sm:w-auto sm:min-w-[160px] px-6 sm:px-8 py-3.5 sm:py-4 rounded-2xl text-sm sm:text-base font-bold text-[#475569] cursor-pointer"
                         >
-                          Discard
+                          {t('Discard', 'বাতিল')}
                         </button>
                       )}
                       <button 
@@ -2895,7 +2903,7 @@ export default function App() {
                         ) : (
                           <Save className="w-5 h-5 sm:w-6 sm:h-6" />
                         )}
-                        <span>{currentUser.profile_completed ? 'Save Changes' : 'Save & Enter Skill Hub →'}</span>
+                        <span>{currentUser.profile_completed ? t('Save Changes', 'পরিবর্তন সংরক্ষণ করুন') : t('Save & Enter Skill Hub →', 'সংরক্ষণ করে স্কিল হাবে যান →')}</span>
                       </button>
                     </div>
                   </div>
@@ -2921,8 +2929,12 @@ export default function App() {
             {/* Real Dynamic Hero Banner */}
             <div className="hero-banner shadow-lg">
               <div className="hero-text">
-                <h1>Level up your skills{currentUser ? `, ${getMainName(currentUser.full_name)}` : ''}.</h1>
-                <p>Pick a roadmap, challenge your limits, beat the deadline and earn points to rank #1 in your batch.</p>
+                <h1>
+                  {isBn
+                    ? `আপনার স্কিল আরও উন্নত করুন${currentUser ? `, ${getMainName(currentUser.full_name)}` : ''}।`
+                    : `Level up your skills${currentUser ? `, ${getMainName(currentUser.full_name)}` : ''}.`}
+                </h1>
+                <p>{t('Pick a roadmap, challenge your limits, beat the deadline and earn points to rank #1 in your batch.', 'একটি রোডম্যাপ বেছে নিন, নিজেকে চ্যালেঞ্জ করুন, ডেডলাইনের মধ্যে শেষ করে পয়েন্ট অর্জন করুন এবং আপনার ব্যাচে #১ হোন।')}</p>
               </div>
               <HeroProgressCore3D 
                 points={currentUser?.points ?? 0}
@@ -2931,16 +2943,16 @@ export default function App() {
               />
               <div className="hero-stats">
                 <div className="stat">
-                  <b>{currentUser?.points ?? 0}</b>
-                  <span>points</span>
+                  <b>{fmtNum(currentUser?.points ?? 0)}</b>
+                  <span>{t('points', 'পয়েন্ট')}</span>
                 </div>
                 <div className="stat">
-                  <b>{currentUser?.current_streak ?? 0}</b>
-                  <span>day streak</span>
+                  <b>{fmtNum(currentUser?.current_streak ?? 0)}</b>
+                  <span>{t('day streak', 'দিনের স্ট্রিক')}</span>
                 </div>
                 <div className="stat">
-                  <b>{userBatchRank || '—'}</b>
-                  <span>in batch</span>
+                  <b>{userBatchRank ? fmtNum(userBatchRank) : '—'}</b>
+                  <span>{t('in batch', 'ব্যাচে অবস্থান')}</span>
                 </div>
               </div>
             </div>
@@ -2953,14 +2965,16 @@ export default function App() {
                     {skills.find(s => s.id === activeProgress.skill_id)?.icon || '⚡'}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-white/80">Active Timed Challenge</div>
-                    <div className="text-base font-bold truncate">{skills.find(s => s.id === activeProgress.skill_id)?.name || 'Active Skill'}</div>
+                    <div className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-white/80">{t('Active Timed Challenge', 'সক্রিয় সময়ভিত্তিক চ্যালেঞ্জ')}</div>
+                    <div className="text-base font-bold truncate">{td(skills.find(s => s.id === activeProgress.skill_id)?.name || 'Active Skill')}</div>
                     <div className="text-xs text-white/90 flex items-center gap-2 mt-0.5">
                       <Clock className="w-3.5 h-3.5 shrink-0" />
                       <span>
                         {timeRemaining.isExpired 
-                          ? 'Expired' 
-                          : `${timeRemaining.days}d ${timeRemaining.hours}h ${timeRemaining.minutes}m remaining`}
+                          ? t('Expired', 'মেয়াদ শেষ') 
+                          : (isBn
+                              ? `${fmtNum(timeRemaining.days)} দিন ${fmtNum(timeRemaining.hours)} ঘণ্টা ${fmtNum(timeRemaining.minutes)} মিনিট বাকি`
+                              : `${timeRemaining.days}d ${timeRemaining.hours}h ${timeRemaining.minutes}m remaining`)}
                       </span>
                     </div>
                   </div>
@@ -2971,13 +2985,13 @@ export default function App() {
                     onClick={() => navigate('/dashboard')}
                     className="flex-1 sm:flex-none px-4 py-2.5 bg-white text-[#6c5ce7] text-xs font-bold rounded-xl hover:bg-white/95 transition-colors shadow-sm text-center"
                   >
-                    Go to Challenge →
+                    {t('Go to Challenge →', 'চ্যালেঞ্জে যান →')}
                   </button>
                   <button
                     onClick={handleCompleteActiveChallenge}
                     className="flex-1 sm:flex-none px-4 py-2.5 bg-[#00b894] text-white text-xs font-bold rounded-xl hover:opacity-90 transition-opacity shadow-sm text-center"
                   >
-                    Complete (+10 pts)
+                    {t('Complete (+10 pts)', 'সম্পন্ন করুন (+১০ পয়েন্ট)')}
                   </button>
                 </div>
               </div>
@@ -2994,8 +3008,8 @@ export default function App() {
                     id="card-browse-by-field"
                   >
                     <div className="icon-badge">🧭</div>
-                    <h2>Browse by Field</h2>
-                    <p>Explore roadmap tracks organized by software fields — Web, AI, DevOps, Mobile &amp; more.</p>
+                    <h2>{t('Browse by Field', 'ক্ষেত্র অনুযায়ী খুঁজুন')}</h2>
+                    <p>{t('Explore roadmap tracks organized by software fields — Web, AI, DevOps, Mobile & more.', 'ওয়েব, AI, DevOps, মোবাইলসহ সফটওয়্যার ক্ষেত্র অনুযায়ী সাজানো রোডম্যাপ ঘুরে দেখুন।')}</p>
                   </div>
 
                   <div 
@@ -3004,8 +3018,8 @@ export default function App() {
                     id="card-browse-by-skill"
                   >
                     <div className="icon-badge">⚡</div>
-                    <h2>Browse by Skill</h2>
-                    <p>Pick a specific technology roadmap like React, Node.js, Python, Flutter &amp; more.</p>
+                    <h2>{t('Browse by Skill', 'স্কিল অনুযায়ী খুঁজুন')}</h2>
+                    <p>{t('Pick a specific technology roadmap like React, Node.js, Python, Flutter & more.', 'React, Node.js, Python, Flutter ইত্যাদি নির্দিষ্ট প্রযুক্তির রোডম্যাপ বেছে নিন।')}</p>
                   </div>
                 </div>
 
@@ -3022,14 +3036,14 @@ export default function App() {
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="text-sm sm:text-base font-black text-[#22252E] dark:text-white group-hover:text-[#6c5ce7] dark:group-hover:text-purple-300 transition-colors">
-                          AI Skill Gap Analyzer &amp; Personalized Roadmap
+                          {t('AI Skill Gap Analyzer & Personalized Roadmap', 'AI স্কিল গ্যাপ বিশ্লেষক ও ব্যক্তিগত রোডম্যাপ')}
                         </span>
                         <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#6c5ce7]/10 dark:bg-purple-900/50 text-[#6c5ce7] dark:text-purple-300 border border-[#6c5ce7]/20 uppercase">
-                          AI Mentor
+                          {t('AI Mentor', 'AI মেন্টর')}
                         </span>
                       </div>
                       <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed">
-                        Analyze your completed milestones, detect curriculum gaps, and get instant personalized AI sprint recommendations.
+                        {t('Analyze your completed milestones, detect curriculum gaps, and get instant personalized AI sprint recommendations.', 'সম্পন্ন মাইলস্টোন বিশ্লেষণ করুন, ঘাটতি চিহ্নিত করুন এবং তাৎক্ষণিক AI স্প্রিন্ট পরামর্শ পান।')}
                       </p>
                     </div>
                   </div>
@@ -3043,10 +3057,10 @@ export default function App() {
                       }}
                       className="px-3.5 py-2 rounded-xl bg-purple-50 dark:bg-purple-950/60 hover:bg-purple-100 dark:hover:bg-purple-900/60 text-[#6c5ce7] dark:text-purple-300 border border-purple-200 dark:border-purple-800/60 text-xs font-black transition-all flex items-center gap-1.5 shrink-0 select-none cursor-pointer w-full sm:w-auto justify-center shadow-xs hover:shadow-md"
                       id="btn-open-ai-teacher-discover"
-                      title="Open interactive AI Teacher classroom"
+                      title={t('Open interactive AI Teacher classroom', 'ইন্টারেক্টিভ AI টিচার ক্লাসরুম খুলুন')}
                     >
                       <Bot className="w-3.5 h-3.5" />
-                      <span>Ask AI Teacher</span>
+                      <span>{t('Ask AI Teacher', 'AI টিচারকে জিজ্ঞাসা করুন')}</span>
                     </button>
 
                     <button 
@@ -3059,7 +3073,7 @@ export default function App() {
                       id="btn-run-ai-analyzer"
                     >
                       <Sparkles className="w-3.5 h-3.5" />
-                      <span>Run AI Gap Analysis</span>
+                      <span>{t('Run AI Gap Analysis', 'AI গ্যাপ বিশ্লেষণ করুন')}</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </button>
                   </div>
@@ -3072,7 +3086,7 @@ export default function App() {
                   </span>
                   <input 
                     type="text" 
-                    placeholder="Search skills (HTML, React, Python, C++, Docker)..."
+                    placeholder={t('Search skills (HTML, React, Python, C++, Docker)...', 'স্কিল খুঁজুন (HTML, React, Python, C++, Docker)...')}
                     className="search-input-field"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
@@ -3088,7 +3102,7 @@ export default function App() {
                       className={`filter-pill-btn ${!fieldFilter ? 'active' : 'inactive'}`}
                       id="pill-filter-all-fields"
                     >
-                      All Fields
+                      {t('All Fields', 'সব ক্ষেত্র')}
                     </button>
                     {fields.map(f => (
                       <button 
@@ -3097,7 +3111,7 @@ export default function App() {
                         className={`filter-pill-btn ${fieldFilter === f.id ? 'active-accent' : 'inactive'}`}
                         id={`pill-filter-${f.id}`}
                       >
-                        {f.name}
+                        {td(f.name)}
                       </button>
                     ))}
                     <button 
@@ -3105,7 +3119,7 @@ export default function App() {
                       className="filter-pill-link"
                       id="btn-view-all-fields-link"
                     >
-                      View all fields →
+                      {t('View all fields →', 'সব ক্ষেত্র দেখুন →')}
                     </button>
                   </div>
                 </div>
@@ -3118,7 +3132,7 @@ export default function App() {
                       className={`filter-pill-btn ${!skillFilter ? 'active-accent' : 'inactive'}`}
                       id="pill-all-skills-option"
                     >
-                      All Skills
+                      {t('All Skills', 'সব স্কিল')}
                     </button>
                     {skills.slice(0, 10).map(s => (
                       <button
@@ -3127,7 +3141,7 @@ export default function App() {
                         className={`filter-pill-btn ${skillFilter === s.id ? 'active-accent' : 'inactive'}`}
                         id={`pill-quick-skill-${s.id}`}
                       >
-                        {s.name}
+                        {td(s.name)}
                       </button>
                     ))}
                     <button 
@@ -3135,7 +3149,7 @@ export default function App() {
                       className="filter-pill-link"
                       id="btn-view-all-skills-link"
                     >
-                      Explore all {skills.length} skills →
+                      {isBn ? `সব ${fmtNum(skills.length)}টি স্কিল দেখুন →` : `Explore all ${skills.length} skills →`}
                     </button>
                   </div>
                 </div>
@@ -3144,10 +3158,10 @@ export default function App() {
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                   <h2 className="section-title" style={{ margin: 0 }}>
                     {skillFilter 
-                      ? `Selected Skill: ${skills.find(s => s.id === skillFilter)?.name || ''}` 
+                      ? (isBn ? `নির্বাচিত স্কিল: ${td(skills.find(s => s.id === skillFilter)?.name || '')}` : `Selected Skill: ${skills.find(s => s.id === skillFilter)?.name || ''}`)
                       : fieldFilter 
-                        ? `${fields.find(f => f.id === fieldFilter)?.name || ''} Roadmaps`
-                        : 'Popular Roadmap Tracks'}
+                        ? (isBn ? `${td(fields.find(f => f.id === fieldFilter)?.name || '')} রোডম্যাপ` : `${fields.find(f => f.id === fieldFilter)?.name || ''} Roadmaps`)
+                        : t('Popular Roadmap Tracks', 'জনপ্রিয় রোডম্যাপ ট্র্যাক')}
                   </h2>
                   <div className="flex items-center gap-3 flex-wrap">
                     {(skillFilter || fieldFilter || searchQuery) && (
@@ -3159,14 +3173,14 @@ export default function App() {
                         }}
                         className="text-xs text-[#e84393] font-bold cursor-pointer hover:underline"
                       >
-                        Reset filters
+                        {t('Reset filters', 'ফিল্টার রিসেট করুন')}
                       </button>
                     )}
                     <span 
                       onClick={() => setDiscoverView('all-skills')}
                       className="text-xs text-[#6c5ce7] font-bold cursor-pointer hover:underline whitespace-nowrap"
                     >
-                      View all {skills.length} skills →
+                      {isBn ? `সব ${fmtNum(skills.length)}টি স্কিল দেখুন →` : `View all ${skills.length} skills →`}
                     </span>
                   </div>
                 </div>
@@ -3193,18 +3207,22 @@ export default function App() {
                             {s.icon}
                           </div>
                           <div className="flex items-center justify-between gap-1 mb-1">
-                            <h3 className="truncate">{s.name}</h3>
+                            <h3 className="truncate">{td(s.name)}</h3>
                             {isCompleted && (
                               <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200 shrink-0 flex items-center gap-1">
-                                <Check className="w-2.5 h-2.5" /> Done
+                                <Check className="w-2.5 h-2.5" /> {t('Done', 'সম্পন্ন')}
                               </span>
                             )}
                           </div>
-                          <p>{s.description}</p>
+                          <p>{td(s.description)}</p>
                           <div className="meta">
-                            <span className="diff">{s.difficulty || 'Beginner'}</span>
+                            <span className="diff">{td(s.difficulty || 'Beginner')}</span>
                             <span className={`learners ${isCompleted ? 'text-emerald-600 font-bold' : ''}`}>
-                              {isCompleted ? '✓ Completed (+10 XP)' : isActive ? '⚡ In progress' : `${roadmapSteps[s.id]?.length || s.step_count || 3} Steps`}
+                              {isCompleted
+                                ? t('✓ Completed (+10 XP)', '✓ সম্পন্ন (+১০ XP)')
+                                : isActive
+                                  ? t('⚡ In progress', '⚡ চলমান')
+                                  : (isBn ? `${fmtNum(roadmapSteps[s.id]?.length || s.step_count || 3)}টি ধাপ` : `${roadmapSteps[s.id]?.length || s.step_count || 3} Steps`)}
                             </span>
                           </div>
                         </div>
@@ -3215,20 +3233,22 @@ export default function App() {
                 {skills.filter(s => (!fieldFilter || skillBelongsToField(s, fieldFilter)) && (!skillFilter || s.id === skillFilter) && (s.name.toLowerCase().includes(searchQuery.toLowerCase()) || s.description.toLowerCase().includes(searchQuery.toLowerCase()))).length === 0 && (
                   <div className="p-8 text-center bg-white rounded-2xl border border-dashed border-[#e4e5ee] my-4">
                     <span className="text-3xl block mb-2">⚡</span>
-                    <div className="text-sm font-bold text-[#1a1c2e]">No skills available yet.</div>
+                    <div className="text-sm font-bold text-[#1a1c2e]">{t('No skills available yet.', 'এখনও কোনো স্কিল পাওয়া যায়নি।')}</div>
                     <p className="text-xs text-[#8a8ca3] mt-1">
-                      {skills.length === 0 ? 'Skills will appear here once configured in the database.' : 'No skills matched your filter criteria.'}
+                      {skills.length === 0
+                        ? t('Skills will appear here once configured in the database.', 'ডাটাবেজে যুক্ত করা হলে এখানে স্কিলগুলো দেখাবে।')
+                        : t('No skills matched your filter criteria.', 'আপনার ফিল্টারের সাথে কোনো স্কিল মেলেনি।')}
                     </p>
                   </div>
                 )}
 
                 {/* Category Exploration Banner */}
-                <h2 className="mt-10 mb-4 section-title">Explore by Domain</h2>
+                <h2 className="mt-10 mb-4 section-title">{t('Explore by Domain', 'ডোমেইন অনুযায়ী ঘুরে দেখুন')}</h2>
                 {fields.length === 0 ? (
                   <div className="p-6 text-center bg-white rounded-2xl border border-dashed border-[#e4e5ee]">
                     <span className="text-2xl block mb-1">🧭</span>
-                    <div className="text-sm font-bold text-[#1a1c2e]">No fields available yet.</div>
-                    <p className="text-xs text-[#8a8ca3] mt-1">Field categories will appear once created in the database.</p>
+                    <div className="text-sm font-bold text-[#1a1c2e]">{t('No fields available yet.', 'এখনও কোনো ক্ষেত্র নেই।')}</div>
+                    <p className="text-xs text-[#8a8ca3] mt-1">{t('Field categories will appear once created in the database.', 'ডাটাবেজে তৈরি করা হলে ক্ষেত্রের বিভাগগুলো দেখাবে।')}</p>
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -3244,8 +3264,12 @@ export default function App() {
                         <div className="flex items-center gap-3.5 min-w-0">
                           <span className="domain-card-icon text-2xl shrink-0">{f.icon}</span>
                           <div className="min-w-0">
-                            <h3 className="font-bold text-sm text-[#1a1c2e] truncate">{f.name}</h3>
-                            <div className="text-xs text-[#8a8ca3]">{skills.filter(s => skillBelongsToField(s, f.id)).length} Roadmaps</div>
+                            <h3 className="font-bold text-sm text-[#1a1c2e] truncate">{td(f.name)}</h3>
+                            <div className="text-xs text-[#8a8ca3]">
+                              {isBn
+                                ? `${fmtNum(skills.filter(s => skillBelongsToField(s, f.id)).length)}টি রোডম্যাপ`
+                                : `${skills.filter(s => skillBelongsToField(s, f.id)).length} Roadmaps`}
+                            </div>
                           </div>
                         </div>
                         <ChevronRight className="w-4 h-4 text-[#8a8ca3] shrink-0" />
@@ -3267,12 +3291,12 @@ export default function App() {
                   <div className="w-6 h-6 rounded-lg bg-indigo-50 dark:bg-[#1e2238] text-[#6c5ce7] dark:text-[#a29bfe] group-hover:bg-[#6c5ce7] group-hover:text-white flex items-center justify-center transition-colors shadow-2xs">
                     <ArrowLeft className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-0.5" />
                   </div>
-                  <span className="tracking-tight">Back to Discover</span>
+                  <span className="tracking-tight">{t('Back to Discover', 'ডিসকাভারে ফিরুন')}</span>
                   <span className="text-[10px] uppercase font-extrabold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-[#1e2238] text-slate-600 dark:text-slate-300 group-hover:bg-indigo-50 group-hover:text-[#6c5ce7] transition-colors ml-0.5">
-                    Overview
+                    {t('Overview', 'সংক্ষিপ্ত')}
                   </span>
                 </button>
-                <h2 className="section-title">All Engineering Disciplines</h2>
+                <h2 className="section-title">{t('All Engineering Disciplines', 'সব ইঞ্জিনিয়ারিং ক্ষেত্র')}</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   {fields.map(f => (
                     <div 
@@ -3284,10 +3308,12 @@ export default function App() {
                       className="p-5 rounded-2xl bg-white dark:bg-[#141726] border border-[#e4e5ee] dark:border-[#23273e] hover:border-[#6c5ce7] dark:hover:border-[#6c5ce7] transition-all cursor-pointer shadow-xs hover:shadow-md"
                     >
                       <span className="text-3xl block mb-2">{f.icon}</span>
-                      <h3 className="font-bold text-base text-[#1a1c2e] dark:text-white mb-1">{f.name}</h3>
-                      <div className="text-xs text-[#8a8ca3] dark:text-slate-400 mb-3">{f.description}</div>
+                      <h3 className="font-bold text-base text-[#1a1c2e] dark:text-white mb-1">{td(f.name)}</h3>
+                      <div className="text-xs text-[#8a8ca3] dark:text-slate-400 mb-3">{td(f.description)}</div>
                       <div className="text-xs font-bold text-[#6c5ce7] dark:text-[#a29bfe] flex items-center gap-1">
-                        View {skills.filter(s => skillBelongsToField(s, f.id)).length} Tracks <ArrowRight className="w-3 h-3" />
+                        {isBn
+                          ? `${fmtNum(skills.filter(s => skillBelongsToField(s, f.id)).length)}টি ট্র্যাক দেখুন`
+                          : `View ${skills.filter(s => skillBelongsToField(s, f.id)).length} Tracks`} <ArrowRight className="w-3 h-3" />
                       </div>
                     </div>
                   ))}
@@ -3306,13 +3332,15 @@ export default function App() {
                   <div className="w-6 h-6 rounded-lg bg-indigo-50 dark:bg-[#1e2238] text-[#6c5ce7] dark:text-[#a29bfe] group-hover:bg-[#6c5ce7] group-hover:text-white flex items-center justify-center transition-colors shadow-2xs">
                     <ArrowLeft className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-0.5" />
                   </div>
-                  <span className="tracking-tight">Back to Disciplines</span>
+                  <span className="tracking-tight">{t('Back to Disciplines', 'ক্ষেত্রসমূহে ফিরুন')}</span>
                   <span className="text-[10px] uppercase font-extrabold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-[#1e2238] text-slate-600 dark:text-slate-300 group-hover:bg-indigo-50 group-hover:text-[#6c5ce7] transition-colors ml-0.5">
-                    Fields
+                    {t('Fields', 'ক্ষেত্র')}
                   </span>
                 </button>
                 <h2 className="section-title">
-                  {fields.find(f => f.id === selectedFieldId)?.name || 'Field'} Roadmaps
+                  {isBn
+                    ? `${td(fields.find(f => f.id === selectedFieldId)?.name || 'ক্ষেত্র')} রোডম্যাপ`
+                    : `${fields.find(f => f.id === selectedFieldId)?.name || 'Field'} Roadmaps`}
                 </h2>
                 <div className="skills-grid">
                   {skills.filter(s => skillBelongsToField(s, selectedFieldId)).map(s => {
@@ -3331,18 +3359,22 @@ export default function App() {
                           {s.icon}
                         </div>
                         <div className="flex items-center justify-between gap-1 mb-1">
-                          <h3 className="truncate">{s.name}</h3>
+                          <h3 className="truncate">{td(s.name)}</h3>
                           {isCompleted && (
                             <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/50 shrink-0 flex items-center gap-1">
-                              <Check className="w-2.5 h-2.5" /> Done
+                              <Check className="w-2.5 h-2.5" /> {t('Done', 'সম্পন্ন')}
                             </span>
                           )}
                         </div>
-                        <p>{s.description}</p>
+                        <p>{td(s.description)}</p>
                         <div className="meta">
-                          <span className="diff">{s.difficulty || 'Beginner'}</span>
+                          <span className="diff">{td(s.difficulty || 'Beginner')}</span>
                           <span className={`learners ${isCompleted ? 'text-emerald-600 dark:text-emerald-400 font-bold' : ''}`}>
-                            {isCompleted ? '✓ Completed (+10 XP)' : isActive ? '⚡ In progress' : `${roadmapSteps[s.id]?.length || s.step_count || 3} Steps`}
+                            {isCompleted
+                              ? t('✓ Completed (+10 XP)', '✓ সম্পন্ন (+১০ XP)')
+                              : isActive
+                                ? t('⚡ In progress', '⚡ চলমান')
+                                : (isBn ? `${fmtNum(roadmapSteps[s.id]?.length || s.step_count || 3)}টি ধাপ` : `${roadmapSteps[s.id]?.length || s.step_count || 3} Steps`)}
                           </span>
                         </div>
                       </div>
@@ -3363,20 +3395,22 @@ export default function App() {
                   <div className="w-6 h-6 rounded-lg bg-indigo-50 dark:bg-[#1e2238] text-[#6c5ce7] dark:text-[#a29bfe] group-hover:bg-[#6c5ce7] group-hover:text-white flex items-center justify-center transition-colors shadow-2xs">
                     <ArrowLeft className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-0.5" />
                   </div>
-                  <span className="tracking-tight">Back to Discover</span>
+                  <span className="tracking-tight">{t('Back to Discover', 'ডিসকাভারে ফিরুন')}</span>
                   <span className="text-[10px] uppercase font-extrabold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-[#1e2238] text-slate-600 dark:text-slate-300 group-hover:bg-indigo-50 group-hover:text-[#6c5ce7] transition-colors ml-0.5">
-                    Overview
+                    {t('Overview', 'সংক্ষিপ্ত')}
                   </span>
                 </button>
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-6">
-                  <h2 className="section-title" style={{ margin: 0 }}>All Available Roadmap Tracks ({skills.length})</h2>
+                  <h2 className="section-title" style={{ margin: 0 }}>
+                    {isBn ? `সকল রোডম্যাপ ট্র্যাক (${fmtNum(skills.length)})` : `All Available Roadmap Tracks (${skills.length})`}
+                  </h2>
                   <div className="search-wrapper w-full sm:max-w-sm">
                     <span className="search-icon-inside">
                       <Search className="w-4 h-4" />
                     </span>
                     <input 
                       type="text" 
-                      placeholder="Filter all roadmaps..."
+                      placeholder={t('Filter all roadmaps...', 'সব রোডম্যাপ ফিল্টার করুন...')}
                       className="search-input-field"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
@@ -3402,18 +3436,22 @@ export default function App() {
                             {s.icon}
                           </div>
                           <div className="flex items-center justify-between gap-1 mb-1">
-                            <h3 className="truncate">{s.name}</h3>
+                            <h3 className="truncate">{td(s.name)}</h3>
                             {isCompleted && (
                               <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200 shrink-0 flex items-center gap-1">
-                                <Check className="w-2.5 h-2.5" /> Done
+                                <Check className="w-2.5 h-2.5" /> {t('Done', 'সম্পন্ন')}
                               </span>
                             )}
                           </div>
-                          <p>{s.description}</p>
+                          <p>{td(s.description)}</p>
                           <div className="meta">
-                            <span className="diff">{s.difficulty || 'Beginner'}</span>
+                            <span className="diff">{td(s.difficulty || 'Beginner')}</span>
                             <span className={`learners ${isCompleted ? 'text-emerald-600 font-bold' : ''}`}>
-                              {isCompleted ? '✓ Completed (+10 XP)' : isActive ? '⚡ In progress' : `${roadmapSteps[s.id]?.length || s.step_count || 3} Steps`}
+                              {isCompleted
+                                ? t('✓ Completed (+10 XP)', '✓ সম্পন্ন (+১০ XP)')
+                                : isActive
+                                  ? t('⚡ In progress', '⚡ চলমান')
+                                  : (isBn ? `${fmtNum(roadmapSteps[s.id]?.length || s.step_count || 3)}টি ধাপ` : `${roadmapSteps[s.id]?.length || s.step_count || 3} Steps`)}
                             </span>
                           </div>
                         </div>
@@ -3445,10 +3483,10 @@ export default function App() {
                 <div className="w-6 h-6 rounded-lg bg-[#F3F1EC] dark:bg-[#1e2238] text-[#6C5CE7] dark:text-[#a29bfe] group-hover:bg-[#6C5CE7] group-hover:text-white flex items-center justify-center transition-colors shadow-2xs">
                   <ArrowLeft className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-0.5" />
                 </div>
-                <span className="tracking-tight">Back to Discover &amp; Roadmaps</span>
+                <span className="tracking-tight">{t('Back to Discover & Roadmaps', 'ডিসকাভার ও রোডম্যাপে ফিরুন')}</span>
               </button>
               <div className="roadmap-track-badge text-xs text-[#8B8A86] dark:text-slate-400 font-medium hidden sm:block bg-white dark:bg-[#141726] border border-[#E8E4DC] dark:border-[#23273e]">
-                Skill Track: <span className="font-bold text-[#22252E] dark:text-white">{currentSkill.name}</span> ({currentSkillSteps.length} milestones)
+                {t('Skill Track:', 'স্কিল ট্র্যাক:')} <span className="font-bold text-[#22252E] dark:text-white">{td(currentSkill.name)}</span> ({isBn ? `${fmtNum(currentSkillSteps.length)}টি মাইলস্টোন` : `${currentSkillSteps.length} milestones`})
               </div>
             </div>
 
@@ -3457,7 +3495,7 @@ export default function App() {
               {/* 1. Top Header Info Card */}
               <div className="roadmap-header-card relative overflow-hidden p-4 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-5 bg-white dark:bg-[#141726] border border-[#E8E4DC] dark:border-[#23273e] rounded-2xl sm:rounded-3xl shadow-sm hover:shadow-md transition-all duration-300">
                 {/* Background decorative glow blobs */}
-                <div className="absolute -top-24 -right-24 w-60 h-60 bg-[#6C5CE7]/10 dark:bg-[#6C5CE7]/15 rounded-full blur-3xl pointer-events-none animate-pulse-glow" />
+                <div className="absolute -top-24 -right-24 w-60 h-60 bg-[#6C5CE7]/10 dark:bg-[#6C5CE7]/15 rounded-full blur-3xl pointer-events-none" />
                 <div className="absolute -bottom-24 -left-24 w-60 h-60 bg-[#1B9C63]/10 dark:bg-[#1B9C63]/15 rounded-full blur-3xl pointer-events-none" />
 
                 <div className="flex flex-col min-[420px]:flex-row items-start min-[420px]:items-center gap-3 sm:gap-4 relative z-10 w-full sm:w-auto min-w-0">
@@ -3469,17 +3507,17 @@ export default function App() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 sm:gap-2.5 mb-1.5 flex-wrap">
-                      <h3 className="font-extrabold text-xl sm:text-2xl text-[#22252E] dark:text-white leading-tight tracking-tight">{currentSkill.name}</h3>
+                      <h3 className="font-extrabold text-xl sm:text-2xl text-[#22252E] dark:text-white leading-tight tracking-tight">{td(currentSkill.name)}</h3>
                       <span className="text-xs font-bold px-2.5 py-0.5 rounded-md bg-[#F3F1EC] dark:bg-purple-950/60 text-[#6C5CE7] dark:text-purple-300 border border-[#E8E4DC] dark:border-purple-800/50 shadow-2xs">
-                        {currentSkill.difficulty || 'Beginner'}
+                        {td(currentSkill.difficulty || 'Beginner')}
                       </span>
                       {currentUserCompletedSkillIds.has(currentSkill.id) && (
-                        <span className="text-xs font-extrabold px-2.5 py-1 rounded-md bg-[#E3F7EC] dark:bg-emerald-950/60 text-[#1B9C63] dark:text-emerald-300 border border-[#1B9C63]/30 dark:border-emerald-800/50 shadow-2xs flex items-center gap-1.5 animate-pulse">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-[#1B9C63] dark:text-emerald-400" /> Completed (+10 XP)
+                        <span className="text-xs font-extrabold px-2.5 py-1 rounded-md bg-[#E3F7EC] dark:bg-emerald-950/60 text-[#1B9C63] dark:text-emerald-300 border border-[#1B9C63]/30 dark:border-emerald-800/50 shadow-2xs flex items-center gap-1.5">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-[#1B9C63] dark:text-emerald-400" /> {t('Completed (+10 XP)', 'সম্পন্ন (+১০ XP)')}
                         </span>
                       )}
                     </div>
-                    <p className="text-xs sm:text-sm text-[#8B8A86] dark:text-slate-400 max-w-2xl leading-relaxed whitespace-normal break-words">{currentSkill.description}</p>
+                    <p className="text-xs sm:text-sm text-[#8B8A86] dark:text-slate-400 max-w-2xl leading-relaxed whitespace-normal break-words">{td(currentSkill.description)}</p>
                   </div>
                 </div>
 
@@ -3488,26 +3526,26 @@ export default function App() {
                     type="button"
                     onClick={() => handleOpenAiTeacher(currentSkill.id)}
                     className="px-3.5 py-3 rounded-2xl bg-purple-50 dark:bg-purple-950/60 hover:bg-purple-100 dark:hover:bg-purple-900/60 text-[#6c5ce7] dark:text-purple-300 border border-purple-200 dark:border-purple-800/60 font-extrabold text-xs sm:text-sm shadow-xs hover:shadow-md transition-all flex items-center justify-center gap-1.5 cursor-pointer w-full sm:w-auto shrink-0"
-                    title="Open Pragati AI Teacher for this skill"
+                    title={t('Open Pragati AI Teacher for this skill', 'এই স্কিলের জন্য প্রগতি AI টিচার খুলুন')}
                     id="btn-ask-ai-teacher-roadmap"
                   >
                     <Bot className="w-4 h-4 text-[#6c5ce7] dark:text-purple-300" />
-                    <span>Ask AI Teacher</span>
+                    <span>{t('Ask AI Teacher', 'AI টিচারকে জিজ্ঞাসা করুন')}</span>
                   </button>
 
                   {currentUserCompletedSkillIds.has(currentSkill.id) ? (
                     <div className="flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl bg-[#E3F7EC] dark:bg-emerald-950/60 text-[#1B9C63] dark:text-emerald-300 border border-[#1B9C63]/30 dark:border-emerald-800/50 font-extrabold text-xs sm:text-sm shadow-xs select-none hover:shadow-md transition-all w-full sm:w-auto">
-                      <CheckCircle2 className="w-5 h-5 text-[#1B9C63] dark:text-emerald-400 shrink-0 animate-bounce" />
-                      <span>Challenge Completed (+10 XP)</span>
+                      <CheckCircle2 className="w-5 h-5 text-[#1B9C63] dark:text-emerald-400 shrink-0" />
+                      <span>{t('Challenge Completed (+10 XP)', 'চ্যালেঞ্জ সম্পন্ন (+১০ XP)')}</span>
                     </div>
                   ) : activeProgress?.skill_id === currentSkill.id && activeProgress?.status === 'in_progress' ? (
                     <button 
                       onClick={() => navigate('/dashboard')}
-                      className="btn-challenge-active w-full sm:w-auto animate-pulse-glow"
+                      className="btn-challenge-active w-full sm:w-auto"
                       id="btn-active-challenge-dashboard"
                     >
-                      <Zap className="w-5 h-5 fill-white animate-spin" />
-                      <span>⚡ Active Challenge (Go to Dashboard)</span>
+                      <Zap className="w-5 h-5 fill-white" />
+                      <span>{t('⚡ Active Challenge (Go to Dashboard)', '⚡ সক্রিয় চ্যালেঞ্জ (ড্যাশবোর্ডে যান)')}</span>
                     </button>
                   ) : (
                     <button 
@@ -3516,7 +3554,7 @@ export default function App() {
                       id="btn-start-challenge-roadmap"
                     >
                       <Zap className="w-5 h-5 fill-white group-hover:scale-110 transition-transform" />
-                      <span>Start Timed Challenge</span>
+                      <span>{t('Start Timed Challenge', 'সময়ভিত্তিক চ্যালেঞ্জ শুরু করুন')}</span>
                       <ArrowRight className="w-5 h-5 ml-1 group-hover:translate-x-1 transition-transform" />
                     </button>
                   )}
@@ -3527,18 +3565,20 @@ export default function App() {
               {currentUserCompletedSkillIds.has(currentSkill.id) && (
                 <div className="relative overflow-hidden p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-gradient-to-r from-[#E3F7EC] via-[#EAFBF2] to-[#E3F7EC] dark:from-emerald-950/50 dark:via-emerald-950/30 dark:to-emerald-950/50 border border-[#1B9C63]/35 dark:border-emerald-800/60 shadow-xs flex items-center justify-between gap-4 sm:gap-5 flex-wrap hover:shadow-md transition-all duration-300">
                   <div className="flex items-center gap-3.5 sm:gap-4 min-w-0 flex-1">
-                    <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white dark:bg-emerald-900/70 text-[#1B9C63] dark:text-emerald-300 border border-[#1B9C63]/30 dark:border-emerald-700/60 flex items-center justify-center font-black shrink-0 shadow-xs animate-float-soft">
+                    <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white dark:bg-emerald-900/70 text-[#1B9C63] dark:text-emerald-300 border border-[#1B9C63]/30 dark:border-emerald-700/60 flex items-center justify-center font-black shrink-0 shadow-xs">
                       <Trophy className="w-5 h-5 sm:w-6 sm:h-6 text-[#1B9C63] dark:text-emerald-400" />
                     </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <h5 className="text-sm sm:text-lg font-black text-[#22252E] dark:text-emerald-100 tracking-tight">
-                          You have completed the {currentSkill.name} challenge!
+                          {isBn
+                            ? `আপনি ${td(currentSkill.name)} চ্যালেঞ্জ সম্পন্ন করেছেন!`
+                            : `You have completed the ${currentSkill.name} challenge!`}
                         </h5>
-                        <Sparkles className="w-4 h-4 text-amber-500 animate-spin shrink-0" />
+                        <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
                       </div>
                       <p className="text-xs sm:text-sm text-[#1B9C63] dark:text-emerald-300 font-medium mt-0.5">
-                        You earned +10 points. You cannot retake or add extra time to this completed skill.
+                        {t('You earned +10 points. You cannot retake or add extra time to this completed skill.', 'আপনি +১০ পয়েন্ট অর্জন করেছেন। সম্পন্ন হওয়া স্কিলে পুনরায় সময় বাড়ানো বা অংশগ্রহণ করা যাবে না।')}
                       </p>
                     </div>
                   </div>
@@ -3546,7 +3586,7 @@ export default function App() {
                     onClick={() => navigate('/discover')}
                     className="w-full sm:w-auto justify-center text-xs sm:text-sm font-extrabold px-5 py-2.5 rounded-xl bg-[#1B9C63] hover:bg-[#15804f] text-white transition-all cursor-pointer shadow-xs hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 shrink-0 flex items-center gap-2 group"
                   >
-                    <span>Explore Other Skills</span>
+                    <span>{t('Explore Other Skills', 'অন্যান্য স্কিল দেখুন')}</span>
                     <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                   </button>
                 </div>
@@ -3565,27 +3605,27 @@ export default function App() {
                       </div>
                       <div className="min-w-0">
                         <h4 className="text-base sm:text-lg font-black text-[#22252E] dark:text-white tracking-tight">
-                          Roadmap Curriculum &amp; Milestones
+                          {t('Roadmap Curriculum & Milestones', 'রোডম্যাপ কারিকুলাম ও মাইলস্টোন')}
                         </h4>
                         <p className="text-xs sm:text-sm text-[#8B8A86] dark:text-slate-400 mt-1 font-medium">
-                          Step-by-step milestones to master {currentSkill.name}
+                          {isBn ? `${td(currentSkill.name)} শেখার ধাপে ধাপে মাইলস্টোন` : `Step-by-step milestones to master ${currentSkill.name}`}
                         </p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/40 shadow-2xs" title="Topic PDF notes and curriculum updates sync in real time across all users">
-                        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                        <span>Live Sync</span>
+                      <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/40 shadow-2xs" title={t('Topic PDF notes and curriculum updates sync in real time across all users', 'টপিক PDF নোট ও কারিকুলাম আপডেট রিয়েল-টাইমে সিঙ্ক হয়')}>
+                        <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                        <span>{t('Live Sync', 'লাইভ সিঙ্ক')}</span>
                       </span>
                       <span className="text-xs font-bold px-3 py-1 rounded-full bg-[#F3F1EC] dark:bg-purple-950/60 text-[#22252E] dark:text-purple-300 border border-[#E8E4DC] dark:border-purple-800/50 shadow-2xs whitespace-nowrap">
-                        {currentSkillSteps.length} Steps
+                        {isBn ? `${fmtNum(currentSkillSteps.length)}টি ধাপ` : `${currentSkillSteps.length} Steps`}
                       </span>
                     </div>
                   </div>
 
                   {currentSkillSteps.length === 0 ? (
                     <div className="bg-[#F3F1EC]/60 dark:bg-[#101320] rounded-2xl p-8 sm:p-10 text-center text-[#8B8A86] dark:text-slate-500 text-xs sm:text-sm border border-dashed border-[#E8E4DC] dark:border-[#23273e]">
-                      No roadmap steps listed yet for this skill track.
+                      {t('No roadmap steps listed yet for this skill track.', 'এই স্কিল ট্র্যাকের জন্য এখনও কোনো রোডম্যাপ ধাপ যুক্ত করা হয়নি।')}
                     </div>
                   ) : (
                     <div className="roadmap-journey-track relative flex flex-col gap-3.5 max-h-[620px] overflow-y-auto pr-1">
@@ -3612,17 +3652,17 @@ export default function App() {
                             <div className={`step-num w-9 h-9 min-w-9 rounded-xl ${
                               isHighlighted ? 'bg-[#6c5ce7] text-white scale-110 -rotate-3 ring-2 ring-white dark:ring-[#141726]' : 'bg-[#F3F1EC] dark:bg-[#121424] text-[#6C5CE7] dark:text-[#a29bfe]'
                             } font-extrabold text-sm flex items-center justify-center border border-[#E8E4DC] dark:border-purple-800/50 shadow-2xs shrink-0 mt-0.5 group-hover:bg-[#6C5CE7] group-hover:text-white group-hover:border-[#6C5CE7] group-hover:scale-110 group-hover:-rotate-3 transition-all duration-300`}>
-                              {idx + 1}
+                              {fmtNum(idx + 1)}
                             </div>
                             <div className="step-body flex-1 min-w-0">
                               <div className="flex flex-col min-[480px]:flex-row items-start justify-between gap-2">
                                 <div className="flex items-center gap-2 flex-wrap">
                                   <h5 className="font-extrabold text-sm sm:text-base text-[#22252E] dark:text-white group-hover:text-[#6C5CE7] dark:group-hover:text-purple-300 leading-snug transition-colors">
-                                    {st.title}
+                                    {td(st.title)}
                                   </h5>
                                   {isHighlighted && (
-                                    <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#6c5ce7] text-white animate-pulse shadow-xs">
-                                      AI Recommended
+                                    <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#6c5ce7] text-white shadow-xs">
+                                      {t('AI Recommended', 'AI প্রস্তাবিত')}
                                     </span>
                                   )}
                                 </div>
@@ -3631,10 +3671,10 @@ export default function App() {
                                     type="button"
                                     onClick={() => handleOpenAiTeacher(currentSkill.id, st.id)}
                                     className="text-[11px] font-extrabold text-[#6c5ce7] dark:text-purple-300 hover:text-white hover:bg-[#6c5ce7] dark:hover:bg-[#6c5ce7] inline-flex items-center gap-1 bg-purple-50 dark:bg-purple-950/60 px-2 py-1 rounded-lg border border-purple-200 dark:border-purple-800/40 transition-all duration-200 shrink-0 shadow-2xs hover:shadow-xs hover:scale-105 active:scale-95 cursor-pointer"
-                                    title={`Ask Pragati AI Teacher about ${st.title}`}
+                                    title={isBn ? `${td(st.title)} সম্পর্কে AI টিচারকে জিজ্ঞাসা করুন` : `Ask Pragati AI Teacher about ${st.title}`}
                                   >
                                     <Bot className="w-3 h-3 text-[#6c5ce7] dark:text-purple-300" />
-                                    <span>Ask AI</span>
+                                    <span>{t('Ask AI', 'AI জিজ্ঞাসা')}</span>
                                   </button>
 
                                   {st.resource_link && (
@@ -3643,9 +3683,9 @@ export default function App() {
                                       target="_blank"
                                       rel="noreferrer"
                                       className="text-[11px] font-bold text-[#6C5CE7] dark:text-purple-300 hover:text-white hover:bg-[#6C5CE7] dark:hover:bg-[#6C5CE7] inline-flex items-center gap-1 bg-[#F3F1EC] dark:bg-purple-950/60 px-2.5 py-1 rounded-lg border border-[#E8E4DC] dark:border-purple-800/40 transition-all duration-200 shrink-0 shadow-2xs hover:shadow-xs hover:scale-105 active:scale-95"
-                                      title="Official Documentation / Guide Reference"
+                                      title={t('Official Documentation / Guide Reference', 'অফিসিয়াল ডকুমেন্টেশন / গাইড রেফারেন্স')}
                                     >
-                                      <span>Doc</span>
+                                      <span>{t('Doc', 'ডক')}</span>
                                       <ExternalLink className="w-3 h-3" />
                                     </a>
                                   )}
@@ -3655,10 +3695,10 @@ export default function App() {
                                       target="_blank"
                                       rel="noreferrer"
                                       className="text-[11px] font-extrabold text-amber-700 dark:text-amber-300 hover:text-white hover:bg-amber-600 dark:hover:bg-amber-600 inline-flex items-center gap-1.5 bg-amber-50 dark:bg-amber-950/60 px-2.5 py-1 rounded-lg border border-amber-200/80 dark:border-amber-800/40 transition-all duration-200 shrink-0 shadow-2xs hover:shadow-xs hover:scale-105 active:scale-95"
-                                      title="Open Google Drive PDF / Lecture Notes for this topic"
+                                      title={t('Open Google Drive PDF / Lecture Notes for this topic', 'এই টপিকের Google Drive PDF / লেকচার নোট খুলুন')}
                                     >
                                       <FileText className="w-3 h-3 text-amber-600 dark:text-amber-400" />
-                                      <span>Drive PDF</span>
+                                      <span>{t('Drive PDF', 'Drive PDF')}</span>
                                       <ExternalLink className="w-2.5 h-2.5" />
                                     </a>
                                   )}
@@ -3672,13 +3712,13 @@ export default function App() {
                                       key={sIdx}
                                       className="step-subtopic-tag inline-flex items-center text-xs font-semibold bg-[#F3F1EC] dark:bg-[#121424] text-[#22252E] dark:text-slate-200 px-2.5 py-1 rounded-lg border border-[#E8E4DC] dark:border-[#262b47] hover:border-[#6C5CE7] hover:text-[#6C5CE7] dark:hover:text-purple-300 dark:hover:border-purple-500/50 hover:bg-white dark:hover:bg-[#1e2238] transition-all duration-200 shadow-2xs hover:scale-105"
                                     >
-                                      {sub}
+                                      {td(sub)}
                                     </span>
                                   ))}
                                 </div>
                               ) : (
                                 <p className="text-xs sm:text-sm text-[#8B8A86] dark:text-slate-300 mt-1.5 leading-relaxed">
-                                  {st.description}
+                                  {td(st.description)}
                                 </p>
                               )}
                             </div>
@@ -3718,13 +3758,13 @@ export default function App() {
               </div>
               <div>
                 <span className="text-[11px] font-black uppercase tracking-widest px-3 py-1 rounded-full bg-indigo-50 dark:bg-purple-950/60 text-[#6c5ce7] dark:text-purple-300 border border-indigo-100 dark:border-purple-800/40 mb-3 inline-block shadow-2xs">
-                  Authentication Required
+                  {t('Authentication Required', 'লগ ইন প্রয়োজন')}
                 </span>
                 <h3 className="text-xl sm:text-2xl font-black text-[#22252E] dark:text-white tracking-tight">
-                  Dashboard Access
+                  {t('Dashboard Access', 'ড্যাশবোর্ড অ্যাক্সেস')}
                 </h3>
                 <p className="text-sm text-slate-600 dark:text-slate-300 font-medium mt-2 leading-relaxed">
-                  Log in to access your personal learning dashboard.
+                  {t('Log in to access your personal learning dashboard.', 'আপনার ব্যক্তিগত লার্নিং ড্যাশবোর্ড দেখতে লগ ইন করুন।')}
                 </p>
               </div>
 
@@ -3740,7 +3780,7 @@ export default function App() {
                   id="dashboard-guest-login-btn"
                 >
                   <LogIn className="w-4 h-4 text-[#6c5ce7]" />
-                  <span>Log In</span>
+                  <span>{t('Log In', 'লগ ইন')}</span>
                 </button>
                 <button
                   type="button"
@@ -3753,7 +3793,7 @@ export default function App() {
                   id="dashboard-guest-signup-btn"
                 >
                   <UserPlus className="w-4 h-4" />
-                  <span>Sign Up</span>
+                  <span>{t('Sign Up', 'সাইন আপ')}</span>
                 </button>
               </div>
 
@@ -3763,7 +3803,7 @@ export default function App() {
                 className="text-xs font-bold text-slate-500 hover:text-slate-800 dark:hover:text-white transition-colors cursor-pointer flex items-center gap-1.5"
               >
                 <Compass className="w-4 h-4" />
-                <span>Continue Exploring</span>
+                <span>{t('Continue Exploring', 'ঘুরে দেখা চালিয়ে যান')}</span>
               </button>
             </div>
           </div>
@@ -3783,8 +3823,8 @@ export default function App() {
                   </div>
                   <div className="stat-mini-tag">XP</div>
                 </div>
-                <div className="val">{currentUser.points}</div>
-                <div className="lbl">total points</div>
+                <div className="val">{fmtNum(currentUser.points)}</div>
+                <div className="lbl">{t('total points', 'মোট পয়েন্ট')}</div>
               </div>
 
               <div className="stat-mini stat-mini-streak">
@@ -3792,10 +3832,10 @@ export default function App() {
                   <div className="stat-mini-icon-3d stat-icon-streak">
                     <Flame className="w-4 h-4 text-amber-500 fill-amber-500/30" />
                   </div>
-                  <div className="stat-mini-tag stat-tag-streak">STREAK</div>
+                  <div className="stat-mini-tag stat-tag-streak">{t('STREAK', 'স্ট্রিক')}</div>
                 </div>
-                <div className="val">{currentUser.current_streak} days</div>
-                <div className="lbl">current streak</div>
+                <div className="val">{isBn ? `${fmtNum(currentUser.current_streak)} দিন` : `${currentUser.current_streak} days`}</div>
+                <div className="lbl">{t('current streak', 'বর্তমান স্ট্রিক')}</div>
               </div>
 
               <div className="stat-mini stat-mini-skills">
@@ -3803,12 +3843,12 @@ export default function App() {
                   <div className="stat-mini-icon-3d stat-icon-skills">
                     <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                   </div>
-                  <div className="stat-mini-tag stat-tag-skills">NODES</div>
+                  <div className="stat-mini-tag stat-tag-skills">{t('NODES', 'নোড')}</div>
                 </div>
                 <div className="val">
-                  {allCompletedProgress.filter(cp => cp.user_id === currentUser.id).length}
+                  {fmtNum(allCompletedProgress.filter(cp => cp.user_id === currentUser.id).length)}
                 </div>
-                <div className="lbl">skills completed</div>
+                <div className="lbl">{t('skills completed', 'সম্পন্ন স্কিল')}</div>
               </div>
 
               <div className="stat-mini stat-mini-rank">
@@ -3816,10 +3856,10 @@ export default function App() {
                   <div className="stat-mini-icon-3d stat-icon-rank">
                     <Trophy className="w-4 h-4 text-amber-600 fill-amber-500/20" />
                   </div>
-                  <div className="stat-mini-tag stat-tag-rank">CAMPUS</div>
+                  <div className="stat-mini-tag stat-tag-rank">{t('CAMPUS', 'ক্যাম্পাস')}</div>
                 </div>
-                <div className="val">{userBatchRank}</div>
-                <div className="lbl">batch rank</div>
+                <div className="val">{userBatchRank ? fmtNum(userBatchRank) : '—'}</div>
+                <div className="lbl">{t('batch rank', 'ব্যাচ র‍্যাংক')}</div>
               </div>
             </div>
 
@@ -3841,51 +3881,51 @@ export default function App() {
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2 flex-wrap mb-1">
                           <h4 className="font-extrabold text-lg text-[#1a1c2e] leading-tight truncate">
-                            {skills.find(s => s.id === activeProgress.skill_id)?.name || 'Active Skill'}
+                            {td(skills.find(s => s.id === activeProgress.skill_id)?.name || 'Active Skill')}
                           </h4>
                           <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#f1eefe] text-[#6c5ce7] border border-[#6c5ce7]/20 shadow-2xs">
-                            Active Challenge
+                            {t('Active Challenge', 'সক্রিয় চ্যালেঞ্জ')}
                           </span>
                           <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#e6faf5] text-[#00b894] border border-[#00b894]/20 shadow-2xs">
-                            {skills.find(s => s.id === activeProgress.skill_id)?.difficulty || 'Sprint'}
+                            {td(skills.find(s => s.id === activeProgress.skill_id)?.difficulty || 'Sprint')}
                           </span>
                         </div>
                         <p className="text-xs text-[#8a8ca3] whitespace-normal break-words leading-relaxed">
-                          {skills.find(s => s.id === activeProgress.skill_id)?.description || 'Finish all checkpoints before the deadline to earn points & streak!'}
+                          {td(skills.find(s => s.id === activeProgress.skill_id)?.description || 'Finish all checkpoints before the deadline to earn points & streak!')}
                         </p>
                       </div>
                     </div>
                     <div className="active-badge self-start sm:self-auto shrink-0">
-                      <span className="w-2 h-2 rounded-full bg-[#00b894] animate-pulse"></span>
-                      <span>LIVE CHALLENGE</span>
+                      <span className="w-2 h-2 rounded-full bg-[#00b894]"></span>
+                      <span>{t('LIVE CHALLENGE', 'চলমান চ্যালেঞ্জ')}</span>
                     </div>
                   </div>
 
                   {/* Real Live Countdown Timer */}
                   <div className="mt-5">
                     <div className="flex items-center justify-between gap-2 flex-wrap mb-2.5">
-                      <span className="text-xs font-bold text-[#8a8ca3] uppercase tracking-wider">Time Remaining:</span>
+                      <span className="text-xs font-bold text-[#8a8ca3] uppercase tracking-wider">{t('Time Remaining:', 'বাকি সময়:')}</span>
                       <span className="text-xs font-extrabold text-[#6c5ce7] bg-[#f1eefe] px-2.5 py-0.5 rounded-full border border-[#6c5ce7]/20">
-                        {timeRemaining.percent}% time left
+                        {isBn ? `${fmtNum(timeRemaining.percent)}% সময় বাকি` : `${timeRemaining.percent}% time left`}
                       </span>
                     </div>
                     
                     <div className="countdown-grid">
                       <div className="count-unit">
-                        <b>{String(timeRemaining.days).padStart(2, '0')}</b>
-                        <span>Days</span>
+                        <b>{fmtNum(String(timeRemaining.days).padStart(2, '0'))}</b>
+                        <span>{t('Days', 'দিন')}</span>
                       </div>
                       <div className="count-unit">
-                        <b>{String(timeRemaining.hours).padStart(2, '0')}</b>
-                        <span>Hours</span>
+                        <b>{fmtNum(String(timeRemaining.hours).padStart(2, '0'))}</b>
+                        <span>{t('Hours', 'ঘণ্টা')}</span>
                       </div>
                       <div className="count-unit">
-                        <b>{String(timeRemaining.minutes).padStart(2, '0')}</b>
-                        <span>Mins</span>
+                        <b>{fmtNum(String(timeRemaining.minutes).padStart(2, '0'))}</b>
+                        <span>{t('Mins', 'মিনিট')}</span>
                       </div>
                       <div className="count-unit">
-                        <b>{String(timeRemaining.seconds).padStart(2, '0')}</b>
-                        <span>Secs</span>
+                        <b>{fmtNum(String(timeRemaining.seconds).padStart(2, '0'))}</b>
+                        <span>{t('Secs', 'সেকেন্ড')}</span>
                       </div>
                     </div>
 
@@ -3914,16 +3954,18 @@ export default function App() {
                           </div>
                           <div className="min-w-0">
                             <h4 className="text-base sm:text-lg font-black text-slate-900 tracking-tight">
-                              Roadmap Curriculum &amp; Milestones
+                              {t('Roadmap Curriculum & Milestones', 'রোডম্যাপ কারিকুলাম ও মাইলস্টোন')}
                             </h4>
                             <p className="text-xs text-slate-500 mt-0.5">
-                              Check off each milestone as you build
+                              {t('Check off each milestone as you build', 'শেষ করার সাথে সাথে প্রতিটি মাইলস্টোনে টিক দিন')}
                             </p>
                           </div>
                         </div>
 
                         <span className="text-xs font-bold px-2.5 py-1 bg-[#f7f8fc] border border-[#e4e5ee] rounded-md text-[#1a1c2e] shadow-2xs">
-                          {(activeProgress.steps_completed || []).length} / {(roadmapSteps[activeProgress.skill_id] || []).length} Completed
+                          {isBn
+                            ? `${fmtNum((activeProgress.steps_completed || []).length)} / ${fmtNum((roadmapSteps[activeProgress.skill_id] || []).length)} সম্পন্ন`
+                            : `${(activeProgress.steps_completed || []).length} / ${(roadmapSteps[activeProgress.skill_id] || []).length} Completed`}
                         </span>
                       </div>
 
@@ -3943,18 +3985,18 @@ export default function App() {
                               <div className="min-w-0 flex-1">
                                 <div className="flex items-center justify-between gap-2 flex-wrap mb-1">
                                   <div className={`text-sm font-bold ${isChecked ? 'text-[#00b894] line-through' : 'text-[#1a1c2e]'}`}>
-                                    Step {idx + 1}: {step.title}
+                                    {isBn ? `ধাপ ${fmtNum(idx + 1)}: ${td(step.title)}` : `Step ${idx + 1}: ${step.title}`}
                                   </div>
                                   {isChecked && (
                                     <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#00b894]/15 text-[#00b894] border border-[#00b894]/30 shadow-2xs">
-                                      Completed
+                                      {t('Completed', 'সম্পন্ন')}
                                     </span>
                                   )}
                                 </div>
 
                                 {step.description && (
                                   <p className={`text-xs leading-relaxed whitespace-normal break-words mt-1 ${isChecked ? 'text-[#00b894]/80' : 'text-[#5a5c73]'}`}>
-                                    {step.description}
+                                    {td(step.description)}
                                   </p>
                                 )}
                               </div>
@@ -3973,7 +4015,7 @@ export default function App() {
                           id="btn-complete-challenge"
                         >
                           <CheckCircle2 className="w-4 h-4" />
-                          <span>Complete Challenge (+10 pts)</span>
+                          <span>{t('Complete Challenge (+10 pts)', 'চ্যালেঞ্জ সম্পন্ন করুন (+১০ পয়েন্ট)')}</span>
                         </button>
 
                         <button 
@@ -3982,7 +4024,7 @@ export default function App() {
                           id="btn-add-extra-time"
                         >
                           <Clock className="w-4 h-4 text-[#6c5ce7]" />
-                          <span>Add Extra Time</span>
+                          <span>{t('Add Extra Time', 'অতিরিক্ত সময় যোগ করুন')}</span>
                         </button>
                       </div>
 
@@ -3991,7 +4033,7 @@ export default function App() {
                         className="btn-cancel-3d w-full sm:w-auto min-h-[44px] px-3.5 py-2.5 text-red-500 hover:bg-red-50 border border-transparent hover:border-red-200 text-xs font-bold rounded-xl transition-all text-center cursor-pointer select-none"
                         id="btn-cancel-challenge"
                       >
-                        Cancel Challenge
+                        {t('Cancel Challenge', 'চ্যালেঞ্জ বাতিল করুন')}
                       </button>
                     </div>
 
@@ -4021,15 +4063,15 @@ export default function App() {
                 <div className="empty-icon-3d w-14 h-14 rounded-2xl bg-linear-to-br from-[#6c5ce7]/15 to-[#a29bfe]/20 text-[#6c5ce7] mx-auto flex items-center justify-center mb-3.5 border border-[#6c5ce7]/20 shadow-2xs">
                   <Flame className="w-7 h-7 text-[#6c5ce7]" />
                 </div>
-                <h4 className="font-extrabold text-lg text-[#1a1c2e] mb-1.5">No Active Timed Challenge</h4>
+                <h4 className="font-extrabold text-lg text-[#1a1c2e] mb-1.5">{t('No Active Timed Challenge', 'কোনো সক্রিয় চ্যালেঞ্জ নেই')}</h4>
                 <p className="text-xs text-[#8a8ca3] max-w-sm mx-auto mb-5 whitespace-normal leading-relaxed">
-                  Select a skill track from the discover roadmaps and set your custom sprint deadline to earn +10 points and build your streak.
+                  {t('Select a skill track from the discover roadmaps and set your custom sprint deadline to earn +10 points and build your streak.', 'ডিসকাভার রোডম্যাপ থেকে একটি স্কিল ট্র্যাক বেছে নিয়ে সময়সীমা সেট করুন এবং +১০ পয়েন্ট অর্জন করুন।')}
                 </p>
                 <button 
                   onClick={() => navigate('/discover')}
                   className="btn-challenge-cta w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 text-xs font-extrabold rounded-xl transition-all cursor-pointer"
                 >
-                  <span>Pick a Skill to Learn</span>
+                  <span>{t('Pick a Skill to Learn', 'শেখার জন্য একটি স্কিল বেছে নিন')}</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
@@ -4040,7 +4082,7 @@ export default function App() {
               
               {/* Left: Badges Unlocked */}
               <div>
-                <div className="section-title">Milestones &amp; Badges</div>
+                <div className="section-title">{t('Milestones & Badges', 'মাইলস্টোন ও ব্যাজ')}</div>
                 <div className="badge-grid">
                   {badges.map((badge) => {
                     const isUnlocked = userBadgeIds.includes(badge.id);
@@ -4058,14 +4100,14 @@ export default function App() {
                         </div>
                         <div className="min-w-0 flex-1">
                           <h5 className="flex items-center gap-1.5">
-                            <span>{badge.name}</span>
+                            <span>{td(badge.name)}</span>
                             {isUnlocked && (
                               <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded-sm bg-emerald-50 text-emerald-600 border border-emerald-200 uppercase">
-                                Unlocked
+                                {t('Unlocked', 'আনলকড')}
                               </span>
                             )}
                           </h5>
-                          <p className="whitespace-normal break-words">{badge.description}</p>
+                          <p className="whitespace-normal break-words">{td(badge.description)}</p>
                         </div>
                       </div>
                     );
@@ -4075,7 +4117,7 @@ export default function App() {
 
               {/* Right: Completed Skills History */}
               <div>
-                <div className="section-title">Completed Skills History</div>
+                <div className="section-title">{t('Completed Skills History', 'সম্পন্ন স্কিলের ইতিহাস')}</div>
                 {allCompletedProgress.filter(cp => cp.user_id === currentUser.id).length > 0 ? (
                   allCompletedProgress
                     .filter(cp => cp.user_id === currentUser.id)
@@ -4087,16 +4129,16 @@ export default function App() {
                             {sk.icon || 'S'}
                           </div>
                           <div className="info min-w-0 flex-1">
-                            <h5>{sk.name}</h5>
-                            <p className="whitespace-normal break-words">Finished on time (+10 pts)</p>
+                            <h5>{td(sk.name)}</h5>
+                            <p className="whitespace-normal break-words">{t('Finished on time (+10 pts)', 'সময়মতো সম্পন্ন (+১০ পয়েন্ট)')}</p>
                           </div>
-                          <div className="time-badge rounded-md shadow-2xs font-extrabold">Completed</div>
+                          <div className="time-badge rounded-md shadow-2xs font-extrabold">{t('Completed', 'সম্পন্ন')}</div>
                         </div>
                       );
                     })
                 ) : (
                   <div className="bg-white border border-[#e4e5ee] rounded-2xl p-6 text-center text-xs text-[#8a8ca3] shadow-2xs">
-                    No completed challenges yet. Finish your active sprint to earn your first completion badge!
+                    {t('No completed challenges yet. Finish your active sprint to earn your first completion badge!', 'এখনও কোনো চ্যালেঞ্জ সম্পন্ন হয়নি। প্রথম ব্যাজ অর্জন করতে একটি স্প্রিন্ট সম্পন্ন করুন!')}
                   </div>
                 )}
               </div>
@@ -4113,7 +4155,7 @@ export default function App() {
       {currentPage === 'leaderboard' && (() => {
         const userRank = currentUser ? filteredLeaderboardProfiles.findIndex(p => p.id === currentUser.id) + 1 : 0;
         const batchTabs = [
-          { id: 'All departments', label: 'All Students' },
+          { id: 'All departments', label: t('All Students', 'সব শিক্ষার্থী') },
         ];
 
         return (
@@ -4130,11 +4172,11 @@ export default function App() {
                       <Trophy className="w-5 h-5 text-amber-500 fill-amber-500/20" />
                     </div>
                     <h2 className="text-xl sm:text-2xl font-black text-[#1a1c2e] tracking-tight">
-                      Campus Leaderboard
+                      {t('Campus Leaderboard', 'ক্যাম্পাস লিডারবোর্ড')}
                     </h2>
                   </div>
                   <p className="text-xs text-[#8a8ca3] max-w-md leading-relaxed">
-                    Live peer rankings based on completed skill challenges and streak consistency.
+                    {t('Live peer rankings based on completed skill challenges and streak consistency.', 'সম্পন্ন স্কিল চ্যালেঞ্জ ও স্ট্রিক ধারাবাহিকতার ভিত্তিতে লাইভ শিক্ষার্থী র‍্যাংকিং।')}
                   </p>
                 </div>
 
@@ -4142,40 +4184,42 @@ export default function App() {
                 {currentUser ? (
                   <div className="lb-user-status-card flex flex-wrap items-center gap-2.5 bg-[#f8fafc] border border-[#e2e8f0] px-3.5 sm:px-4 py-2.5 rounded-xl self-stretch sm:self-auto justify-between sm:justify-start shadow-2xs">
                     <div className="text-left">
-                      <div className="text-[10px] uppercase font-bold text-[#8a8ca3] tracking-wider">Your Position</div>
+                      <div className="text-[10px] uppercase font-bold text-[#8a8ca3] tracking-wider">{t('Your Position', 'আপনার অবস্থান')}</div>
                       <div className="text-sm font-black text-[#1a1c2e] flex items-center gap-1.5">
                         {userRank > 0 ? (
-                          <span className="text-[#6c5ce7] font-extrabold">#{userRank} on Board</span>
+                          <span className="text-[#6c5ce7] font-extrabold">
+                            {isBn ? `তালিকায় #${fmtNum(userRank)}` : `#${userRank} on Board`}
+                          </span>
                         ) : (
-                          <span className="text-[#8a8ca3]">Unranked</span>
+                          <span className="text-[#8a8ca3]">{t('Unranked', 'র‍্যাংক হয়নি')}</span>
                         )}
                       </div>
                     </div>
                     <div className="w-[1px] h-7 bg-[#e2e8f0] mx-1 hidden min-[340px]:block" />
                     <div className="text-right sm:text-left">
-                      <div className="text-[10px] uppercase font-bold text-[#8a8ca3] tracking-wider">Total Score</div>
+                      <div className="text-[10px] uppercase font-bold text-[#8a8ca3] tracking-wider">{t('Total Score', 'মোট স্কোর')}</div>
                       <div className="text-sm font-black text-[#6c5ce7] flex items-center gap-1">
                         <Sparkles className="w-3.5 h-3.5 text-[#6c5ce7] fill-[#6c5ce7]/20" />
-                        {currentUser.points} pts
+                        {isBn ? `${fmtNum(currentUser.points)} পয়েন্ট` : `${currentUser.points} pts`}
                       </div>
                     </div>
                   </div>
                 ) : (
                   <div className="lb-user-status-card flex flex-wrap items-center gap-3 bg-[#f8fafc] border border-[#e2e8f0] px-3.5 sm:px-4 py-2.5 rounded-xl self-stretch sm:self-auto justify-between sm:justify-start shadow-2xs">
                     <div className="text-left">
-                      <div className="text-[10px] uppercase font-bold text-[#8a8ca3] tracking-wider">Compete &amp; Rank</div>
-                      <div className="text-xs text-slate-700 font-bold">Log in to track your rank</div>
+                      <div className="text-[10px] uppercase font-bold text-[#8a8ca3] tracking-wider">{t('Compete & Rank', 'প্রতিযোগিতা ও র‍্যাংক')}</div>
+                      <div className="text-xs text-slate-700 font-bold">{t('Log in to track your rank', 'র‍্যাংক দেখতে লগ ইন করুন')}</div>
                     </div>
                     <button
                       type="button"
                       onClick={() => openAuthModal({
-                        title: 'Login Required',
-                        message: 'Log in or sign up to compete on the leaderboard and rank among your peers.'
+                        title: t('Login Required', 'লগ ইন প্রয়োজন'),
+                        message: t('Log in or sign up to compete on the leaderboard and rank among your peers.', 'লিডারবোর্ডে অংশগ্রহণ ও র‍্যাংক দেখতে লগ ইন বা সাইন আপ করুন।')
                       })}
                       className="px-3.5 py-2 rounded-lg bg-[#6c5ce7] text-white text-xs font-bold shadow-xs hover:bg-[#5b4bc4] transition-all cursor-pointer shrink-0"
                       id="leaderboard-guest-login-btn"
                     >
-                      Log In
+                      {t('Log In', 'লগ ইন')}
                     </button>
                   </div>
                 )}
@@ -4217,24 +4261,24 @@ export default function App() {
                           {top2.avatar_url ? (
                             <img src={top2.avatar_url} alt={`${top2.full_name} profile avatar`} className="w-full h-full object-cover" />
                           ) : (
-                            currentUser && top2.id === currentUser.id ? 'YO' : top2.full_name.split(' ').map(n => n[0]).join('').slice(0, 2)
+                            currentUser && top2.id === currentUser.id ? t('YO', 'তু') : top2.full_name.split(' ').map(n => n[0]).join('').slice(0, 2)
                           )}
                         </div>
                       </div>
                       
                       <div className="podium-block">
-                        <span className="podium-tier-label">SILVER</span>
-                        <div className="podium-rank-num">2</div>
+                        <span className="podium-tier-label">{t('SILVER', 'রৌপ্য')}</span>
+                        <div className="podium-rank-num">{fmtNum(2)}</div>
                       </div>
 
                       <div className="pname">
-                        {currentUser && top2.id === currentUser.id ? `${top2.full_name} (You)` : top2.full_name}
+                        {currentUser && top2.id === currentUser.id ? (isBn ? `${top2.full_name} (আপনি)` : `${top2.full_name} (You)`) : top2.full_name}
                       </div>
                       <div className="pmeta">
                         {top2.department} · {top2.batch_number}
                       </div>
                       <div className="ppts-pill">
-                        🥈 {top2.points} pts
+                        🥈 {isBn ? `${fmtNum(top2.points)} পয়েন্ট` : `${top2.points} pts`}
                       </div>
                     </div>
                   )}
@@ -4252,24 +4296,24 @@ export default function App() {
                           {top1.avatar_url ? (
                             <img src={top1.avatar_url} alt={`${top1.full_name} profile avatar`} className="w-full h-full object-cover" />
                           ) : (
-                            currentUser && top1.id === currentUser.id ? 'YO' : top1.full_name.split(' ').map(n => n[0]).join('').slice(0, 2)
+                            currentUser && top1.id === currentUser.id ? t('YO', 'তু') : top1.full_name.split(' ').map(n => n[0]).join('').slice(0, 2)
                           )}
                         </div>
                       </div>
                       
                       <div className="podium-block">
-                        <span className="podium-tier-label">CHAMPION</span>
-                        <div className="podium-rank-num">1</div>
+                        <span className="podium-tier-label">{t('CHAMPION', 'চ্যাম্পিয়ন')}</span>
+                        <div className="podium-rank-num">{fmtNum(1)}</div>
                       </div>
 
                       <div className="pname">
-                        {currentUser && top1.id === currentUser.id ? `${top1.full_name} (You)` : top1.full_name}
+                        {currentUser && top1.id === currentUser.id ? (isBn ? `${top1.full_name} (আপনি)` : `${top1.full_name} (You)`) : top1.full_name}
                       </div>
                       <div className="pmeta">
                         {top1.department} · {top1.batch_number}
                       </div>
                       <div className="ppts-pill">
-                        🥇 {top1.points} pts
+                        🥇 {isBn ? `${fmtNum(top1.points)} পয়েন্ট` : `${top1.points} pts`}
                       </div>
                     </div>
                   )}
@@ -4287,24 +4331,24 @@ export default function App() {
                           {top3.avatar_url ? (
                             <img src={top3.avatar_url} alt={`${top3.full_name} profile avatar`} className="w-full h-full object-cover" />
                           ) : (
-                            currentUser && top3.id === currentUser.id ? 'YO' : top3.full_name.split(' ').map(n => n[0]).join('').slice(0, 2)
+                            currentUser && top3.id === currentUser.id ? t('YO', 'তু') : top3.full_name.split(' ').map(n => n[0]).join('').slice(0, 2)
                           )}
                         </div>
                       </div>
                       
                       <div className="podium-block">
-                        <span className="podium-tier-label">BRONZE</span>
-                        <div className="podium-rank-num">3</div>
+                        <span className="podium-tier-label">{t('BRONZE', 'ব্রোঞ্জ')}</span>
+                        <div className="podium-rank-num">{fmtNum(3)}</div>
                       </div>
 
                       <div className="pname">
-                        {currentUser && top3.id === currentUser.id ? `${top3.full_name} (You)` : top3.full_name}
+                        {currentUser && top3.id === currentUser.id ? (isBn ? `${top3.full_name} (আপনি)` : `${top3.full_name} (You)`) : top3.full_name}
                       </div>
                       <div className="pmeta">
                         {top3.department} · {top3.batch_number}
                       </div>
                       <div className="ppts-pill">
-                        🥉 {top3.points} pts
+                        🥉 {isBn ? `${fmtNum(top3.points)} পয়েন্ট` : `${top3.points} pts`}
                       </div>
                     </div>
                   )}
@@ -4316,33 +4360,33 @@ export default function App() {
               {filteredLeaderboardProfiles.length === 0 ? (
                 <div className="bg-white border border-[#e4e5ee] rounded-2xl p-10 text-center shadow-xs">
                   <Trophy className="w-12 h-12 text-amber-400 mx-auto mb-3" />
-                  <h3 className="text-base font-bold text-[#1a1c2e]">No students in this batch yet</h3>
+                  <h3 className="text-base font-bold text-[#1a1c2e]">{t('No students in this batch yet', 'এই ব্যাচে এখনও কোনো শিক্ষার্থী নেই')}</h3>
                   <p className="text-xs text-[#8a8ca3] max-w-sm mx-auto mt-1 mb-4">
-                    Be the first in this cohort to finish a skill challenge and take the top spot!
+                    {t('Be the first in this cohort to finish a skill challenge and take the top spot!', 'প্রথম হিসেবে একটি স্কিল চ্যালেঞ্জ শেষ করে শীর্ষস্থান দখল করুন!')}
                   </p>
                   <button 
                     onClick={() => navigate('/discover')} 
                     className="px-5 py-2.5 bg-[#6c5ce7] text-white text-xs font-bold rounded-xl hover:opacity-90 transition-opacity shadow-md shadow-[#6c5ce7]/20"
                   >
-                    Explore Roadmaps →
+                    {t('Explore Roadmaps →', 'রোডম্যাপ দেখুন →')}
                   </button>
                 </div>
               ) : (
                 <div className="lb-table-card">
                   {/* Table Header */}
                   <div className="lb-table-header">
-                    <div>Rank</div>
-                    <div>Student</div>
-                    <div className="hidden sm:block">Cohort & Track</div>
-                    <div className="hidden sm:block text-center">Streak</div>
-                    <div className="text-right">Points</div>
+                    <div>{t('Rank', 'র‍্যাংক')}</div>
+                    <div>{t('Student', 'শিক্ষার্থী')}</div>
+                    <div className="hidden sm:block">{t('Cohort & Track', 'ব্যাচ ও বিভাগ')}</div>
+                    <div className="hidden sm:block text-center">{t('Streak', 'স্ট্রিক')}</div>
+                    <div className="text-right">{t('Points', 'পয়েন্ট')}</div>
                   </div>
 
                   {/* Table Rows */}
                   {filteredLeaderboardProfiles.map((p, idx) => {
                     const rank = idx + 1;
                     const isYou = currentUser ? p.id === currentUser.id : false;
-                    const initials = isYou ? 'YO' : p.full_name.split(' ').map(n => n[0]).join('').slice(0, 2);
+                    const initials = isYou ? t('YO', 'তু') : p.full_name.split(' ').map(n => n[0]).join('').slice(0, 2);
 
                     return (
                       <div 
@@ -4356,7 +4400,7 @@ export default function App() {
                           <div className={`lb-rank-badge ${
                             rank === 1 ? 'rank-1' : rank === 2 ? 'rank-2' : rank === 3 ? 'rank-3' : 'rank-other'
                           }`}>
-                            {rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`}
+                            {rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${fmtNum(rank)}`}
                           </div>
                         </div>
 
@@ -4377,7 +4421,7 @@ export default function App() {
                           <div className="min-w-0">
                             <div className="lb-student-name">
                               <span>{p.full_name}</span>
-                              {isYou && <span className="lb-you-tag">YOU</span>}
+                              {isYou && <span className="lb-you-tag">{t('YOU', 'আপনি')}</span>}
                             </div>
                             <div className="text-[11px] text-[#8a8ca3] sm:hidden truncate">
                               {p.department} · {p.batch_number}
@@ -4394,7 +4438,7 @@ export default function App() {
                         <div className="hidden sm:flex items-center justify-center">
                           {p.current_streak > 0 ? (
                             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-orange-50 text-orange-600 text-xs font-bold border border-orange-200/60">
-                              🔥 {p.current_streak}d
+                              🔥 {isBn ? `${fmtNum(p.current_streak)} দিন` : `${p.current_streak}d`}
                             </span>
                           ) : (
                             <span className="text-xs text-[#cbd5e1]">-</span>
@@ -4404,8 +4448,8 @@ export default function App() {
                         {/* Total Points */}
                         <div className="lb-points-val justify-end">
                           <Zap className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-                          <span>{p.points}</span>
-                          <span className="text-[11px] text-[#8a8ca3] font-normal hidden sm:inline">pts</span>
+                          <span>{fmtNum(p.points)}</span>
+                          <span className="text-[11px] text-[#8a8ca3] font-normal hidden sm:inline">{t('pts', 'পয়েন্ট')}</span>
                         </div>
                       </div>
                     );
@@ -4432,13 +4476,13 @@ export default function App() {
                   </div>
                   <div>
                     <span className="text-[11px] font-black uppercase tracking-widest px-3 py-1 rounded-full bg-indigo-50 dark:bg-purple-950/60 text-[#6c5ce7] dark:text-purple-300 border border-indigo-100 dark:border-purple-800/40 mb-3 inline-block shadow-2xs">
-                      Authentication Required
+                      {t('Authentication Required', 'লগ ইন প্রয়োজন')}
                     </span>
                     <h3 className="text-xl sm:text-2xl font-black text-[#22252E] dark:text-white tracking-tight">
-                      Log in to view your Pragati profile
+                      {t('Log in to view your Pragati profile', 'আপনার প্রগতি প্রোফাইল দেখতে লগ ইন করুন')}
                     </h3>
                     <p className="text-sm text-slate-600 dark:text-slate-300 font-medium mt-2 leading-relaxed">
-                      Access your verified credentials, achievements, completed roadmap milestones, and batch rankings.
+                      {t('Access your verified credentials, achievements, completed roadmap milestones, and batch rankings.', 'আপনার তথ্য, অর্জন, সম্পন্ন রোডম্যাপ মাইলস্টোন ও ব্যাচ র‍্যাংকিং দেখুন।')}
                     </p>
                   </div>
 
@@ -4454,7 +4498,7 @@ export default function App() {
                       id="profile-guest-login-btn"
                     >
                       <LogIn className="w-4 h-4 text-[#6c5ce7]" />
-                      <span>Log In</span>
+                      <span>{t('Log In', 'লগ ইন')}</span>
                     </button>
                     <button
                       type="button"
@@ -4467,7 +4511,7 @@ export default function App() {
                       id="profile-guest-signup-btn"
                     >
                       <UserPlus className="w-4 h-4" />
-                      <span>Sign Up</span>
+                      <span>{t('Sign Up', 'সাইন আপ')}</span>
                     </button>
                   </div>
 
@@ -4477,7 +4521,7 @@ export default function App() {
                     className="text-xs font-bold text-slate-500 hover:text-slate-800 dark:hover:text-white transition-colors cursor-pointer flex items-center gap-1.5"
                   >
                     <Compass className="w-4 h-4" />
-                    <span>Continue Exploring</span>
+                    <span>{t('Continue Exploring', 'ঘুরে দেখা চালিয়ে যান')}</span>
                   </button>
                 </div>
               </div>
@@ -4529,18 +4573,18 @@ export default function App() {
                   id="btn-back-to-leaderboard"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
-                  <span>Back to Leaderboard</span>
+                  <span>{t('Back to Leaderboard', 'লিডারবোর্ডে ফিরুন')}</span>
                 </button>
 
                 <div className="flex items-center gap-2">
                   {isOwn && (
                     <span className="text-[11px] font-extrabold px-3 py-1 rounded-full bg-[#6c5ce7]/10 text-[#6c5ce7] border border-[#6c5ce7]/20 shadow-2xs">
-                      ✨ Your Public Profile
+                      {t('✨ Your Public Profile', '✨ আপনার পাবলিক প্রোফাইল')}
                     </span>
                   )}
                   {targetProfile.is_admin && (
                     <span className="text-[11px] font-extrabold px-3 py-1 rounded-full bg-amber-50 text-amber-600 border border-amber-200 shadow-2xs flex items-center gap-1">
-                      <Shield className="w-3 h-3 text-amber-600" /> Admin
+                      <Shield className="w-3 h-3 text-amber-600" /> {t('Admin', 'অ্যাডমিন')}
                     </span>
                   )}
                 </div>
@@ -4561,7 +4605,7 @@ export default function App() {
                     <button
                       onClick={() => navigate('/profile-setup')}
                       className="profile-avatar-edit-badge"
-                      title="Change avatar & details"
+                      title={t('Change avatar & details', 'ছবি ও তথ্য পরিবর্তন করুন')}
                     >
                       <Camera className="w-3 h-3 text-white" />
                     </button>
@@ -4576,19 +4620,19 @@ export default function App() {
                     </h2>
                     {isOwn && (
                       <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white/20 text-white backdrop-blur-xs border border-white/30">
-                        YOU
+                        {t('YOU', 'আপনি')}
                       </span>
                     )}
                   </div>
                   
                   <div className="profile-hero-subline flex items-center gap-2 mt-1.5 justify-center sm:justify-start flex-wrap text-white/90 text-xs sm:text-sm">
-                    <span className="font-semibold">{targetProfile.department || 'DIU Student'}</span>
+                    <span className="font-semibold">{targetProfile.department || t('DIU Student', 'DIU শিক্ষার্থী')}</span>
                     <span>·</span>
-                    <span>{targetProfile.batch_number || 'General Batch'}</span>
+                    <span>{targetProfile.batch_number || t('General Batch', 'সাধারণ ব্যাচ')}</span>
                     {targetProfile.roll_number && (
                       <>
                         <span>·</span>
-                        <span className="font-mono text-white/80">ID: {targetProfile.roll_number}</span>
+                        <span className="font-mono text-white/80">{t('ID:', 'আইডি:')} {targetProfile.roll_number}</span>
                       </>
                     )}
                   </div>
@@ -4602,12 +4646,12 @@ export default function App() {
                         id="btn-hero-edit-profile"
                       >
                         <User className="w-3.5 h-3.5" />
-                        <span>Edit Profile &amp; Socials</span>
+                        <span>{t('Edit Profile & Socials', 'প্রোফাইল ও সোশ্যাল সম্পাদনা')}</span>
                       </button>
                     ) : (
                       <div className="text-[11px] font-semibold text-white/80 flex items-center gap-1.5">
                         <GraduationCap className="w-3.5 h-3.5 text-white/90" />
-                        <span>Daffodil International University</span>
+                        <span>{t('Daffodil International University', 'ড্যাফোডিল ইন্টারন্যাশনাল ইউনিভার্সিটি')}</span>
                       </div>
                     )}
                   </div>
@@ -4619,24 +4663,24 @@ export default function App() {
                     <div className="profile-stat-icon">
                       <Zap className="w-4 h-4 text-amber-300 fill-amber-300/30" />
                     </div>
-                    <b>{targetProfile.points}</b>
-                    <span>points</span>
+                    <b>{fmtNum(targetProfile.points)}</b>
+                    <span>{t('points', 'পয়েন্ট')}</span>
                   </div>
 
                   <div className="profile-stat-3d stat">
                     <div className="profile-stat-icon">
                       <Flame className="w-4 h-4 text-orange-300 fill-orange-300/30" />
                     </div>
-                    <b>{targetProfile.current_streak}</b>
-                    <span>day streak</span>
+                    <b>{fmtNum(targetProfile.current_streak)}</b>
+                    <span>{t('day streak', 'দিনের স্ট্রিক')}</span>
                   </div>
 
                   <div className="profile-stat-3d stat">
                     <div className="profile-stat-icon">
                       <Trophy className="w-4 h-4 text-yellow-300 fill-yellow-300/30" />
                     </div>
-                    <b>{targetBatchRank}</b>
-                    <span>in batch</span>
+                    <b>{targetBatchRank ? fmtNum(targetBatchRank) : '—'}</b>
+                    <span>{t('in batch', 'ব্যাচে অবস্থান')}</span>
                   </div>
                 </div>
               </div>
@@ -4651,24 +4695,24 @@ export default function App() {
                       <div className="w-7 h-7 rounded-lg bg-[#6c5ce7]/10 text-[#6c5ce7] flex items-center justify-center text-xs font-black">
                         <GraduationCap className="w-4 h-4" />
                       </div>
-                      <span>Student Identity &amp; Details</span>
+                      <span>{t('Student Identity & Details', 'শিক্ষার্থীর পরিচয় ও বিবরণ')}</span>
                     </div>
 
                     <div className="profile-info-rows-list space-y-1">
                       <div className="info-row">
                         <span className="flex items-center gap-1.5 text-xs text-[#8a8ca3]">
                           <GraduationCap className="w-3.5 h-3.5 text-[#6c5ce7]" />
-                          <span>University</span>
+                          <span>{t('University', 'বিশ্ববিদ্যালয়')}</span>
                         </span>
                         <span className="text-xs font-bold text-[#1a1c2e] text-right">
-                          Daffodil Int. University
+                          {t('Daffodil Int. University', 'ড্যাফোডিল ইন্টা. ইউনিভার্সিটি')}
                         </span>
                       </div>
 
                       <div className="info-row">
                         <span className="flex items-center gap-1.5 text-xs text-[#8a8ca3]">
                           <Building2 className="w-3.5 h-3.5 text-slate-400" />
-                          <span>Department</span>
+                          <span>{t('Department', 'ডিপার্টমেন্ট')}</span>
                         </span>
                         <span className="text-xs font-bold text-[#1a1c2e] text-right">
                           {targetProfile.department || 'CSE'}
@@ -4678,40 +4722,42 @@ export default function App() {
                       <div className="info-row">
                         <span className="flex items-center gap-1.5 text-xs text-[#8a8ca3]">
                           <Hash className="w-3.5 h-3.5 text-slate-400" />
-                          <span>Batch</span>
+                          <span>{t('Batch', 'ব্যাচ')}</span>
                         </span>
                         <span className="text-xs font-bold text-[#1a1c2e] text-right">
-                          {targetProfile.batch_number || 'General'}
+                          {targetProfile.batch_number || t('General', 'সাধারণ')}
                         </span>
                       </div>
 
                       <div className="info-row">
                         <span className="flex items-center gap-1.5 text-xs text-[#8a8ca3]">
                           <Hash className="w-3.5 h-3.5 text-slate-400" />
-                          <span>Roll / Student ID</span>
+                          <span>{t('Roll / Student ID', 'রোল / স্টুডেন্ট আইডি')}</span>
                         </span>
                         <span className="text-xs font-mono font-bold text-[#1a1c2e] text-right">
-                          {targetProfile.roll_number || 'Not provided'}
+                          {targetProfile.roll_number || t('Not provided', 'দেওয়া হয়নি')}
                         </span>
                       </div>
 
                       <div className="info-row">
                         <span className="flex items-center gap-1.5 text-xs text-[#8a8ca3]">
                           <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
-                          <span>Skills completed</span>
+                          <span>{t('Skills completed', 'সম্পন্ন স্কিল')}</span>
                         </span>
                         <span className="text-xs font-extrabold text-[#6c5ce7] text-right">
-                          {targetCompletedSkills.length}
+                          {fmtNum(targetCompletedSkills.length)}
                         </span>
                       </div>
 
                       <div className="info-row">
                         <span className="flex items-center gap-1.5 text-xs text-[#8a8ca3]">
                           <Flame className="w-3.5 h-3.5 text-orange-500" />
-                          <span>Longest streak</span>
+                          <span>{t('Longest streak', 'সর্বোচ্চ স্ট্রিক')}</span>
                         </span>
                         <span className="text-xs font-extrabold text-orange-600 text-right">
-                          {targetProfile.longest_streak || targetProfile.current_streak} days
+                          {isBn
+                            ? `${fmtNum(targetProfile.longest_streak || targetProfile.current_streak)} দিন`
+                            : `${targetProfile.longest_streak || targetProfile.current_streak} days`}
                         </span>
                       </div>
                     </div>
@@ -4719,13 +4765,13 @@ export default function App() {
                     {/* Social & Peer Communication Contacts */}
                     <div className="pt-4 mt-4 border-t border-[#f0f1f7]">
                       <div className="text-[11px] font-bold uppercase tracking-wider text-[#8a8ca3] mb-3 flex items-center justify-between">
-                        <span>Peer Contact Channels</span>
+                        <span>{t('Peer Contact Channels', 'যোগাযোগের মাধ্যম')}</span>
                         {isOwn && (
                           <button
                             onClick={() => navigate('/profile-setup')}
                             className="text-[10px] text-[#6c5ce7] hover:underline font-bold"
                           >
-                            Edit
+                            {t('Edit', 'সম্পাদনা')}
                           </button>
                         )}
                       </div>
@@ -4738,7 +4784,7 @@ export default function App() {
                               target="_blank"
                               rel="noreferrer"
                               className="social-icon-3d social-fb flex items-center justify-between gap-2 px-3.5 py-2.5 min-h-[44px] rounded-xl text-white text-xs font-bold transition-all shadow-xs" 
-                              title="Facebook Profile"
+                              title={t('Facebook Profile', 'Facebook প্রোফাইল')}
                               id="btn-social-fb"
                             >
                               <div className="flex items-center gap-2">
@@ -4754,7 +4800,7 @@ export default function App() {
                               target="_blank"
                               rel="noreferrer"
                               className="social-icon-3d social-tg flex items-center justify-between gap-2 px-3.5 py-2.5 min-h-[44px] rounded-xl text-white text-xs font-bold transition-all shadow-xs" 
-                              title="Telegram Profile"
+                              title={t('Telegram Profile', 'Telegram প্রোফাইল')}
                               id="btn-social-tg"
                             >
                               <div className="flex items-center gap-2">
@@ -4770,7 +4816,7 @@ export default function App() {
                               target="_blank"
                               rel="noreferrer"
                               className="social-icon-3d social-wa flex items-center justify-between gap-2 px-3.5 py-2.5 min-h-[44px] rounded-xl text-white text-xs font-bold transition-all shadow-xs" 
-                              title="WhatsApp Contact"
+                              title={t('WhatsApp Contact', 'WhatsApp যোগাযোগ')}
                               id="btn-social-wa"
                             >
                               <div className="flex items-center gap-2">
@@ -4783,14 +4829,14 @@ export default function App() {
                         </div>
                       ) : (
                         <div className="p-3.5 rounded-xl bg-[#f8fafc] border border-[#e2e8f0] text-center text-xs text-[#8a8ca3]">
-                          No public contact links added yet.
+                          {t('No public contact links added yet.', 'এখনও কোনো যোগাযোগের লিংক যুক্ত করা হয়নি।')}
                           {isOwn && (
                             <div className="mt-1.5">
                               <button
                                 onClick={() => navigate('/profile-setup')}
                                 className="text-xs font-bold text-[#6c5ce7] hover:underline"
                               >
-                                + Add Social Contacts
+                                {t('+ Add Social Contacts', '+ যোগাযোগের লিংক যোগ করুন')}
                               </button>
                             </div>
                           )}
@@ -4804,7 +4850,7 @@ export default function App() {
                 <div>
                   <div className="flex items-center justify-between mb-4">
                     <div className="section-title" style={{ margin: 0 }}>
-                      Completed skills ({targetCompletedSkills.length})
+                      {isBn ? `সম্পন্ন স্কিল (${fmtNum(targetCompletedSkills.length)})` : `Completed skills (${targetCompletedSkills.length})`}
                     </div>
                   </div>
                   
@@ -4827,17 +4873,17 @@ export default function App() {
                             <div className="info min-w-0 flex-1">
                               <div className="flex items-center gap-2 flex-wrap">
                                 <h5 className="text-sm font-bold text-[#1a1c2e] group-hover:text-[#6c5ce7] transition-colors truncate">
-                                  {sk.name}
+                                  {td(sk.name)}
                                 </h5>
                                 <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-[#f1eefe] text-[#6c5ce7] border border-[#6c5ce7]/20">
-                                  +10 pts
+                                  {t('+10 pts', '+১০ পয়েন্ট')}
                                 </span>
                               </div>
-                              <p className="text-xs text-[#8a8ca3] mt-0.5">Finished timed challenge curriculum on schedule</p>
+                              <p className="text-xs text-[#8a8ca3] mt-0.5">{t('Finished timed challenge curriculum on schedule', 'সময়মতো চ্যালেঞ্জ কারিকুলাম সম্পন্ন হয়েছে')}</p>
                             </div>
                             <div className="time-badge 3d-badge-pill flex items-center gap-1">
                               <Check className="w-3 h-3 text-[#00b894]" />
-                              <span>Completed</span>
+                              <span>{t('Completed', 'সম্পন্ন')}</span>
                             </div>
                           </div>
                         );
@@ -4848,18 +4894,18 @@ export default function App() {
                       <div className="w-12 h-12 rounded-2xl bg-purple-50 text-[#6c5ce7] mx-auto flex items-center justify-center mb-3">
                         <BookOpen className="w-6 h-6" />
                       </div>
-                      <h4 className="font-bold text-sm text-[#1a1c2e] mb-1">No Completed Challenges Yet</h4>
+                      <h4 className="font-bold text-sm text-[#1a1c2e] mb-1">{t('No Completed Challenges Yet', 'এখনও কোনো সম্পন্ন চ্যালেঞ্জ নেই')}</h4>
                       <p className="max-w-xs mx-auto text-xs text-[#8a8ca3] mb-4">
                         {isOwn 
-                          ? "You haven't completed any timed challenges yet. Pick a skill track to start learning!" 
-                          : "This student is currently working on their roadmap milestones."}
+                          ? t("You haven't completed any timed challenges yet. Pick a skill track to start learning!", 'আপনি এখনও কোনো চ্যালেঞ্জ সম্পন্ন করেননি। শেখা শুরু করতে একটি স্কিল ট্র্যাক বেছে নিন!')
+                          : t('This student is currently working on their roadmap milestones.', 'এই শিক্ষার্থী বর্তমানে তার রোডম্যাপ মাইলস্টোনে কাজ করছেন।')}
                       </p>
                       {isOwn && (
                         <button
                           onClick={() => navigate('/discover')}
                           className="btn-challenge-cta px-4 py-2 text-xs font-bold rounded-xl inline-flex items-center gap-1.5"
                         >
-                          <span>Explore Roadmaps</span>
+                          <span>{t('Explore Roadmaps', 'রোডম্যাপ দেখুন')}</span>
                           <ArrowRight className="w-3.5 h-3.5" />
                         </button>
                       )}
@@ -4886,9 +4932,9 @@ export default function App() {
               <div className="w-16 h-16 rounded-2xl bg-purple-500/10 text-purple-600 dark:text-purple-400 mx-auto flex items-center justify-center mb-4">
                 <Shield className="w-8 h-8" />
               </div>
-              <h2 className="text-xl sm:text-2xl font-black text-[#1a1c2e] dark:text-white mb-2">Admin Authentication Required</h2>
+              <h2 className="text-xl sm:text-2xl font-black text-[#1a1c2e] dark:text-white mb-2">{t('Admin Authentication Required', 'অ্যাডমিন লগ ইন প্রয়োজন')}</h2>
               <p className="text-[#8a8ca3] text-sm max-w-md mx-auto mb-6">
-                Please log in with an administrator account to access platform management and student controls.
+                {t('Please log in with an administrator account to access platform management and student controls.', 'প্ল্যাটফর্ম ব্যবস্থাপনা ও শিক্ষার্থী নিয়ন্ত্রণের জন্য অ্যাডমিন অ্যাকাউন্ট দিয়ে লগ ইন করুন।')}
               </p>
               <div className="flex flex-col min-[380px]:flex-row items-stretch min-[380px]:items-center justify-center gap-3 max-w-sm mx-auto">
                 <button
@@ -4900,13 +4946,13 @@ export default function App() {
                   className="px-6 py-2.5 bg-[#6c5ce7] hover:opacity-90 text-white font-bold text-sm rounded-xl transition-all shadow-md shadow-[#6c5ce7]/20 cursor-pointer"
                   id="admin-guest-login-btn"
                 >
-                  Log In
+                  {t('Log In', 'লগ ইন')}
                 </button>
                 <button
                   onClick={() => navigate('/discover')}
                   className="px-6 py-2.5 bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-white font-bold text-sm rounded-xl transition-all cursor-pointer"
                 >
-                  Return to Home
+                  {t('Return to Home', 'হোমে ফিরুন')}
                 </button>
               </div>
             </div>
@@ -4915,22 +4961,26 @@ export default function App() {
               <div className="w-16 h-16 rounded-2xl bg-red-500/10 text-red-500 mx-auto flex items-center justify-center mb-4">
                 <Shield className="w-8 h-8" />
               </div>
-              <h2 className="text-xl sm:text-2xl font-black text-[#1a1c2e] dark:text-white mb-2">Admin Access Restricted</h2>
+              <h2 className="text-xl sm:text-2xl font-black text-[#1a1c2e] dark:text-white mb-2">{t('Admin Access Restricted', 'অ্যাডমিন অ্যাক্সেস সীমিত')}</h2>
               <p className="text-[#8a8ca3] text-sm max-w-md mx-auto mb-6 break-words">
-                Only the designated system administrator (<span className="text-[#6c5ce7] font-semibold break-all">{ADMIN_EMAIL}</span>) has permission to manage platform skills, tracks, and student accounts.
+                {isBn ? (
+                  <>শুধুমাত্র নির্ধারিত সিস্টেম অ্যাডমিনিস্ট্রেটর (<span className="text-[#6c5ce7] font-semibold break-all">{ADMIN_EMAIL}</span>) প্ল্যাটফর্মের স্কিল, ট্র্যাক ও শিক্ষার্থী অ্যাকাউন্ট পরিচালনা করতে পারবেন।</>
+                ) : (
+                  <>Only the designated system administrator (<span className="text-[#6c5ce7] font-semibold break-all">{ADMIN_EMAIL}</span>) has permission to manage platform skills, tracks, and student accounts.</>
+                )}
               </p>
               <button
                 onClick={() => navigate('/discover')}
                 className="px-6 py-2.5 bg-[#6c5ce7] hover:opacity-90 text-white font-bold text-sm rounded-xl transition-all shadow-md shadow-[#6c5ce7]/20 cursor-pointer"
               >
-                Return to Home
+                {t('Return to Home', 'হোমে ফিরুন')}
               </button>
             </div>
           ) : (
             <div className="content">
               
               <div className="admin-header-row flex items-center justify-between flex-wrap gap-3">
-                <div className="section-title" style={{ margin: 0 }}>Admin dashboard</div>
+                <div className="section-title" style={{ margin: 0 }}>{t('Admin dashboard', 'অ্যাডমিন ড্যাশবোর্ড')}</div>
                 <div className="flex items-center gap-2">
                   <div 
                     className="admin-add-btn cursor-pointer hover:opacity-90 transition-opacity flex items-center gap-1.5 select-none"
@@ -4941,7 +4991,7 @@ export default function App() {
                     id="btn-admin-add-skill"
                   >
                     <Plus className="w-4 h-4" />
-                    Add new skill
+                    {t('Add new skill', 'নতুন স্কিল যোগ করুন')}
                   </div>
                 </div>
               </div>
@@ -4950,23 +5000,23 @@ export default function App() {
               <div className="admin-stats-grid">
                 <div className="admin-stat-card">
                   <div className="icon-wrap" style={{ background: '#6c5ce7' }}>👥</div>
-                  <div className="val">{adminStats.totalUsers}</div>
-                  <div className="lbl">Total users</div>
+                  <div className="val">{fmtNum(adminStats.totalUsers)}</div>
+                  <div className="lbl">{t('Total users', 'মোট ব্যবহারকারী')}</div>
                 </div>
                 <div className="admin-stat-card">
                   <div className="icon-wrap" style={{ background: '#00b894' }}>⚡</div>
-                  <div className="val">{adminStats.activeChallenges}</div>
-                  <div className="lbl">Active challenges right now</div>
+                  <div className="val">{fmtNum(adminStats.activeChallenges)}</div>
+                  <div className="lbl">{t('Active challenges right now', 'চলমান চ্যালেঞ্জ')}</div>
                 </div>
                 <div className="admin-stat-card">
                   <div className="icon-wrap" style={{ background: '#e17055' }}>🔥</div>
-                  <div className="val">{adminStats.mostPopularSkillName}</div>
-                  <div className="lbl">Most popular skill</div>
+                  <div className="val">{td(adminStats.mostPopularSkillName)}</div>
+                  <div className="lbl">{t('Most popular skill', 'সবচেয়ে জনপ্রিয় স্কিল')}</div>
                 </div>
                 <div className="admin-stat-card">
                   <div className="icon-wrap" style={{ background: '#fdcb6e' }}>🏆</div>
-                  <div className="val">{adminStats.totalCompletions}</div>
-                  <div className="lbl">Total completions</div>
+                  <div className="val">{fmtNum(adminStats.totalCompletions)}</div>
+                  <div className="lbl">{t('Total completions', 'মোট সম্পন্ন')}</div>
                 </div>
               </div>
 
@@ -4976,25 +5026,25 @@ export default function App() {
                   className={`admin-tab cursor-pointer select-none ${adminTab === 'users' ? 'active' : ''}`}
                   onClick={() => setAdminTab('users')}
                 >
-                  Users ({profiles.length})
+                  {isBn ? `ব্যবহারকারী (${fmtNum(profiles.length)})` : `Users (${profiles.length})`}
                 </div>
                 <div 
                   className={`admin-tab cursor-pointer select-none ${adminTab === 'fields' ? 'active' : ''}`}
                   onClick={() => setAdminTab('fields')}
                 >
-                  Fields &amp; Categories ({fields.length})
+                  {isBn ? `ক্ষেত্র ও বিভাগ (${fmtNum(fields.length)})` : `Fields & Categories (${fields.length})`}
                 </div>
                 <div 
                   className={`admin-tab cursor-pointer select-none ${adminTab === 'skills' ? 'active' : ''}`}
                   onClick={() => setAdminTab('skills')}
                 >
-                  Skill Tracks ({skills.length})
+                  {isBn ? `স্কিল ট্র্যাক (${fmtNum(skills.length)})` : `Skill Tracks (${skills.length})`}
                 </div>
                 <div 
                   className={`admin-tab cursor-pointer select-none ${adminTab === 'steps' ? 'active' : ''}`}
                   onClick={() => setAdminTab('steps')}
                 >
-                  Roadmaps &amp; Resources
+                  {t('Roadmaps & Resources', 'রোডম্যাপ ও রিসোর্স')}
                 </div>
                 <div 
                   className={`admin-tab cursor-pointer select-none flex items-center gap-1.5 ${adminTab === 'feedback' ? 'active' : ''}`}
@@ -5002,7 +5052,7 @@ export default function App() {
                   id="admin-tab-feedback"
                 >
                   <MessageSquare className="w-3.5 h-3.5" />
-                  <span>Feedback</span>
+                  <span>{t('Feedback', 'মতামত')}</span>
                 </div>
               </div>
 
@@ -5010,7 +5060,7 @@ export default function App() {
               {adminTab === 'fields' && (
                 <div className="bg-white dark:bg-[#141726] border border-[#e4e5ee] dark:border-[#23273e] rounded-2xl p-4 sm:p-6 shadow-sm">
                   <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-                    <div className="text-sm font-bold text-[#1a1c2e] dark:text-white">Browse by Field Categories</div>
+                    <div className="text-sm font-bold text-[#1a1c2e] dark:text-white">{t('Browse by Field Categories', 'ক্ষেত্রের বিভাগসমূহ')}</div>
                     <button
                       onClick={() => {
                         setEditingField(null);
@@ -5019,14 +5069,14 @@ export default function App() {
                       className="px-3.5 py-2 bg-[#6c5ce7] text-white text-xs font-bold rounded-lg hover:opacity-90 flex items-center gap-1.5 cursor-pointer shadow-xs w-full min-[420px]:w-auto justify-center"
                     >
                       <Plus className="w-3.5 h-3.5" />
-                      Add Field Category
+                      {t('Add Field Category', 'নতুন ক্ষেত্র যোগ করুন')}
                     </button>
                   </div>
                   {fields.length === 0 ? (
                     <div className="p-8 text-center bg-[#f8f9fc] dark:bg-[#101321] rounded-xl border border-dashed border-[#e4e5ee] dark:border-[#23273e] my-2">
                       <span className="text-3xl block mb-2">🧭</span>
-                      <div className="text-sm font-bold text-[#1a1c2e] dark:text-white">No field categories available yet.</div>
-                      <p className="text-xs text-[#8a8ca3] dark:text-slate-400 mt-1 mb-4">Add your first engineering field category to organize skill tracks.</p>
+                      <div className="text-sm font-bold text-[#1a1c2e] dark:text-white">{t('No field categories available yet.', 'এখনও কোনো ক্ষেত্র নেই।')}</div>
+                      <p className="text-xs text-[#8a8ca3] dark:text-slate-400 mt-1 mb-4">{t('Add your first engineering field category to organize skill tracks.', 'স্কিল ট্র্যাক সাজাতে প্রথম ক্ষেত্রের বিভাগ যোগ করুন।')}</p>
                       <button
                         onClick={() => {
                           setEditingField(null);
@@ -5035,7 +5085,7 @@ export default function App() {
                         className="px-4 py-2 bg-[#6c5ce7] text-white text-xs font-bold rounded-lg hover:opacity-90 inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
                       >
                         <Plus className="w-3.5 h-3.5" />
-                        Add First Field
+                        {t('Add First Field', 'প্রথম ক্ষেত্র যোগ করুন')}
                       </button>
                     </div>
                   ) : (
@@ -5047,7 +5097,7 @@ export default function App() {
                             <div className="flex items-start justify-between gap-2">
                               <div className="flex items-center gap-2 min-w-0">
                                 <span className="text-xl shrink-0">{f.icon || '💻'}</span>
-                                <span className="font-bold text-sm text-[#1a1c2e] dark:text-white truncate">{f.name}</span>
+                                <span className="font-bold text-sm text-[#1a1c2e] dark:text-white truncate">{td(f.name)}</span>
                               </div>
                               <div className="flex items-center gap-1.5 shrink-0">
                                 <button 
@@ -5057,38 +5107,39 @@ export default function App() {
                                     setIsFieldModalOpen(true);
                                   }}
                                 >
-                                  Edit
+                                  {t('Edit', 'সম্পাদনা')}
                                 </button>
                                 <button 
                                   className="admin-action-btn danger hover:bg-red-50 dark:hover:bg-red-950/40"
                                   onClick={() => handleDeleteField(f.id)}
                                 >
-                                  Delete
+                                  {t('Delete', 'মুছুন')}
                                 </button>
                               </div>
                             </div>
                             <div className="text-xs text-[#8a8ca3] dark:text-slate-400 leading-relaxed">
-                              {f.description || 'No description'}
+                              {f.description ? td(f.description) : t('No description', 'কোনো বিবরণ নেই')}
                             </div>
                           </div>
                         ))}
                       </div>
 
                       {/* Desktop Table */}
-                      <div className="hidden md:block admin-table">
+                      <div className="hidden md:block overflow-x-auto">
+                      <div className="admin-table">
                         <div className="admin-table-head">
-                          <div>Field Category</div>
-                          <div>Description</div>
-                          <div>Icon</div>
-                          <div>Actions</div>
+                          <div>{t('Field Category', 'ক্ষেত্রের বিভাগ')}</div>
+                          <div>{t('Description', 'বিবরণ')}</div>
+                          <div>{t('Icon', 'আইকন')}</div>
+                          <div>{t('Actions', 'অ্যাকশন')}</div>
                         </div>
                         {fields.map((f) => (
                           <div key={f.id} className="admin-table-row">
                             <div className="font-bold flex items-center gap-2 text-[#1a1c2e] dark:text-white">
                               <span className="text-lg">{f.icon || '💻'}</span>
-                              {f.name}
+                              {td(f.name)}
                             </div>
-                            <div className="text-xs text-[#8a8ca3] dark:text-slate-400 truncate max-w-xs">{f.description || 'No description'}</div>
+                            <div className="text-xs text-[#8a8ca3] dark:text-slate-400 truncate max-w-xs">{f.description ? td(f.description) : t('No description', 'কোনো বিবরণ নেই')}</div>
                             <div>{f.icon || '💻'}</div>
                             <div>
                               <button 
@@ -5098,17 +5149,18 @@ export default function App() {
                                   setIsFieldModalOpen(true);
                                 }}
                               >
-                                Edit
+                                {t('Edit', 'সম্পাদনা')}
                               </button>
                               <button 
                                 className="admin-action-btn danger hover:bg-red-50 dark:hover:bg-red-950/40"
                                 onClick={() => handleDeleteField(f.id)}
                               >
-                                Delete
+                                {t('Delete', 'মুছুন')}
                               </button>
                             </div>
                           </div>
                         ))}
+                      </div>
                       </div>
                     </>
                   )}
@@ -5121,14 +5173,16 @@ export default function App() {
                   {/* Search Bar & Header */}
                   <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-5">
                     <div>
-                      <div className="text-sm font-bold text-[#1a1c2e] dark:text-white flex items-center gap-2">
-                        <span>Registered Students &amp; Users</span>
+                      <div className="text-sm font-bold text-[#1a1c2e] dark:text-white flex items-center gap-2 flex-wrap">
+                        <span>{t('Registered Students & Users', 'নিবন্ধিত শিক্ষার্থী ও ব্যবহারকারী')}</span>
                         <span className="text-xs px-2.5 py-0.5 rounded-full bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 font-bold border border-purple-100 dark:border-purple-800/40">
-                          {adminUserSearch.trim() ? `${filteredAdminProfiles.length} of ${profiles.length}` : `${profiles.length} total`}
+                          {adminUserSearch.trim()
+                            ? (isBn ? `${fmtNum(filteredAdminProfiles.length)} / ${fmtNum(profiles.length)}` : `${filteredAdminProfiles.length} of ${profiles.length}`)
+                            : (isBn ? `মোট ${fmtNum(profiles.length)}` : `${profiles.length} total`)}
                         </span>
                       </div>
                       <p className="text-xs text-[#8a8ca3] dark:text-slate-400 mt-0.5">
-                        Newest accounts appear at the top. Search instantly by name, email, or student roll.
+                        {t('Newest accounts appear at the top. Search instantly by name, email, or student roll.', 'নতুন অ্যাকাউন্টগুলো উপরে দেখায়। নাম, ইমেইল বা রোল দিয়ে দ্রুত খুঁজুন।')}
                       </p>
                     </div>
 
@@ -5142,7 +5196,7 @@ export default function App() {
                           type="text"
                           value={adminUserSearch}
                           onChange={(e) => setAdminUserSearch(e.target.value)}
-                          placeholder="Search by name, email, or roll..."
+                          placeholder={t('Search by name, email, or roll...', 'নাম, ইমেইল বা রোল দিয়ে খুঁজুন...')}
                           className="search-input-field !h-10.5 !text-sm"
                           style={{ paddingLeft: '44px', paddingRight: adminUserSearch ? '36px' : '16px' }}
                           id="admin-user-search-input"
@@ -5152,7 +5206,7 @@ export default function App() {
                             type="button"
                             onClick={() => setAdminUserSearch('')}
                             className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 p-1 rounded-full cursor-pointer z-10 transition-colors"
-                            title="Clear search"
+                            title={t('Clear search', 'অনুসন্ধান মুছুন')}
                           >
                             <X className="w-3.5 h-3.5" />
                           </button>
@@ -5164,15 +5218,17 @@ export default function App() {
                   {filteredAdminProfiles.length === 0 ? (
                     <div className="border border-dashed border-slate-200 dark:border-[#23273e] bg-slate-50/50 dark:bg-[#101321] rounded-xl p-8 text-center my-2">
                       <Search className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto mb-2" />
-                      <div className="text-sm font-bold text-slate-700 dark:text-slate-200">No matching users found</div>
+                      <div className="text-sm font-bold text-slate-700 dark:text-slate-200">{t('No matching users found', 'কোনো মিল থাকা ব্যবহারকারী পাওয়া যায়নি')}</div>
                       <p className="text-xs text-slate-400 dark:text-slate-400 mt-1">
-                        No user matched "{adminUserSearch}". You can search by partial name, full email address, or student roll number.
+                        {isBn
+                          ? `"${adminUserSearch}" এর সাথে কোনো ব্যবহারকারী মেলেনি।`
+                          : `No user matched "${adminUserSearch}". You can search by partial name, full email address, or student roll number.`}
                       </p>
                       <button
                         onClick={() => setAdminUserSearch('')}
                         className="mt-3 px-3.5 py-1.5 bg-[#6c5ce7] hover:bg-[#5b4bc4] text-xs font-semibold text-white rounded-lg transition-colors shadow-xs cursor-pointer"
                       >
-                        Clear Search Filter
+                        {t('Clear Search Filter', 'অনুসন্ধান ফিল্টার মুছুন')}
                       </button>
                     </div>
                   ) : (
@@ -5180,7 +5236,7 @@ export default function App() {
                       {/* Mobile Stacked User Cards */}
                       <div className="md:hidden space-y-3">
                         {filteredAdminProfiles.map((p) => {
-                          const displayName = p.full_name?.trim() || (p.email ? p.email.split('@')[0] : (p.roll_number && p.roll_number !== 'N/A' ? `Student (${p.roll_number})` : 'Student'));
+                          const displayName = p.full_name?.trim() || (p.email ? p.email.split('@')[0] : (p.roll_number && p.roll_number !== 'N/A' ? (isBn ? `শিক্ষার্থী (${p.roll_number})` : `Student (${p.roll_number})`) : t('Student', 'শিক্ষার্থী')));
                           return (
                             <div key={p.id} className="p-3.5 rounded-xl bg-[#f8f9fc] dark:bg-[#101321] border border-[#e4e5ee] dark:border-[#23273e] space-y-2.5">
                               <div className="flex items-start justify-between gap-2">
@@ -5197,24 +5253,24 @@ export default function App() {
                                       <span className="truncate">{displayName}</span>
                                       {p.is_admin && (
                                         <span className="text-[10px] bg-purple-100 dark:bg-purple-950/70 text-purple-700 dark:text-purple-300 px-1.5 py-0.5 rounded-full font-extrabold inline-flex items-center gap-0.5 shrink-0">
-                                          <Shield className="w-2.5 h-2.5" /> Admin
+                                          <Shield className="w-2.5 h-2.5" /> {t('Admin', 'অ্যাডমিন')}
                                         </span>
                                       )}
                                     </div>
                                     <div className="text-[11px] text-[#8a8ca3] dark:text-slate-400 truncate">
-                                      {p.email || (p.roll_number && p.roll_number !== 'N/A' ? `Roll: ${p.roll_number}` : 'Email syncing...')}
+                                      {p.email || (p.roll_number && p.roll_number !== 'N/A' ? `${t('Roll:', 'রোল:')} ${p.roll_number}` : t('Email syncing...', 'ইমেইল সিঙ্ক হচ্ছে...'))}
                                     </div>
                                   </div>
                                 </div>
                                 <span className={`admin-badge-role shrink-0 ${p.is_banned ? 'banned' : ''}`}>
-                                  {p.is_banned ? 'Banned' : 'Active'}
+                                  {p.is_banned ? t('Banned', 'নিষিদ্ধ') : t('Active', 'সক্রিয়')}
                                 </span>
                               </div>
 
                               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600 dark:text-slate-300">
                                 <span>{p.department || 'N/A'} · {p.batch_number || 'N/A'}</span>
-                                {p.roll_number && p.roll_number !== 'N/A' && <span>Roll: {p.roll_number}</span>}
-                                <span className="font-bold text-[#6c5ce7] dark:text-purple-300">{p.points} pts</span>
+                                {p.roll_number && p.roll_number !== 'N/A' && <span>{t('Roll:', 'রোল:')} {p.roll_number}</span>}
+                                <span className="font-bold text-[#6c5ce7] dark:text-purple-300">{isBn ? `${fmtNum(p.points)} পয়েন্ট` : `${p.points} pts`}</span>
                               </div>
 
                               <div className="flex items-center justify-between gap-2 flex-wrap pt-1 border-t border-[#e4e5ee]/70 dark:border-[#23273e]">
@@ -5234,18 +5290,18 @@ export default function App() {
                                     className="admin-action-btn hover:bg-slate-100 dark:hover:bg-[#282e4b]"
                                     onClick={() => handleOpenUserProfile(p.id)}
                                   >
-                                    View
+                                    {t('View', 'দেখুন')}
                                   </button>
                                   {p.is_admin || p.id === currentUser?.id || (p.email || '').toLowerCase().trim() === ADMIN_EMAIL.toLowerCase() ? (
                                     <span className="text-[11px] text-[#8a8ca3] dark:text-slate-500 font-medium italic px-2 py-1 select-none">
-                                      Protected
+                                      {t('Protected', 'সুরক্ষিত')}
                                     </span>
                                   ) : (
                                     <button 
                                       className="admin-action-btn danger hover:bg-red-50 dark:hover:bg-red-950/40"
                                       onClick={() => handleBanToggle(p.id)}
                                     >
-                                      {p.is_banned ? 'Unban' : 'Ban'}
+                                      {p.is_banned ? t('Unban', 'আনব্যান') : t('Ban', 'ব্যান')}
                                     </button>
                                   )}
                                 </div>
@@ -5256,18 +5312,19 @@ export default function App() {
                       </div>
 
                       {/* Desktop Users Table */}
-                      <div className="hidden md:block admin-table">
+                      <div className="hidden md:block overflow-x-auto">
+                      <div className="admin-table">
                         <div className="admin-table-head">
-                          <div>Name &amp; Email</div>
-                          <div>Department</div>
-                          <div>Batch</div>
-                          <div>Points</div>
-                          <div>Status</div>
-                          <div>Actions</div>
+                          <div>{t('Name & Email', 'নাম ও ইমেইল')}</div>
+                          <div>{t('Department', 'ডিপার্টমেন্ট')}</div>
+                          <div>{t('Batch', 'ব্যাচ')}</div>
+                          <div>{t('Points', 'পয়েন্ট')}</div>
+                          <div>{t('Status', 'অবস্থা')}</div>
+                          <div>{t('Actions', 'অ্যাকশন')}</div>
                         </div>
 
                         {filteredAdminProfiles.map((p) => {
-                          const displayName = p.full_name?.trim() || (p.email ? p.email.split('@')[0] : (p.roll_number && p.roll_number !== 'N/A' ? `Student (${p.roll_number})` : 'Student'));
+                          const displayName = p.full_name?.trim() || (p.email ? p.email.split('@')[0] : (p.roll_number && p.roll_number !== 'N/A' ? (isBn ? `শিক্ষার্থী (${p.roll_number})` : `Student (${p.roll_number})`) : t('Student', 'শিক্ষার্থী')));
                           return (
                           <div key={p.id} className="admin-table-row">
                             <div className="flex items-center gap-3">
@@ -5285,16 +5342,16 @@ export default function App() {
                                   <span className="truncate">{displayName}</span>
                                   {p.is_admin && (
                                     <span className="text-[10px] bg-purple-100 dark:bg-purple-950/70 text-purple-700 dark:text-purple-300 px-2 py-0.5 rounded-full font-extrabold flex items-center gap-0.5 shrink-0 border border-purple-200 dark:border-purple-800/40">
-                                      <Shield className="w-3 h-3" /> Admin
+                                      <Shield className="w-3 h-3" /> {t('Admin', 'অ্যাডমিন')}
                                     </span>
                                   )}
                                 </div>
                                 {p.email ? (
                                   <div className="text-[11px] text-[#8a8ca3] dark:text-slate-400 font-normal truncate">{p.email}</div>
                                 ) : p.roll_number && p.roll_number !== 'N/A' ? (
-                                  <div className="text-[11px] text-slate-500 dark:text-slate-400 font-normal">Roll: {p.roll_number}</div>
+                                  <div className="text-[11px] text-slate-500 dark:text-slate-400 font-normal">{t('Roll:', 'রোল:')} {p.roll_number}</div>
                                 ) : (
-                                  <div className="text-[11px] text-slate-400 dark:text-slate-500 font-normal italic">Email syncing...</div>
+                                  <div className="text-[11px] text-slate-400 dark:text-slate-500 font-normal italic">{t('Email syncing...', 'ইমেইল সিঙ্ক হচ্ছে...')}</div>
                                 )}
                                 {(p.fb_link || p.whatsapp_link || p.telegram_link) && (
                                   <div className="flex items-center gap-2 mt-1">
@@ -5320,14 +5377,14 @@ export default function App() {
                             <div className="text-slate-700 dark:text-slate-300">
                               <div>{p.department || 'N/A'}</div>
                               {p.roll_number && p.roll_number !== 'N/A' && (
-                                <div className="text-[10px] text-slate-400 dark:text-slate-500">Roll: {p.roll_number}</div>
+                                <div className="text-[10px] text-slate-400 dark:text-slate-500">{t('Roll:', 'রোল:')} {p.roll_number}</div>
                               )}
                             </div>
                             <div className="text-slate-700 dark:text-slate-300">{p.batch_number || 'N/A'}</div>
-                            <div className="font-bold text-[#1a1c2e] dark:text-white">{p.points}</div>
+                            <div className="font-bold text-[#1a1c2e] dark:text-white">{fmtNum(p.points)}</div>
                             <div>
                               <span className={`admin-badge-role ${p.is_banned ? 'banned' : ''}`}>
-                                {p.is_banned ? 'Banned' : 'Active'}
+                                {p.is_banned ? t('Banned', 'নিষিদ্ধ') : t('Active', 'সক্রিয়')}
                               </span>
                             </div>
                             <div className="flex items-center gap-1.5">
@@ -5335,24 +5392,25 @@ export default function App() {
                                 className="admin-action-btn hover:bg-slate-100 dark:hover:bg-[#282e4b]"
                                 onClick={() => handleOpenUserProfile(p.id)}
                               >
-                                View
+                                {t('View', 'দেখুন')}
                               </button>
                               {p.is_admin || p.id === currentUser?.id || (p.email || '').toLowerCase().trim() === ADMIN_EMAIL.toLowerCase() ? (
                                 <span className="text-[11px] text-[#8a8ca3] dark:text-slate-500 font-medium italic px-2 py-1 select-none">
-                                  Protected
+                                  {t('Protected', 'সুরক্ষিত')}
                                 </span>
                               ) : (
                                 <button 
                                   className="admin-action-btn danger hover:bg-red-50 dark:hover:bg-red-950/40"
                                   onClick={() => handleBanToggle(p.id)}
                                 >
-                                  {p.is_banned ? 'Unban' : 'Ban'}
+                                  {p.is_banned ? t('Unban', 'আনব্যান') : t('Ban', 'ব্যান')}
                                 </button>
                               )}
                             </div>
                           </div>
                         );
                         })}
+                      </div>
                       </div>
                     </>
                   )}
@@ -5364,8 +5422,8 @@ export default function App() {
               <div className="bg-white dark:bg-[#141726] border border-[#e4e5ee] dark:border-[#23273e] rounded-2xl p-4 sm:p-6 shadow-sm">
                 <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                   <div>
-                    <div className="text-sm font-bold text-[#1a1c2e] dark:text-white">Global Skill Tracks</div>
-                    <div className="text-xs text-[#8a8ca3] dark:text-slate-400">Centrally synchronized in Supabase database</div>
+                    <div className="text-sm font-bold text-[#1a1c2e] dark:text-white">{t('Global Skill Tracks', 'সকল স্কিল ট্র্যাক')}</div>
+                    <div className="text-xs text-[#8a8ca3] dark:text-slate-400">{t('Centrally synchronized in Supabase database', 'কেন্দ্রীয়ভাবে Supabase ডাটাবেজে সিঙ্ককৃত')}</div>
                   </div>
                   <button
                     onClick={() => {
@@ -5375,15 +5433,15 @@ export default function App() {
                     className="px-3.5 py-2 bg-[#6c5ce7] text-white text-xs font-bold rounded-lg hover:opacity-90 flex items-center gap-1.5 cursor-pointer shadow-xs w-full min-[420px]:w-auto justify-center"
                   >
                     <Plus className="w-3.5 h-3.5" />
-                    Add Skill Track
+                    {t('Add Skill Track', 'নতুন স্কিল ট্র্যাক যোগ করুন')}
                   </button>
                 </div>
 
                 {skills.length === 0 ? (
                   <div className="p-8 text-center bg-[#f8f9fc] dark:bg-[#101321] rounded-xl border border-dashed border-[#e4e5ee] dark:border-[#23273e] my-2">
                     <span className="text-3xl block mb-2">⚡</span>
-                    <div className="text-sm font-bold text-[#1a1c2e] dark:text-white">No skills available yet.</div>
-                    <p className="text-xs text-[#8a8ca3] dark:text-slate-400 mt-1 mb-4">Add your first skill track to populate the Supabase database.</p>
+                    <div className="text-sm font-bold text-[#1a1c2e] dark:text-white">{t('No skills available yet.', 'এখনও কোনো স্কিল নেই।')}</div>
+                    <p className="text-xs text-[#8a8ca3] dark:text-slate-400 mt-1 mb-4">{t('Add your first skill track to populate the Supabase database.', 'ডাটাবেজ সাজাতে প্রথম স্কিল ট্র্যাক যোগ করুন।')}</p>
                     <button
                       onClick={() => {
                         setEditingSkill(null);
@@ -5392,7 +5450,7 @@ export default function App() {
                       className="px-4 py-2 bg-[#6c5ce7] text-white text-xs font-bold rounded-lg hover:opacity-90 inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
                     >
                       <Plus className="w-3.5 h-3.5" />
-                      Add First Skill
+                      {t('Add First Skill', 'প্রথম স্কিল যোগ করুন')}
                     </button>
                   </div>
                 ) : (
@@ -5412,7 +5470,7 @@ export default function App() {
                                 >
                                   {s.icon}
                                 </span>
-                                <span className="truncate text-sm">{s.name}</span>
+                                <span className="truncate text-sm">{td(s.name)}</span>
                               </div>
                               <div className="flex items-center gap-1.5 shrink-0">
                                 <button 
@@ -5422,21 +5480,21 @@ export default function App() {
                                     setIsSkillModalOpen(true);
                                   }}
                                 >
-                                  Edit
+                                  {t('Edit', 'সম্পাদনা')}
                                 </button>
                                 <button 
                                   className="admin-action-btn danger hover:bg-red-50 dark:hover:bg-red-950/40"
                                   onClick={() => handleDeleteSkill(s.id)}
                                 >
-                                  Delete
+                                  {t('Delete', 'মুছুন')}
                                 </button>
                               </div>
                             </div>
 
                             <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300">
-                              <span className="font-semibold">{s.difficulty || 'Beginner'}</span>
+                              <span className="font-semibold">{td(s.difficulty || 'Beginner')}</span>
                               <span>·</span>
-                              <span className="font-bold text-[#1a1c2e] dark:text-white">{stepsCount} steps</span>
+                              <span className="font-bold text-[#1a1c2e] dark:text-white">{isBn ? `${fmtNum(stepsCount)}টি ধাপ` : `${stepsCount} steps`}</span>
                               {assigned.length > 0 ? (
                                 assigned.map(f => (
                                   <span 
@@ -5444,11 +5502,11 @@ export default function App() {
                                     className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/40 text-[#6c5ce7] dark:text-purple-300 border border-purple-200 dark:border-purple-800/40"
                                   >
                                     <span>{f.icon}</span>
-                                    <span>{f.name}</span>
+                                    <span>{td(f.name)}</span>
                                   </span>
                                 ))
                               ) : (
-                                <span className="text-slate-400 text-xs italic">General</span>
+                                <span className="text-slate-400 text-xs italic">{t('General', 'সাধারণ')}</span>
                               )}
                             </div>
                           </div>
@@ -5457,13 +5515,14 @@ export default function App() {
                     </div>
 
                     {/* Desktop Skills Table */}
-                    <div className="hidden md:block admin-table">
+                    <div className="hidden md:block overflow-x-auto">
+                    <div className="admin-table">
                       <div className="admin-table-head">
-                        <div>Skill Track</div>
-                        <div>Assigned Fields</div>
-                        <div>Difficulty</div>
-                        <div>Steps Count</div>
-                        <div>Actions</div>
+                        <div>{t('Skill Track', 'স্কিল ট্র্যাক')}</div>
+                        <div>{t('Assigned Fields', 'নির্ধারিত ক্ষেত্র')}</div>
+                        <div>{t('Difficulty', 'কঠিনতার স্তর')}</div>
+                        <div>{t('Steps Count', 'ধাপ সংখ্যা')}</div>
+                        <div>{t('Actions', 'অ্যাকশন')}</div>
                       </div>
 
                       {skills.map((s) => {
@@ -5478,7 +5537,7 @@ export default function App() {
                               >
                                 {s.icon}
                               </span>
-                              <span className="truncate">{s.name}</span>
+                              <span className="truncate">{td(s.name)}</span>
                             </div>
                             <div className="flex flex-wrap gap-1 items-center">
                               {assigned.length > 0 ? (
@@ -5488,15 +5547,15 @@ export default function App() {
                                     className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/40 text-[#6c5ce7] dark:text-purple-300 border border-purple-200 dark:border-purple-800/40"
                                   >
                                     <span>{f.icon}</span>
-                                    <span>{f.name}</span>
+                                    <span>{td(f.name)}</span>
                                   </span>
                                 ))
                               ) : (
-                                <span className="text-slate-400 text-xs italic">General</span>
+                                <span className="text-slate-400 text-xs italic">{t('General', 'সাধারণ')}</span>
                               )}
                             </div>
-                            <div className="text-slate-700 dark:text-slate-300">{s.difficulty || 'Beginner'}</div>
-                            <div className="font-bold text-[#1a1c2e] dark:text-white">{stepsCount} steps</div>
+                            <div className="text-slate-700 dark:text-slate-300">{td(s.difficulty || 'Beginner')}</div>
+                            <div className="font-bold text-[#1a1c2e] dark:text-white">{isBn ? `${fmtNum(stepsCount)}টি ধাপ` : `${stepsCount} steps`}</div>
                             <div>
                               <button 
                                 className="admin-action-btn hover:bg-slate-100 dark:hover:bg-[#282e4b]"
@@ -5505,18 +5564,19 @@ export default function App() {
                                   setIsSkillModalOpen(true);
                                 }}
                               >
-                                Edit
+                                {t('Edit', 'সম্পাদনা')}
                               </button>
                               <button 
                                 className="admin-action-btn danger hover:bg-red-50 dark:hover:bg-red-950/40"
                                 onClick={() => handleDeleteSkill(s.id)}
                               >
-                                Delete
+                                {t('Delete', 'মুছুন')}
                               </button>
                             </div>
                           </div>
                         );
                       })}
+                    </div>
                     </div>
                   </>
                 )}

@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import type { VisualData } from '../../types';
 import { cn } from '../../lib/utils';
+import { useLanguage } from '../../../../lib/i18n';
 import { Icon } from '../Icons';
 import { CodeViewer } from './CodeViewer';
 
 export function ArrayVisualizer({ data, onPractice }: { data: VisualData; onPractice: () => void }) {
+  const { t, fmtNum } = useLanguage();
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
   const total = data.steps.length;
@@ -44,9 +46,11 @@ export function ArrayVisualizer({ data, onPractice }: { data: VisualData; onPrac
 
   return (
     <div>
-      <div className="flex items-center justify-between">
-        <p className="text-[13px] font-bold text-[#4B5378]">{data.subtitle ?? 'Step-by-step'}</p>
-        <span className="rounded-full bg-[#EEF3FF] px-3 py-1 text-[11px] font-bold text-[#2F6BFF]">Step {step + 1} of {total}</span>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-[13px] font-bold text-[#4B5378] dark:text-[#C5C4DC]">{data.subtitle ?? t('Step-by-step', 'ধাপে ধাপে')}</p>
+        <span className="rounded-full bg-[#EEF3FF] dark:bg-[#252445] px-3 py-1 text-[11px] font-bold text-[#2F6BFF] dark:text-[#A78BFA]">
+          {t(`Step ${step + 1} of ${total}`, `ধাপ ${fmtNum(step + 1)} / ${fmtNum(total)}`)}
+        </span>
       </div>
 
       <div className="mt-6 grid gap-1.5 sm:gap-2" style={{ gridTemplateColumns: `repeat(${data.array.length}, minmax(0, 1fr))` }}>
@@ -69,13 +73,13 @@ export function ArrayVisualizer({ data, onPractice }: { data: VisualData; onPrac
       </div>
 
       <div className="mt-5 flex items-center justify-center gap-4">
-        <button type="button" onClick={() => { setPlaying(false); setStep((s) => Math.max(0, s - 1)); }} disabled={step === 0} aria-label="Previous step" className="flex h-9 w-9 items-center justify-center rounded-full border border-[#DDE3F5] bg-white text-[#4B5378] disabled:opacity-40 cursor-pointer">
+        <button type="button" onClick={() => { setPlaying(false); setStep((s) => Math.max(0, s - 1)); }} disabled={step === 0} aria-label={t('Previous step', 'আগের ধাপ')} className="flex h-9 w-9 items-center justify-center rounded-full border border-[#DDE3F5] bg-white text-[#4B5378] disabled:opacity-40 cursor-pointer">
           <Icon name="prev" className="h-4 w-4" />
         </button>
-        <button type="button" onClick={togglePlay} aria-label={playing ? 'Pause' : 'Play'} className="flex h-11 w-11 items-center justify-center rounded-full bg-[#16A34A] text-white shadow-md cursor-pointer hover:bg-[#15803d] transition-colors">
+        <button type="button" onClick={togglePlay} aria-label={playing ? t('Pause', 'বিরতি') : t('Play', 'চালান')} className="flex h-11 w-11 items-center justify-center rounded-full bg-[#16A34A] text-white shadow-md cursor-pointer hover:bg-[#15803d] transition-colors">
           <Icon name={playing ? 'pause' : 'play'} className="h-5 w-5" />
         </button>
-        <button type="button" onClick={() => { setPlaying(false); setStep((s) => Math.min(total - 1, s + 1)); }} disabled={step >= total - 1} aria-label="Next step" className="flex h-9 w-9 items-center justify-center rounded-full border border-[#DDE3F5] bg-white text-[#4B5378] disabled:opacity-40 cursor-pointer">
+        <button type="button" onClick={() => { setPlaying(false); setStep((s) => Math.min(total - 1, s + 1)); }} disabled={step >= total - 1} aria-label={t('Next step', 'পরের ধাপ')} className="flex h-9 w-9 items-center justify-center rounded-full border border-[#DDE3F5] bg-white text-[#4B5378] disabled:opacity-40 cursor-pointer">
           <Icon name="next" className="h-4 w-4" />
         </button>
       </div>
@@ -89,10 +93,10 @@ export function ArrayVisualizer({ data, onPractice }: { data: VisualData; onPrac
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-2.5">
-        {data.complexity?.time && <span className="rounded-full bg-[#E8F8F2] px-4 py-2 text-[12px] font-bold text-[#0B7A57]">Time  {data.complexity.time}</span>}
-        {data.complexity?.space && <span className="rounded-full bg-[#EEF3FF] px-4 py-2 text-[12px] font-bold text-[#2F6BFF]">Space  {data.complexity.space}</span>}
+        {data.complexity?.time && <span className="rounded-full bg-[#E8F8F2] px-4 py-2 text-[12px] font-bold text-[#0B7A57]">{t('Time', 'সময়')}  {data.complexity.time}</span>}
+        {data.complexity?.space && <span className="rounded-full bg-[#EEF3FF] px-4 py-2 text-[12px] font-bold text-[#2F6BFF]">{t('Space', 'স্পেস')}  {data.complexity.space}</span>}
         <button type="button" onClick={onPractice} className="ml-auto rounded-full bg-[#2F6BFF] px-5 py-2 text-[12px] font-bold text-white hover:bg-[#2459D6] cursor-pointer">
-          Practice problem
+          {t('Practice problem', 'প্র্যাকটিস সমস্যা')}
         </button>
       </div>
     </div>

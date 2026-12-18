@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { KeyRound, Eye, EyeOff, Lock, X, RefreshCcw, Link2, AlertCircle } from 'lucide-react';
+import { useLanguage } from '../lib/i18n';
 
 interface PasswordRecoveryModalProps {
   isOpen: boolean;
@@ -24,6 +25,7 @@ export const PasswordRecoveryModal: React.FC<PasswordRecoveryModalProps> = ({
   isLoading,
   onPasteRecoveryLink
 }) => {
+  const { t, td } = useLanguage();
   const [showPass, setShowPass] = useState(false);
   const [pastedUrl, setPastedUrl] = useState('');
   const [isVerifyingLink, setIsVerifyingLink] = useState(false);
@@ -40,7 +42,7 @@ export const PasswordRecoveryModal: React.FC<PasswordRecoveryModalProps> = ({
       await onPasteRecoveryLink(pastedUrl.trim());
       setPastedUrl('');
     } catch (err: any) {
-      setPasteError(err.message || 'Could not verify link');
+      setPasteError(err.message || t('Could not verify link', 'লিঙ্কটি যাচাই করা যায়নি'));
     } finally {
       setIsVerifyingLink(false);
     }
@@ -54,6 +56,7 @@ export const PasswordRecoveryModal: React.FC<PasswordRecoveryModalProps> = ({
           type="button"
           onClick={onClose}
           className="absolute top-4 right-4 w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800/60 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+          title={t('Close', 'বন্ধ করুন')}
         >
           <X size={16} />
         </button>
@@ -64,10 +67,10 @@ export const PasswordRecoveryModal: React.FC<PasswordRecoveryModalProps> = ({
             <KeyRound size={24} />
           </div>
           <h2 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-            Set New Password
+            {t('Set New Password', 'নতুন পাসওয়ার্ড সেট করুন')}
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Choose a secure new password for your account.
+            {t('Choose a secure new password for your account.', 'আপনার অ্যাকাউন্টের জন্য একটি নিরাপদ নতুন পাসওয়ার্ড দিন।')}
           </p>
         </div>
 
@@ -75,7 +78,7 @@ export const PasswordRecoveryModal: React.FC<PasswordRecoveryModalProps> = ({
         <form onSubmit={onSaveNewPassword} className="space-y-3.5">
           <div>
             <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-              New Password
+              {t('New Password', 'নতুন পাসওয়ার্ড')}
             </label>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 dark:text-slate-500">
@@ -87,7 +90,7 @@ export const PasswordRecoveryModal: React.FC<PasswordRecoveryModalProps> = ({
                 minLength={6}
                 value={newPassword}
                 onChange={e => setNewPassword(e.target.value)}
-                placeholder="At least 6 characters"
+                placeholder={t('At least 6 characters', 'কমপক্ষে ৬ অক্ষরের')}
                 className="w-full pl-9 pr-9 py-2.5 bg-slate-50 dark:bg-[#131524] border border-slate-300 dark:border-slate-700/80 focus:border-cyan-500 dark:focus:border-cyan-400 focus:ring-1 focus:ring-cyan-500 rounded-xl text-slate-900 dark:text-white text-xs sm:text-sm outline-none transition-all placeholder:text-slate-400 dark:placeholder:text-slate-500"
               />
               <button
@@ -103,7 +106,7 @@ export const PasswordRecoveryModal: React.FC<PasswordRecoveryModalProps> = ({
 
           <div>
             <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-              Confirm New Password
+              {t('Confirm New Password', 'নতুন পাসওয়ার্ড নিশ্চিত করুন')}
             </label>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 dark:text-slate-500">
@@ -115,7 +118,7 @@ export const PasswordRecoveryModal: React.FC<PasswordRecoveryModalProps> = ({
                 minLength={6}
                 value={confirmPassword}
                 onChange={e => setConfirmPassword(e.target.value)}
-                placeholder="Re-type new password"
+                placeholder={t('Re-type new password', 'নতুন পাসওয়ার্ড আবার লিখুন')}
                 className="w-full pl-9 pr-9 py-2.5 bg-slate-50 dark:bg-[#131524] border border-slate-300 dark:border-slate-700/80 focus:border-cyan-500 dark:focus:border-cyan-400 focus:ring-1 focus:ring-cyan-500 rounded-xl text-slate-900 dark:text-white text-xs sm:text-sm outline-none transition-all placeholder:text-slate-400 dark:placeholder:text-slate-500"
               />
             </div>
@@ -128,10 +131,10 @@ export const PasswordRecoveryModal: React.FC<PasswordRecoveryModalProps> = ({
           >
             {isLoading ? (
               <>
-                <RefreshCcw className="animate-spin" size={15} /> Saving Password...
+                <RefreshCcw className="animate-spin" size={15} /> {t('Saving Password...', 'পাসওয়ার্ড সংরক্ষণ হচ্ছে...')}
               </>
             ) : (
-              'Save New Password & Log In'
+              t('Save New Password & Log In', 'নতুন পাসওয়ার্ড সংরক্ষণ ও লগ ইন')
             )}
           </button>
         </form>
@@ -139,14 +142,14 @@ export const PasswordRecoveryModal: React.FC<PasswordRecoveryModalProps> = ({
         {/* Fallback Section: If email opened localhost or did not link automatically */}
         <div className="mt-5 pt-4 border-t border-slate-200 dark:border-slate-800/80">
           <p className="text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-2 flex items-center gap-1.5">
-            <Link2 size={13} className="text-cyan-600 dark:text-cyan-400" /> Did the Gmail link redirect to localhost?
+            <Link2 size={13} className="text-cyan-600 dark:text-cyan-400" /> {t('Did the Gmail link redirect to localhost?', 'ইমেইলের লিঙ্ক কি localhost-এ রিডাইরেক্ট হয়েছে?')}
           </p>
           <form onSubmit={handleVerifyPasted} className="flex flex-col min-[380px]:flex-row gap-2">
             <input
               type="text"
               value={pastedUrl}
               onChange={e => setPastedUrl(e.target.value)}
-              placeholder="Paste link from email URL bar here..."
+              placeholder={t('Paste link from email URL bar here...', 'ইমেইলের URL লিঙ্ক এখানে পেস্ট করুন...')}
               className="flex-1 min-w-0 px-3 py-2 sm:py-1.5 bg-slate-50 dark:bg-[#131524] border border-slate-300 dark:border-slate-700/60 rounded-xl text-xs text-slate-900 dark:text-slate-200 outline-none focus:border-cyan-500 dark:focus:border-cyan-400 placeholder:text-slate-400 dark:placeholder:text-slate-600"
             />
             <button
@@ -154,12 +157,12 @@ export const PasswordRecoveryModal: React.FC<PasswordRecoveryModalProps> = ({
               disabled={isVerifyingLink || !pastedUrl.trim()}
               className="px-3 py-2 sm:py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-cyan-700 dark:text-cyan-300 text-xs font-bold rounded-xl transition-colors cursor-pointer shrink-0 disabled:opacity-50 border border-slate-200 dark:border-transparent"
             >
-              {isVerifyingLink ? 'Verifying...' : 'Activate'}
+              {isVerifyingLink ? t('Verifying...', 'যাচাই হচ্ছে...') : t('Activate', 'সক্রিয় করুন')}
             </button>
           </form>
           {pasteError && (
             <p className="text-[10px] text-rose-500 dark:text-rose-400 mt-1 flex items-center gap-1">
-              <AlertCircle size={10} /> {pasteError}
+              <AlertCircle size={10} /> {td(pasteError)}
             </p>
           )}
         </div>

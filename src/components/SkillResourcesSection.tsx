@@ -16,6 +16,7 @@ import {
   FileCode2,
   Bookmark
 } from 'lucide-react';
+import { useLanguage } from '../lib/i18n';
 
 function resolveResourceFormat(r: { format?: string; url?: string; title?: string; type?: string }): 'pdf' | 'drive' | 'youtube' | 'github' | 'article' | 'link' {
   if (r.format === 'pdf' || r.format === 'drive' || r.format === 'youtube' || r.format === 'github' || r.format === 'article') {
@@ -69,6 +70,7 @@ export const SkillResourcesSection: React.FC<SkillResourcesSectionProps> = ({
   onDeleteResource,
   className = ''
 }) => {
+  const { t, td, fmtNum, isBn } = useLanguage();
   const [activeTab, setActiveTab] = useState<'all' | 'documents' | 'references'>('all');
 
   const documents = resources.filter(r => {
@@ -90,56 +92,56 @@ export const SkillResourcesSection: React.FC<SkillResourcesSectionProps> = ({
     switch (fmt) {
       case 'pdf':
         return {
-          badgeLabel: 'PDF Notes & Doc',
+          badgeLabel: t('PDF Notes & Doc', 'PDF নোট ও ডক'),
           badgeClass: 'bg-[#F3F1EC] dark:bg-rose-950/60 text-[#22252E] dark:text-rose-300 border-[#E8E4DC] dark:border-rose-800/50',
           iconBg: 'bg-[#F3F1EC] dark:bg-rose-950/60 text-[#6C5CE7] dark:text-rose-400 border-[#E8E4DC] dark:border-rose-800/40',
           icon: <FileText className="w-4 h-4 text-[#6C5CE7] dark:text-rose-400" />,
-          btnText: 'View PDF Document',
+          btnText: t('View PDF Document', 'PDF ডকুমেন্ট দেখুন'),
           btnClass: 'bg-[#6C5CE7] hover:bg-[#5848c2] text-white shadow-xs hover:shadow-sm'
         };
       case 'drive':
         return {
-          badgeLabel: 'Google Drive Asset',
+          badgeLabel: t('Google Drive Asset', 'Google Drive ফাইল'),
           badgeClass: 'bg-[#F3F1EC] dark:bg-amber-950/60 text-[#22252E] dark:text-amber-300 border-[#E8E4DC] dark:border-amber-800/50',
           iconBg: 'bg-[#F3F1EC] dark:bg-amber-950/60 text-[#6C5CE7] dark:text-amber-400 border-[#E8E4DC] dark:border-amber-800/40',
           icon: <FolderOpen className="w-4 h-4 text-[#6C5CE7] dark:text-amber-400" />,
-          btnText: 'Open Drive Files',
+          btnText: t('Open Drive Files', 'Drive ফাইল খুলুন'),
           btnClass: 'bg-[#6C5CE7] hover:bg-[#5848c2] text-white shadow-xs hover:shadow-sm'
         };
       case 'youtube':
         return {
-          badgeLabel: 'Video Lecture Class',
+          badgeLabel: t('Video Lecture Class', 'ভিডিও লেকচার ক্লাস'),
           badgeClass: 'bg-[#F3F1EC] dark:bg-red-950/60 text-[#22252E] dark:text-red-300 border-[#E8E4DC] dark:border-red-800/50',
           iconBg: 'bg-[#F3F1EC] dark:bg-red-950/60 text-[#6C5CE7] dark:text-red-400 border-[#E8E4DC] dark:border-red-800/40',
           icon: <PlayCircle className="w-4 h-4 text-[#6C5CE7] dark:text-red-400" />,
-          btnText: 'Watch Video Class',
+          btnText: t('Watch Video Class', 'ভিডিও ক্লাস দেখুন'),
           btnClass: 'bg-[#6C5CE7] hover:bg-[#5848c2] text-white shadow-xs hover:shadow-sm'
         };
       case 'github':
         return {
-          badgeLabel: 'Code Repository',
+          badgeLabel: t('Code Repository', 'কোড রিপোজিটরি'),
           badgeClass: 'bg-[#F3F1EC] dark:bg-slate-800 text-[#22252E] dark:text-slate-200 border-[#E8E4DC] dark:border-slate-700',
           iconBg: 'bg-[#F3F1EC] dark:bg-slate-800 text-[#6C5CE7] dark:text-slate-300 border-[#E8E4DC] dark:border-slate-700',
           icon: <Github className="w-4 h-4 text-[#6C5CE7] dark:text-slate-300" />,
-          btnText: 'Explore Codebase',
+          btnText: t('Explore Codebase', 'কোডবেস দেখুন'),
           btnClass: 'bg-[#6C5CE7] hover:bg-[#5848c2] text-white shadow-xs hover:shadow-sm'
         };
       case 'article':
         return {
-          badgeLabel: 'Technical Article',
+          badgeLabel: t('Technical Article', 'টেকনিক্যাল আর্টিকেল'),
           badgeClass: 'bg-[#F3F1EC] dark:bg-emerald-950/60 text-[#22252E] dark:text-emerald-300 border-[#E8E4DC] dark:border-emerald-800/50',
           iconBg: 'bg-[#F3F1EC] dark:bg-emerald-950/60 text-[#6C5CE7] dark:text-emerald-400 border-[#E8E4DC] dark:border-emerald-800/40',
           icon: <BookOpen className="w-4 h-4 text-[#6C5CE7] dark:text-emerald-400" />,
-          btnText: 'Read Article Guide',
+          btnText: t('Read Article Guide', 'আর্টিকেল গাইড পড়ুন'),
           btnClass: 'bg-[#6C5CE7] hover:bg-[#5848c2] text-white shadow-xs hover:shadow-sm'
         };
       default:
         return {
-          badgeLabel: 'Official Documentation',
+          badgeLabel: t('Official Documentation', 'অফিশিয়াল ডকুমেন্টেশন'),
           badgeClass: 'bg-[#F3F1EC] dark:bg-purple-950/60 text-[#22252E] dark:text-purple-300 border-[#E8E4DC] dark:border-purple-800/50',
           iconBg: 'bg-[#F3F1EC] dark:bg-purple-950/60 text-[#6C5CE7] dark:text-purple-400 border-[#E8E4DC] dark:border-purple-800/40',
           icon: <Globe className="w-4 h-4 text-[#6C5CE7] dark:text-purple-400" />,
-          btnText: 'Open Official Docs',
+          btnText: t('Open Official Docs', 'অফিশিয়াল ডক্স খুলুন'),
           btnClass: 'bg-[#6C5CE7] hover:bg-[#5848c2] text-white shadow-xs hover:shadow-sm'
         };
     }
@@ -149,13 +151,13 @@ export const SkillResourcesSection: React.FC<SkillResourcesSectionProps> = ({
     try {
       const parsed = new URL(url);
       const host = parsed.hostname.replace(/^www\./, '');
-      if (host.includes('supabase.co')) return 'Pragatii Cloud Storage';
+      if (host.includes('supabase.co')) return t('Pragatii Cloud Storage', 'প্রগতি ক্লাউড স্টোরেজ');
       if (host.includes('youtube.com') || host.includes('youtu.be')) return 'YouTube';
       if (host.includes('drive.google.com')) return 'Google Drive';
       if (host.includes('github.com')) return 'GitHub';
       return host;
     } catch {
-      return url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] || 'Web Link';
+      return url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] || t('Web Link', 'ওয়েব লিঙ্ক');
     }
   };
 
@@ -174,14 +176,16 @@ export const SkillResourcesSection: React.FC<SkillResourcesSectionProps> = ({
           <div className="min-w-0">
             <div className="flex items-center gap-2.5 flex-wrap">
               <h4 className="text-base sm:text-lg font-black text-[#22252E] dark:text-white tracking-tight">
-                Official Documentation &amp; References
+                {t('Official Documentation & References', 'অফিশিয়াল ডকুমেন্টেশন ও রেফারেন্স')}
               </h4>
               <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#F3F1EC] dark:bg-emerald-950/60 text-[#6C5CE7] dark:text-emerald-300 border border-[#E8E4DC] dark:border-emerald-800/50 shadow-2xs">
-                {resources.length} {resources.length === 1 ? 'item' : 'items'}
+                {fmtNum(resources.length)} {isBn ? 'টি উপকরণ' : resources.length === 1 ? 'item' : 'items'}
               </span>
             </div>
             <p className="text-xs sm:text-sm text-[#8B8A86] dark:text-slate-400 mt-1">
-              Curated official docs, PDF notes, Drive files &amp; video tutorials for {skill.name}
+              {isBn
+                ? `${td(skill.name)}-এর জন্য নির্বাচিত অফিশিয়াল ডক্স, PDF নোট, Drive ফাইল ও ভিডিও টিউটোরিয়াল`
+                : `Curated official docs, PDF notes, Drive files & video tutorials for ${skill.name}`}
             </p>
           </div>
         </div>
@@ -193,7 +197,7 @@ export const SkillResourcesSection: React.FC<SkillResourcesSectionProps> = ({
             className="self-start sm:self-auto px-4 py-2.5 bg-[#6C5CE7] hover:bg-[#5848c2] text-white text-xs font-bold rounded-xl transition-all flex items-center gap-1.5 shadow-2xs hover:shadow-xs cursor-pointer shrink-0"
           >
             <Plus className="w-4 h-4" />
-            <span>Add Resource / PDF</span>
+            <span>{t('Add Resource / PDF', 'রিসোর্স / PDF যোগ করুন')}</span>
           </button>
         )}
       </div>
@@ -209,9 +213,9 @@ export const SkillResourcesSection: React.FC<SkillResourcesSectionProps> = ({
                 : 'bg-white dark:bg-[#101320] text-[#22252E] dark:text-slate-300 border-[#E8E4DC] dark:border-[#23273e] hover:bg-[#F3F1EC] dark:hover:bg-[#181c30] hover:text-[#6C5CE7] dark:hover:text-white hover:border-[#6C5CE7]/40 dark:hover:border-purple-800'
             }`}
           >
-            <span>All Materials</span>
+            <span>{t('All Materials', 'সকল উপকরণ')}</span>
             <span className={`text-[10px] font-extrabold px-1.5 py-0.5 rounded-md ${activeTab === 'all' ? 'bg-white/25 text-white' : 'bg-[#F3F1EC] dark:bg-[#1e2238] text-[#8B8A86] dark:text-slate-400'}`}>
-              {resources.length}
+              {fmtNum(resources.length)}
             </span>
           </button>
 
@@ -224,9 +228,9 @@ export const SkillResourcesSection: React.FC<SkillResourcesSectionProps> = ({
             }`}
           >
             <FileText className="w-3.5 h-3.5" />
-            <span>Docs &amp; PDFs</span>
+            <span>{t('Docs & PDFs', 'ডক্স ও PDF')}</span>
             <span className={`text-[10px] font-extrabold px-1.5 py-0.5 rounded-md ${activeTab === 'documents' ? 'bg-white/25 text-white' : 'bg-[#F3F1EC] dark:bg-[#1e2238] text-[#8B8A86] dark:text-slate-400'}`}>
-              {documents.length}
+              {fmtNum(documents.length)}
             </span>
           </button>
 
@@ -239,9 +243,9 @@ export const SkillResourcesSection: React.FC<SkillResourcesSectionProps> = ({
             }`}
           >
             <PlayCircle className="w-3.5 h-3.5" />
-            <span>Video Classes</span>
+            <span>{t('Video Classes', 'ভিডিও ক্লাস')}</span>
             <span className={`text-[10px] font-extrabold px-1.5 py-0.5 rounded-md ${activeTab === 'references' ? 'bg-white/25 text-white' : 'bg-[#F3F1EC] dark:bg-[#1e2238] text-[#8B8A86] dark:text-slate-400'}`}>
-              {references.length}
+              {fmtNum(references.length)}
             </span>
           </button>
         </div>
@@ -251,11 +255,11 @@ export const SkillResourcesSection: React.FC<SkillResourcesSectionProps> = ({
       {displayedResources.length === 0 ? (
         <div className="py-12 px-4 text-center border-2 border-dashed border-[#E8E4DC] dark:border-[#23273e] rounded-2xl bg-[#F3F1EC]/70 dark:bg-[#101320]/60">
           <BookOpen className="w-10 h-10 text-[#8B8A86] dark:text-slate-600 mx-auto mb-3" />
-          <div className="text-sm font-bold text-[#22252E] dark:text-slate-200">No learning materials found</div>
+          <div className="text-sm font-bold text-[#22252E] dark:text-slate-200">{t('No learning materials found', 'কোনো শেখার উপকরণ পাওয়া যায়নি')}</div>
           <p className="text-xs text-[#8B8A86] dark:text-slate-400 mt-1 max-w-sm mx-auto leading-relaxed">
             {isAdmin 
-              ? 'Click "+ Add Resource / PDF" above to upload lecture slides or share documentation links.'
-              : 'Our mentors will add materials for this section soon.'}
+              ? t('Click "+ Add Resource / PDF" above to upload lecture slides or share documentation links.', 'লেকচার স্লাইড আপলোড বা ডকুমেন্টেশন লিঙ্ক শেয়ার করতে উপরের "+ রিসোর্স / PDF যোগ করুন" বাটনে ক্লিক করুন।')
+              : t('Our mentors will add materials for this section soon.', 'আমাদের মেন্টররা শীঘ্রই এই অংশের উপকরণ যোগ করবেন।')}
           </p>
         </div>
       ) : (
@@ -286,7 +290,7 @@ export const SkillResourcesSection: React.FC<SkillResourcesSectionProps> = ({
                         <button
                           onClick={() => onDeleteResource(res.id)}
                           className="text-[#8B8A86] hover:text-[#D64545] dark:hover:text-rose-400 p-1 rounded-md hover:bg-[#FDEAEA] dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
-                          title="Delete Resource"
+                          title={t('Delete Resource', 'রিসোর্স মুছুন')}
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -296,13 +300,13 @@ export const SkillResourcesSection: React.FC<SkillResourcesSectionProps> = ({
 
                   {/* Clean Title */}
                   <h5 className="font-extrabold text-sm sm:text-base text-[#22252E] dark:text-white group-hover:text-[#6C5CE7] dark:group-hover:text-purple-300 transition-colors leading-snug">
-                    {res.title}
+                    {td(res.title)}
                   </h5>
 
                   {/* Optional Description */}
                   {res.description && (
                     <p className="text-xs sm:text-sm text-[#8B8A86] dark:text-slate-400 mt-2 leading-relaxed line-clamp-2">
-                      {res.description}
+                      {td(res.description)}
                     </p>
                   )}
                 </div>
@@ -311,7 +315,7 @@ export const SkillResourcesSection: React.FC<SkillResourcesSectionProps> = ({
                 <div className="pt-3.5 mt-3.5 border-t border-[#E8E4DC] dark:border-[#23273e] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-3">
                   <div className="flex items-center gap-1.5 text-[#8B8A86] dark:text-slate-500 text-xs">
                     <Bookmark className="w-3.5 h-3.5 text-[#6C5CE7] dark:text-purple-400" />
-                    <span>Reference Material</span>
+                    <span>{t('Reference Material', 'রেফারেন্স উপকরণ')}</span>
                   </div>
 
                   <a

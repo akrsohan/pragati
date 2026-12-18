@@ -11,6 +11,7 @@ import { HomeView } from './components/HomeView';
 import { ChatView } from './components/ChatView';
 import { ExplainerPanel } from './components/explainer/ExplainerPanel';
 import type { WorkspacePanelId } from './components/WorkspaceHeader';
+import { useLanguage } from '../../lib/i18n';
 import { WorkspacePanels } from './components/WorkspacePanels';
 
 export interface AiTeacherProps {
@@ -46,6 +47,8 @@ export function AiTeacher({
   theme,
   onToggleTheme,
 }: AiTeacherProps) {
+  const { t } = useLanguage();
+  const effectiveUserName = userName || t('Student', 'শিক্ষার্থী');
   const store = useChats(storageKey);
   const { activeChat } = store;
 
@@ -345,7 +348,7 @@ export function AiTeacher({
         <Sidebar
           chats={store.chats}
           activeId={store.activeId}
-          userName={userName}
+          userName={effectiveUserName}
           isCollapsed={sidebarCollapsed}
           activePanel={activePanel}
           onToggleCollapse={toggleSidebarCollapsed}
@@ -370,6 +373,7 @@ export function AiTeacher({
               onTopic={setTopic}
               language={language}
               onLanguage={setLanguage}
+              theme={resolvedTheme}
               activeArtifactId={openArtifactId}
               artifactCount={artifacts.length}
               onToggleLatestArtifact={() => {
@@ -386,12 +390,13 @@ export function AiTeacher({
           ) : (
             <HomeView
               {...common}
-              userName={userName}
+              userName={effectiveUserName}
               topic={topic}
               onTopic={setTopic}
               language={language}
               onLanguage={setLanguage}
               skillId={skillId}
+              theme={resolvedTheme}
             />
           )}
         </section>

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { LANGUAGES, TOPICS, topicColor } from '../constants';
 import type { Language, TopicFilter } from '../types';
+import { useLanguage } from '../../../lib/i18n';
+import { LanguageToggle } from '../../../components/LanguageToggle';
 import { Icon } from './Icons';
 import { cn } from '../lib/utils';
 
@@ -19,7 +21,31 @@ interface Props {
   onClose?: () => void;
   artifactCount?: number;
   onToggleLatestArtifact?: () => void;
+  theme?: 'light' | 'dark';
 }
+
+const TOPIC_DESC_BN: Record<string, string> = {
+  'All topics': 'সকল CSE বিষয়ের সমন্বিত গাইডলাইন',
+  DSA: 'অ্যারে, ট্রি, গ্রাফ, অ্যালগরিদম',
+  OS: 'প্রসেস, মেমোরি, ডেডলক',
+  DBMS: 'SQL, নরমালাইজেশন, ট্রানজ্যাকশন',
+  Networks: 'TCP/IP, রাউটিং, OSI মডেল',
+  OOP: 'ক্লাস, ইনহেরিট্যান্স, ডিজাইন',
+  'AI/ML': 'মডেল, ডেটা, লার্নিং',
+  'Web Dev': 'ফ্রন্টএন্ড, ব্যাকএন্ড, API',
+  Career: 'ইন্টার্নশিপ, সিভি, ইন্টারভিউ',
+};
+
+const TOPIC_LABEL_BN: Record<string, string> = {
+  'All topics': 'সব বিষয়',
+  Career: 'ক্যারিয়ার',
+};
+
+const REPLY_LANG_BN: Record<Language, string> = {
+  'Bangla + English': 'বাংলা + ইংরেজি',
+  English: 'ইংরেজি',
+  Bangla: 'বাংলা',
+};
 
 const ALL_TOPICS_OPTIONS: { id: TopicFilter; desc: string }[] = [
   { id: 'All topics', desc: 'Balanced guidance across all CSE subjects' },
@@ -39,7 +65,9 @@ export function WorkspaceHeader({
   onClose,
   artifactCount = 0,
   onToggleLatestArtifact,
+  theme = 'light',
 }: Props) {
+  const { t, isBn, fmtNum } = useLanguage();
   const [topicOpen, setTopicOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -64,6 +92,8 @@ export function WorkspaceHeader({
     }
   };
 
+  const displayTopicLabel = (id: TopicFilter) => (isBn ? TOPIC_LABEL_BN[id] ?? id : id);
+
   return (
     <header className="relative z-20 flex h-14 shrink-0 items-center justify-between gap-1.5 sm:gap-2 border-b border-[#ECEAF3] dark:border-[#26273E] bg-white/95 dark:bg-[#151627]/95 px-2.5 sm:px-5 backdrop-blur-xs">
       {/* Left: Mobile/Collapsed Sidebar Trigger + Track/Topic Selector */}
@@ -75,7 +105,7 @@ export function WorkspaceHeader({
             'flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-lg border border-[#E3E1EE] dark:border-[#2B2C46] bg-white dark:bg-[#1B1C31] text-[#52526E] dark:text-[#C5C4DC] hover:border-[#6E5CF6] hover:text-[#6E5CF6] transition cursor-pointer',
             menuClass,
           )}
-          aria-label="Open menu"
+          aria-label={t('Open menu', 'মেনু খুলুন')}
         >
           <Icon name="menu" className="h-4.5 w-4.5" />
         </button>
@@ -92,7 +122,9 @@ export function WorkspaceHeader({
               style={{ backgroundColor: topic === 'All topics' ? '#6E5CF6' : topicColor(topic) }}
             />
             <span className="truncate">
-              {topic === 'All topics' ? 'Pragati Core' : `Pragati · ${topic}`}
+              {topic === 'All topics'
+                ? t('Pragati Core', 'প্রগতি কোর')
+                : `${t('Pragati', 'প্রগতি')} · ${displayTopicLabel(topic)}`}
             </span>
             <Icon name="chevronDown" className="h-3.5 w-3.5 shrink-0 text-[#7A7898]" />
           </button>
@@ -100,7 +132,7 @@ export function WorkspaceHeader({
           {topicOpen && (
             <div className="absolute left-0 top-10.5 z-50 w-68 max-w-[calc(100vw-24px)] rounded-xl border border-[#E3E1EE] dark:border-[#2C2D47] bg-white dark:bg-[#1A1B2F] p-1.5 shadow-xl">
               <div className="px-2.5 py-1.5 text-[10.5px] font-bold uppercase tracking-wider text-[#8C8AA8]">
-                Active Study Track
+                {t('Active Study Track', 'সক্রিয় স্টাডি ট্র্যাক')}
               </div>
               <div className="max-h-72 overflow-y-auto [scrollbar-width:thin]">
                 {ALL_TOPICS_OPTIONS.map((opt) => {
@@ -127,10 +159,12 @@ export function WorkspaceHeader({
                       />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-2 text-[12.5px] font-semibold">
-                          <span className="truncate">{opt.id}</span>
+                          <span className="truncate">{displayTopicLabel(opt.id)}</span>
                           {selected && <Icon name="check" className="h-3.5 w-3.5 shrink-0" />}
                         </div>
-                        <p className="truncate text-[11px] text-[#7A789A] dark:text-[#9A98BD]">{opt.desc}</p>
+                        <p className="truncate text-[11px] text-[#7A789A] dark:text-[#9A98BD]">
+                          {isBn ? TOPIC_DESC_BN[opt.id] ?? opt.desc : opt.desc}
+                        </p>
                       </div>
                     </button>
                   );
@@ -141,35 +175,38 @@ export function WorkspaceHeader({
         </div>
       </div>
 
-      {/* Right: Utility Actions matching Cognivo Header */}
+      {/* Right: Utility Actions */}
       <div className="flex shrink-0 items-center gap-1 sm:gap-2">
         {artifactCount > 0 && onToggleLatestArtifact && (
           <button
             type="button"
             onClick={onToggleLatestArtifact}
             className="flex h-8.5 items-center gap-1 sm:gap-1.5 rounded-lg border border-[#FDBA74] dark:border-[#9A3412]/70 bg-[#FFF7ED] dark:bg-[#F97316]/15 px-2 sm:px-2.5 text-[11.5px] sm:text-[12px] font-semibold text-[#EA580C] dark:text-[#FB923C] hover:bg-[#FFEDD5] dark:hover:bg-[#F97316]/25 transition cursor-pointer"
-            title="Open interactive visual / code panel"
+            title={t('Open interactive visual / code panel', 'ভিজ্যুয়াল / কোড প্যানেল খুলুন')}
           >
             <Icon name="panel" className="h-3.5 w-3.5 shrink-0" />
-            <span className="hidden sm:inline">Explainer</span>
-            <span>({artifactCount})</span>
+            <span className="hidden sm:inline">{t('Explainer', 'এক্সপ্লেইনার')}</span>
+            <span>({fmtNum(artifactCount)})</span>
           </button>
         )}
+
+        {/* Site Language Toggle (EN / বাংলা) */}
+        <LanguageToggle theme={theme} compact className="[&>button]:!h-8.5 [&>button]:!rounded-lg" />
 
         {/* Options Menu (...) */}
         <div ref={moreRef} className="relative">
           <button
             type="button"
             onClick={() => setMoreOpen((v) => !v)}
-            aria-label="Workspace options"
-            title="Workspace options"
+            aria-label={t('Workspace options', 'ওয়ার্কস্পেস অপশন')}
+            title={t('Workspace options', 'ওয়ার্কস্পেস অপশন')}
             className="flex h-8.5 w-8.5 items-center justify-center rounded-lg text-[#646482] dark:text-[#A4A2C4] hover:bg-[#F4F3FA] dark:hover:bg-[#1F2036] hover:text-[#18182E] dark:hover:text-white transition cursor-pointer"
           >
             <Icon name="dots" className="h-4.5 w-4.5" />
           </button>
 
           {moreOpen && (
-            <div className="absolute right-0 top-10 z-50 w-52 rounded-xl border border-[#E3E1EE] dark:border-[#2C2D47] bg-white dark:bg-[#1A1B2F] p-1.5 shadow-xl text-[12.5px]">
+            <div className="absolute right-0 top-10 z-50 w-56 max-w-[calc(100vw-24px)] rounded-xl border border-[#E3E1EE] dark:border-[#2C2D47] bg-white dark:bg-[#1A1B2F] p-1.5 shadow-xl text-[12.5px]">
               <button
                 type="button"
                 onClick={() => {
@@ -179,7 +216,7 @@ export function WorkspaceHeader({
                 className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium text-[#2A2A42] dark:text-[#E2E1F2] hover:bg-[#F5F4FB] dark:hover:bg-[#23243E] cursor-pointer"
               >
                 <Icon name="plus" className="h-4 w-4 text-[#6E5CF6]" />
-                <span>New conversation</span>
+                <span>{t('New conversation', 'নতুন আলোচনা')}</span>
               </button>
               <button
                 type="button"
@@ -190,7 +227,7 @@ export function WorkspaceHeader({
                 className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium text-[#2A2A42] dark:text-[#E2E1F2] hover:bg-[#F5F4FB] dark:hover:bg-[#23243E] cursor-pointer"
               >
                 <Icon name="globe" className="h-4 w-4 text-[#F97316]" />
-                <span>Topics Explorer</span>
+                <span>{t('Topics Explorer', 'বিষয়সমূহ দেখুন')}</span>
               </button>
               <button
                 type="button"
@@ -201,7 +238,7 @@ export function WorkspaceHeader({
                 className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium text-[#2A2A42] dark:text-[#E2E1F2] hover:bg-[#F5F4FB] dark:hover:bg-[#23243E] cursor-pointer"
               >
                 <Icon name="bookOpen" className="h-4 w-4 text-[#10B981]" />
-                <span>Verified Guidelines</span>
+                <span>{t('Verified Guidelines', 'যাচাইকৃত গাইডলাইন')}</span>
               </button>
               <button
                 type="button"
@@ -212,12 +249,12 @@ export function WorkspaceHeader({
                 className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 font-medium text-[#2A2A42] dark:text-[#E2E1F2] hover:bg-[#F5F4FB] dark:hover:bg-[#23243E] cursor-pointer"
               >
                 <Icon name="settings" className="h-4 w-4 text-[#7A7898]" />
-                <span>Preferences</span>
+                <span>{t('Preferences', 'পছন্দসমূহ')}</span>
               </button>
 
               <div className="my-1 h-px bg-[#ECEAF3] dark:bg-[#2A2B45]" />
               <div className="px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-wider text-[#8C8AA8]">
-                Language
+                {t('AI Reply Language', 'AI উত্তরের ভাষা')}
               </div>
               {LANGUAGES.map((l) => (
                 <button
@@ -234,7 +271,7 @@ export function WorkspaceHeader({
                       : 'text-[#52526E] dark:text-[#B4B3CE] hover:bg-[#F5F4FB] dark:hover:bg-[#23243E]',
                   )}
                 >
-                  <span>{l}</span>
+                  <span>{isBn ? REPLY_LANG_BN[l] : l}</span>
                   {language === l && <Icon name="check" className="h-3.5 w-3.5" />}
                 </button>
               ))}
@@ -246,8 +283,8 @@ export function WorkspaceHeader({
         <button
           type="button"
           onClick={() => void handleCopy()}
-          title={copied ? 'Copied to clipboard!' : 'Copy conversation or study link'}
-          aria-label="Copy summary"
+          title={copied ? t('Copied to clipboard!', 'ক্লিপবোর্ডে কপি হয়েছে!') : t('Copy conversation or study link', 'কথোপকথন বা লিংক কপি করুন')}
+          aria-label={t('Copy summary', 'সারাংশ কপি করুন')}
           className={cn(
             'flex h-8.5 w-8.5 items-center justify-center rounded-lg border transition cursor-pointer',
             copied
@@ -263,12 +300,12 @@ export function WorkspaceHeader({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Back to Pragatii"
-            title="Back to Pragatii"
-            className="flex h-8.5 items-center gap-1 sm:gap-1.5 rounded-lg border border-[#E3E1EE] dark:border-[#2B2C46] bg-white dark:bg-[#1B1C31] px-2 sm:px-3 text-[12px] sm:text-[12.5px] font-semibold text-[#18182E] dark:text-white hover:border-[#6E5CF6] hover:text-[#6E5CF6] dark:hover:text-[#A78BFA] transition cursor-pointer"
+            aria-label={t('Back to Pragatii', 'প্রগতিতে ফিরে যান')}
+            title={t('Back to Pragatii', 'প্রগতিতে ফিরে যান')}
+            className="flex h-8.5 items-center gap-1 sm:gap-1.5 rounded-lg border border-[#E3E1EE] dark:border-[#2B2C46] bg-white dark:bg-[#1B1C31] px-2 sm:px-3 text-[12px] sm:text-[12.5px] font-semibold text-[#18182E] dark:text-white hover:border-[#6E5CF6] hover:text-[#6E5CF6] dark:hover:text-[#A78BFA] transition cursor-pointer whitespace-nowrap"
           >
             <Icon name="arrowLeft" className="h-3.5 w-3.5 shrink-0" />
-            <span className="hidden min-[360px]:inline">Back</span>
+            <span className="hidden min-[380px]:inline">{t('Back', 'ফিরুন')}</span>
           </button>
         )}
       </div>

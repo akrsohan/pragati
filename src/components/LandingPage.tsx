@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { RefreshCcw, AlertCircle, Eye, EyeOff, KeyRound } from 'lucide-react';
 import { PragatiiLogo } from './PragatiiLogo';
+import { LanguageToggle } from './LanguageToggle';
+import { useLanguage } from '../lib/i18n';
 
 interface LandingPageProps {
   authMode: 'login' | 'signup';
@@ -37,6 +39,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   onSendMagicLink,
   onContinueExploring
 }) => {
+  const { t, td, fmtNum } = useLanguage();
   const [formMode, setFormMode] = useState<'login' | 'signup' | 'forgot'>(authMode);
   const [isResetSent, setIsResetSent] = useState(false);
   const [resetMessage, setResetMessage] = useState<string | null>(null);
@@ -74,7 +77,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       try {
         await onForgotPassword(authEmail);
         setIsResetSent(true);
-        setResetMessage('📧 Password reset email has been sent! Check your inbox (and spam folder).');
+        setResetMessage(t('Password reset email has been sent! Check your inbox (and spam folder).', 'পাসওয়ার্ড রিসেট ইমেইল পাঠানো হয়েছে! আপনার ইনবক্স (এবং স্প্যাম ফোল্ডার) দেখুন।'));
         setCooldown(60);
       } catch (err: any) {
         setCooldown(55);
@@ -86,7 +89,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
   const handleMagicLink = async () => {
     if (!authEmail.trim()) {
-      if (setAuthError) setAuthError('Please enter your email address first.');
+      if (setAuthError) setAuthError(t('Please enter your email address first.', 'অনুগ্রহ করে প্রথমে আপনার ইমেইল ঠিকানা লিখুন।'));
       return;
     }
     if (cooldown > 0) return;
@@ -94,7 +97,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       try {
         await onSendMagicLink(authEmail);
         setIsResetSent(true);
-        setResetMessage('✨ 1-Click Magic Login link sent to your email! Click the link in your inbox to log in.');
+        setResetMessage(t('1-Click Magic Login link sent to your email! Click the link in your inbox to log in.', 'আপনার ইমেইলে ১-ক্লিক ম্যাজিক লগইন লিঙ্ক পাঠানো হয়েছে! লগইন করতে ইনবক্সের লিঙ্কে ক্লিক করুন।'));
         setCooldown(60);
       } catch (err: any) {
         setCooldown(55);
@@ -103,7 +106,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   };
 
   return (
-    <div className="w-full min-h-[100dvh] bg-[#07080d] text-[#e8ecff] flex flex-col items-center justify-center relative p-2 sm:p-4 md:p-6 overflow-y-auto select-none font-sans">
+    <div className="w-full min-h-[100dvh] bg-[#07080d] text-[#e8ecff] flex flex-col items-center justify-center relative px-2 pb-4 pt-14 sm:p-4 md:p-6 overflow-y-auto select-none font-sans">
+      <div className="fixed top-3 right-3 sm:top-5 sm:right-5 z-50">
+        <LanguageToggle variant="dark" />
+      </div>
       <style dangerouslySetInnerHTML={{ __html: `
         :root{
           --bg:#07080d;
@@ -432,12 +438,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <PragatiiLogo size={110} />
             </div>
             <h1>
-              {formMode === 'signup' ? 'Join Pragatii' : 'Welcome to Pragatii'}
+              {formMode === 'signup'
+                ? t('Join Pragatii', 'প্রগতি-তে যোগ দিন')
+                : t('Welcome to Pragatii', 'প্রগতি-তে স্বাগতম')}
             </h1>
             <p>
               {formMode === 'signup' 
-                ? 'Create your account and track your skill roadmaps today.' 
-                : 'Sign in to pick up right where you left off.'}
+                ? t('Create your account and track your skill roadmaps today.', 'আজই অ্যাকাউন্ট তৈরি করুন এবং আপনার স্কিল রোডম্যাপ ট্র্যাক করুন।')
+                : t('Sign in to pick up right where you left off.', 'যেখান থেকে শেষ করেছিলেন সেখান থেকেই শুরু করতে লগইন করুন।')}
             </p>
           </div>
         </div>
@@ -446,20 +454,20 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         <div className="formside">
           {/* LOGIN PANEL */}
           <div className={`panel ${formMode === 'login' ? 'active' : ''}`} id="loginPanel">
-            <div className="toggle-title">Pragatii Skill Hub</div>
-            <h2>Log in</h2>
+            <div className="toggle-title">{t('Pragatii Skill Hub', 'প্রগতি স্কিল হাব')}</div>
+            <h2>{t('Log in', 'লগইন')}</h2>
 
             {authError && (
               <div className="mb-4 p-3 bg-rose-500/10 border border-rose-500/30 rounded-xl text-rose-400 text-xs font-bold text-center">
                 <div className="flex items-center justify-center gap-2">
-                  <AlertCircle size={14} className="shrink-0" /> <span>{authError}</span>
+                  <AlertCircle size={14} className="shrink-0" /> <span>{td(authError)}</span>
                 </div>
                 <button
                   type="button"
                   onClick={() => switchMode('forgot')}
                   className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-[11px] font-extrabold transition-all cursor-pointer"
                 >
-                  <KeyRound size={12} /> Reset password for this email
+                  <KeyRound size={12} /> {t('Reset password for this email', 'এই ইমেইলের পাসওয়ার্ড রিসেট করুন')}
                 </button>
               </div>
             )}
@@ -473,7 +481,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   value={authEmail}
                   onChange={e => setAuthEmail(e.target.value)}
                 />
-                <label>Email address</label>
+                <label>{t('Email address', 'ইমেইল ঠিকানা')}</label>
               </div>
               
               <div className="field relative">
@@ -484,7 +492,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   value={authPassword}
                   onChange={e => setAuthPassword(e.target.value)}
                 />
-                <label>Password</label>
+                <label>{t('Password', 'পাসওয়ার্ড')}</label>
                 <button 
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
@@ -501,23 +509,23 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   onClick={() => switchMode('forgot')}
                   className="text-xs font-bold text-cyan-400 hover:text-cyan-300 transition-colors cursor-pointer"
                 >
-                  Forgot password?
+                  {t('Forgot password?', 'পাসওয়ার্ড ভুলে গেছেন?')}
                 </button>
               </div>
 
               <button type="submit" className="btn" disabled={authLoading}>
                 {authLoading ? (
                   <span className="flex items-center justify-center gap-2">
-                    <RefreshCcw className="animate-spin" size={16} /> Connecting...
+                    <RefreshCcw className="animate-spin" size={16} /> {t('Connecting...', 'সংযুক্ত হচ্ছে...')}
                   </span>
                 ) : (
-                  'Log in'
+                  t('Log in', 'লগইন')
                 )}
               </button>
             </form>
 
             <div className="switch">
-              New here? <span onClick={() => switchMode('signup')}>Create an account</span>
+              {t('New here?', 'নতুন এসেছেন?')} <span onClick={() => switchMode('signup')}>{t('Create an account', 'অ্যাকাউন্ট তৈরি করুন')}</span>
             </div>
 
             {onContinueExploring && (
@@ -528,7 +536,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   className="text-xs font-semibold text-slate-400 hover:text-cyan-300 transition-colors cursor-pointer inline-flex items-center gap-1.5"
                   id="landing-explore-guest-login-btn"
                 >
-                  <span>Explore Pragati without logging in</span>
+                  <span>{t('Explore Pragati without logging in', 'লগইন ছাড়াই প্রগতি ঘুরে দেখুন')}</span>
                   <span>→</span>
                 </button>
               </div>
@@ -537,13 +545,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
           {/* SIGNUP PANEL */}
           <div className={`panel ${formMode === 'signup' ? 'active' : ''}`} id="signupPanel">
-            <div className="toggle-title">Pragatii Skill Hub</div>
-            <h2>Sign up</h2>
+            <div className="toggle-title">{t('Pragatii Skill Hub', 'প্রগতি স্কিল হাব')}</div>
+            <h2>{t('Sign up', 'সাইন আপ')}</h2>
 
             {authError && (
               <div className="mb-4 p-3 bg-rose-500/10 border border-rose-500/30 rounded-xl text-rose-400 text-xs font-bold text-center">
                 <div className="flex items-center justify-center gap-2">
-                  <AlertCircle size={14} className="shrink-0" /> <span>{authError}</span>
+                  <AlertCircle size={14} className="shrink-0" /> <span>{td(authError)}</span>
                 </div>
                 <div className="mt-2 flex items-center justify-center gap-2 flex-wrap">
                   <button
@@ -551,14 +559,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     onClick={() => switchMode('login')}
                     className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 text-[11px] font-extrabold transition-all cursor-pointer"
                   >
-                    Go to Log in
+                    {t('Go to Log in', 'লগইনে যান')}
                   </button>
                   <button
                     type="button"
                     onClick={() => switchMode('forgot')}
                     className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-[11px] font-extrabold transition-all cursor-pointer"
                   >
-                    <KeyRound size={12} /> Reset password
+                    <KeyRound size={12} /> {t('Reset password', 'পাসওয়ার্ড রিসেট')}
                   </button>
                 </div>
               </div>
@@ -573,7 +581,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   value={authName}
                   onChange={e => setAuthName(e.target.value)}
                 />
-                <label>Full name</label>
+                <label>{t('Full name', 'পুরো নাম')}</label>
               </div>
 
               <div className="field">
@@ -584,7 +592,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   value={authEmail}
                   onChange={e => setAuthEmail(e.target.value)}
                 />
-                <label>Email address</label>
+                <label>{t('Email address', 'ইমেইল ঠিকানা')}</label>
               </div>
 
               <div className="field relative">
@@ -595,7 +603,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   value={authPassword}
                   onChange={e => setAuthPassword(e.target.value)}
                 />
-                <label>Password</label>
+                <label>{t('Password', 'পাসওয়ার্ড')}</label>
                 <button 
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
@@ -609,16 +617,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <button type="submit" className="btn" disabled={authLoading}>
                 {authLoading ? (
                   <span className="flex items-center justify-center gap-2">
-                    <RefreshCcw className="animate-spin" size={16} /> Creating account...
+                    <RefreshCcw className="animate-spin" size={16} /> {t('Creating account...', 'অ্যাকাউন্ট তৈরি হচ্ছে...')}
                   </span>
                 ) : (
-                  'Create account'
+                  t('Create account', 'অ্যাকাউন্ট তৈরি করুন')
                 )}
               </button>
             </form>
 
             <div className="switch">
-              Already have an account? <span onClick={() => switchMode('login')}>Log in</span>
+              {t('Already have an account?', 'আগে থেকেই অ্যাকাউন্ট আছে?')} <span onClick={() => switchMode('login')}>{t('Log in', 'লগইন')}</span>
             </div>
 
             {onContinueExploring && (
@@ -629,7 +637,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   className="text-xs font-semibold text-slate-400 hover:text-cyan-300 transition-colors cursor-pointer inline-flex items-center gap-1.5"
                   id="landing-explore-guest-signup-btn"
                 >
-                  <span>Explore Pragati without logging in</span>
+                  <span>{t('Explore Pragati without logging in', 'লগইন ছাড়াই প্রগতি ঘুরে দেখুন')}</span>
                   <span>→</span>
                 </button>
               </div>
@@ -638,12 +646,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
           {/* FORGOT PASSWORD PANEL */}
           <div className={`panel ${formMode === 'forgot' ? 'active' : ''}`} id="forgotPanel">
-            <div className="toggle-title">Pragatii Skill Hub</div>
-            <h2>Account Recovery</h2>
+            <div className="toggle-title">{t('Pragatii Skill Hub', 'প্রগতি স্কিল হাব')}</div>
+            <h2>{t('Account Recovery', 'অ্যাকাউন্ট পুনরুদ্ধার')}</h2>
 
             {authError && (
               <div className="mb-4 p-3 bg-rose-500/10 border border-rose-500/30 rounded-xl text-rose-400 text-xs font-bold text-center flex items-center justify-center gap-2">
-                <AlertCircle size={14} /> <span>{authError}</span>
+                <AlertCircle size={14} /> <span>{td(authError)}</span>
               </div>
             )}
 
@@ -662,19 +670,19 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   value={authEmail}
                   onChange={e => setAuthEmail(e.target.value)}
                 />
-                <label>Email address</label>
+                <label>{t('Email address', 'ইমেইল ঠিকানা')}</label>
               </div>
 
               <div className="flex flex-col gap-2.5 mt-2">
                 <button type="submit" className="btn" disabled={authLoading || cooldown > 0}>
                   {authLoading ? (
                     <span className="flex items-center justify-center gap-2">
-                      <RefreshCcw className="animate-spin" size={16} /> Sending...
+                      <RefreshCcw className="animate-spin" size={16} /> {t('Sending...', 'পাঠানো হচ্ছে...')}
                     </span>
                   ) : cooldown > 0 ? (
-                    `⏳ Email Sent — Wait (${cooldown}s)`
+                    t(`Email Sent — Wait (${cooldown}s)`, `ইমেইল পাঠানো হয়েছে — অপেক্ষা করুন (${fmtNum(cooldown)} সে.)`)
                   ) : (
-                    '🔑 Send Password Reset Link'
+                    t('Send Password Reset Link', 'পাসওয়ার্ড রিসেট লিঙ্ক পাঠান')
                   )}
                 </button>
 
@@ -684,13 +692,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   className="w-full py-2.5 px-4 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-300 text-xs font-extrabold transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                   disabled={authLoading || cooldown > 0}
                 >
-                  {cooldown > 0 ? `✨ Check your inbox or wait (${cooldown}s)` : '✨ Send 1-Click Magic Login Link'}
+                  {cooldown > 0
+                    ? t(`Check your inbox or wait (${cooldown}s)`, `ইনবক্স দেখুন অথবা অপেক্ষা করুন (${fmtNum(cooldown)} সে.)`)
+                    : t('Send 1-Click Magic Login Link', '১-ক্লিক ম্যাজিক লগইন লিঙ্ক পাঠান')}
                 </button>
               </div>
             </form>
 
             <div className="switch">
-              Remember your password? <span onClick={() => switchMode('login')}>Back to Log in</span>
+              {t('Remember your password?', 'পাসওয়ার্ড মনে আছে?')} <span onClick={() => switchMode('login')}>{t('Back to Log in', 'লগইনে ফিরে যান')}</span>
             </div>
 
             {onContinueExploring && (
@@ -701,7 +711,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   className="text-xs font-semibold text-slate-400 hover:text-cyan-300 transition-colors cursor-pointer inline-flex items-center gap-1.5"
                   id="landing-explore-guest-forgot-btn"
                 >
-                  <span>Explore Pragati without logging in</span>
+                  <span>{t('Explore Pragati without logging in', 'লগইন ছাড়াই প্রগতি ঘুরে দেখুন')}</span>
                   <span>→</span>
                 </button>
               </div>

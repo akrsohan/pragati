@@ -1,8 +1,10 @@
 import React from 'react';
 import { RefreshCcw } from 'lucide-react';
 import { PragatiiLogo } from './PragatiiLogo';
+import { useLanguage } from '../lib/i18n';
 
 export const AuthLoadingScreen: React.FC = () => {
+  const { t } = useLanguage();
   return (
     <div className="fixed inset-0 z-[99999] flex flex-col items-center justify-center bg-[#0a0b12] text-white select-none px-4">
       {/* Background soft glow */}
@@ -20,10 +22,10 @@ export const AuthLoadingScreen: React.FC = () => {
 
       {/* Title & Status */}
       <h2 className="text-xl font-extrabold tracking-tight text-white mb-2">
-        Pragatii
+        {t('Pragatii', 'প্রগতি')}
       </h2>
-      <p className="text-xs text-slate-400 tracking-wide animate-pulse font-medium">
-        Verifying secure session &amp; learning profile...
+      <p className="text-xs text-slate-400 tracking-wide animate-pulse font-medium text-center">
+        {t('Verifying secure session & learning profile...', 'নিরাপদ সেশন ও লার্নিং প্রোফাইল যাচাই করা হচ্ছে...')}
       </p>
     </div>
   );
