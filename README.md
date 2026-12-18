@@ -1,8 +1,8 @@
-# Pragati — CSE Skill Development & Progress Tracking Platform
+# Pragati — Guided Technical Learning & Skill Development
 
-**Pragati** is a skill development and progress tracking platform designed to help Computer Science and Engineering (CSE) students explore technical skills, follow structured learning roadmaps, track their progress, and build a consistent learning habit.
+**Pragati** is a skill-development and learning-progress platform designed to make technical learning easier to access, navigate, and continue. It helps beginner CSE students explore technical skills, follow structured learning roadmaps, get AI-assisted support, and track their progress.
 
-The platform brings skill discovery, guided learning, progress monitoring, challenges, achievements, and AI-assisted learning support together in one place.
+The platform brings skill discovery, guided learning paths, progress monitoring, challenges, achievements, and AI-assisted learning support together in one place.
 
 **Live Website:** https://pragatii.vercel.app/  
 **GitHub Repository:** https://github.com/akrsohan/pragati
@@ -28,7 +28,7 @@ As a result, students may spend time learning without having a clear picture of 
 
 Pragati provides a structured environment where students can explore technical skills, follow learning roadmaps, monitor their progress, and stay motivated.
 
-The platform aims to make skill development more organized, measurable, and accessible.
+The platform aims to make skill development easier to access, more organized, and easier to continue—especially for learners who need a clearer starting point and step-by-step direction.
 
 ### How Pragati Works
 
@@ -90,9 +90,9 @@ Progress tracking helps students:
 
 ### 4. AI Teacher
 
-Pragati includes an AI-assisted learning feature called **AI Teacher**.
+Pragati includes an AI-assisted learning feature called **AI Teacher**. Students can ask questions about technical topics and receive explanations in Bangla or English. The AI Teacher can also generate practice questions to help learners check their understanding.
 
-It is designed to help students understand technical topics, ask questions, and receive learning assistance through an AI-powered interface.
+The main Pragati website interface is in English; Bangla and English responses are available through the AI Teacher, not as a claim that the entire platform is multilingual.
 
 ### 5. AI Skill Gap Analysis (Unavailable)
 
@@ -287,17 +287,17 @@ The structure above provides a high-level overview. Individual modules may conta
 
 ## Project Focus
 
-**Project:** Pragati — Learn Technical Skills in Your Language  
+**Project:** Pragati — Guided Technical Learning & Skill Development  
 **Category:** Understand  
 **Submission format:** Individual project
 
-Pragati is presented for the Understand category because its AI Teacher is designed to help beginner CSE students ask questions and explore technical concepts with Bangla and English learning support. Structured roadmaps help learners identify what to study next, while progress tracking helps them monitor completed learning steps.
+Pragati is presented for the Understand category because it helps beginner CSE students access technical learning more easily through skill exploration, structured roadmaps, AI-assisted explanations and practice questions, and progress tracking. Its AI Teacher can respond in Bangla or English, while the main platform interface is in English.
 
-## Learning Barrier
+## Learning-Access Challenge
 
-Beginner CSE students may find English-heavy technical explanations difficult to follow. They may also struggle to identify a clear starting point and navigate scattered learning resources.
+Beginner CSE students can struggle to find accessible learning opportunities, decide where to start, identify what to learn next, and navigate scattered resources. Without a clear path and a way to monitor progress, it can be difficult to turn interest into consistent learning.
 
-Pragati brings AI-assisted learning support together with structured skill roadmaps and progress tracking to make the learning journey more guided.
+Pragati addresses this challenge by bringing skill exploration, structured learning roadmaps, AI-assisted explanations and practice questions, and progress tracking into one platform. The AI Teacher supports questions in Bangla and English; this is one supporting feature rather than the platform's overall language focus.
 
 ## Existing Work and Contribution Disclosure
 
